@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cutting Claude costs</title>
+<meta name="description" content="Learn three fixes that cut Claude API cost without losing quality: prompt caching, cleaner instructions, and the right effort level.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/reducing-cost-and-improving-performance-with-claude-platform.html">
+<meta property="og:title" content="Cutting Claude costs">
+<meta property="og:description" content="Learn three fixes that cut Claude API cost without losing quality: prompt caching, cleaner instructions, and the right effort level.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/reducing-cost-and-improving-performance-with-claude-platform.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="reducing-cost-and-improving-performance-with-claude-platform">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 69 of 100, part 7: Running agents in production</span>
+  <span class="tag">Claude Platform &amp; API</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Reducing cost and improving performance with Claude Platform</h1>
+      <p class="lede">Many teams think a cheaper app must be a worse app. This article shows you can often cut your Claude bill and keep or even raise quality with three fixes: <b>keep the prompt cache hot</b>, <b>remove old prompt habits</b>, and <b>match effort to the task</b>. New <code>/claude-api</code> commands in Claude Code can find these savings for you.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/reducing-cost-and-improving-performance-with-claude-platform">Reducing cost and improving performance with Claude Platform</a>, September 8, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li class="hot"><b>Prompt cache</b><span>Keep the start of every request identical so Claude reads it back cheaply.</span></li>
+        <li><b>Instructions</b><span>Delete rules written for older models, like "verify twice".</span></li>
+        <li><b>Effort</b><span>Choose how hard Claude thinks. More is not always better.</span></li>
+        <li><b>Automate</b><span>Let <code>/claude-api</code> commands audit and tune your app.</span></li>
+      </ol>
+      <figcaption>Cheap requests come from a stable prompt, short instructions and the right effort level, checked with your own tests.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>Performance and cost are usually seen as a trade-off: spend less, get worse answers. Anthropic found that many apps simply waste money in three places. The prompt cache misses more than it should. The prompt still carries rules written for an older model. And the effort level is set by habit, not by measurement.</p>
+    <p>Each one is a hidden cost. A cache miss means paying full price to process the same text again. An old rule like "verify twice" makes a new model do extra tool calls. High effort on an easy task buys thinking you do not need. Fix them, and you often pay less <b>and</b> get better answers.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: the original setup</h3><p>A customer support app on Opus 4.8 at high effort with an old prompt. On 14 test tickets it never saw during tuning, it scored <b>78.6%</b>.</p></div>
+      <div class="good"><h3>After: tuned with hillclimb</h3><p>Sonnet 5 at low effort with a cleaned, improved prompt. On the same 14 tickets: <b>90.5%</b>, at about <b>one fifth of the cost</b>.</p></div>
+    </div>
+    <p class="note">These are the article's benchmark numbers. Your app is different, so always measure with your own evaluation (test cases with known good answers).</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: three levers, then automation</h2>
+    <ol class="steps">
+      <li>
+        <h3>Understand the prompt cache</h3>
+        <p>Before answering, Claude turns your prompt into an internal working state. This step is called <b>prefill</b> and it is the expensive part of reading input. Prompt caching saves that state. When the next request starts with the same text (the <b>prefix</b>), Claude reads it back at a fraction of the input price.</p>
+        <p>The cache belongs to one model, must match <b>byte for byte</b>, and expires after a time limit (TTL, 5 minutes by default). So keep timestamps and IDs out of the system prompt, do not let tools change order, and do not change effort mid-conversation. If a tool call outlives the TTL, the cache is rewritten at 1.25x the input price.</p>
+        <figure class="draw"><div class="dw"><div class="ly"><div class="n"><b>System prompt and tools</b><span>Same for everybody</span></div><div class="n"><b><code>CLAUDE.md</code> and memory</b><span>Same for this project</span></div><div class="n"><b>Session state</b><span>Same for this session</span></div><div class="n hot"><b>Messages</b><span>New on every turn</span></div></div></div><figcaption>Put what never changes on top. A change in one layer throws away the cache for everything below it, so the part that grows goes last.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/reducing-cost-and-improving-performance-with-claude-platform">original article on claude.com</a></cite></figcaption></figure>
+      </li>
+      <li>
+        <h3>Keep the cache hitting</h3>
+        <ul>
+          <li><b>Watch your hit rate</b> in Claude Console. It shows where two requests stopped matching.</li>
+          <li><b>Defer rare tools</b> with <code>defer_loading</code>, so they stay out of the prefix until tool search finds them.</li>
+          <li><b>Send system updates as messages</b> instead of editing the system prompt.</li>
+          <li><b>Switch model or effort at compaction</b>, when the cache is rewritten anyway.</li>
+          <li><b>Pre-warm</b> the cache with a <code>max_tokens: 0</code> request while the user is still typing.</li>
+        </ul>
+        <p class="seen"><b>In the article's picture:</b> Console cache diagnostics. The bar at the bottom splits missed tokens by reason: messages, system, tools or model changed. The biggest color is what to fix first. <a href="https://claude.com/resources/articles/reducing-cost-and-improving-performance-with-claude-platform">See it in the article</a></p>
+      </li>
+      <li>
+        <h3>Remove prompt "anti-patterns"</h3>
+        <p>Prompts collect rules that patched older models. New models follow instructions more literally, so these rules now cost money or break things: verification rituals ("verify twice"), emphasis boosters ("CRITICAL: YOU MUST ALWAYS..."), scratchpad scaffolds ("think step by step in a scratchpad"), stale examples, contradictory rules and dated settings like manual thinking budgets.</p>
+        <p>Run <code>/claude-api prompt-audit</code> in Claude Code. It checks prompts, skills, tool descriptions and CLAUDE.md in your folder.</p>
+        <figure class="draw"><div class="dw"><div class="st"><div class="bars"><h4>Cost for each ticket</h4><div class="row"><span>Opus 4.8, old prompt</span><div><i style="--w:94.2%"></i><b>2.45 cents</b></div></div><div class="row"><span>Opus 5.5, old prompt</span><div><i style="--w:77.7%"></i><b>2.02 cents</b></div></div><div class="row hl"><span>Opus 5.5, cleaned prompt</span><div><i style="--w:70.4%"></i><b>1.83 cents</b></div></div></div><div class="bars"><h4>Accuracy</h4><div class="row"><span>Opus 4.8, old prompt</span><div><i style="--w:88.1%"></i><b>88.1%</b></div></div><div class="row"><span>Opus 5.5, old prompt</span><div><i style="--w:90.0%"></i><b>90.0%</b></div></div><div class="row hl"><span>Opus 5.5, cleaned prompt</span><div><i style="--w:92.0%"></i><b>92.0%</b></div></div></div></div></div><figcaption>First the new model, then a cleaner prompt. Both steps made the support agent cheaper and better.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/reducing-cost-and-improving-performance-with-claude-platform">original article on claude.com</a></cite></figcaption></figure>
+      </li>
+      <li>
+        <h3>Calibrate effort</h3>
+        <p><b>Effort</b> tells Claude how hard to work. Too high causes over-thinking: more cost, more delay, sometimes worse answers. Too low makes Claude stop early with fewer searches, so the answer looks finished but rests on partial information.</p>
+        <figure class="draw"><div class="dw"><div class="pl yt xt" role="img" aria-label="Fable 5 scores 11.5 percent at 5.35 dollars per task on low effort and 30.9 percent at 19 dollars on max effort. The steps between are read from the article&#x27;s chart."><p class="py">Score on a very hard coding test</p><div class="pb"><u style="--y:0.0%"><em>0%</em></u><u style="--y:26.3%"><em>10%</em></u><u style="--y:52.6%"><em>20%</em></u><u style="--y:78.9%"><em>30%</em></u><s style="--x:12.5%">$5</s><s style="--x:51.1%">$10</s><s style="--x:89.8%">$20</s><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline class="hot" points="16.23,69.74 30.83,53.16 50.01,36.84 62.69,23.16 86.96,18.68"/></svg><i class="pt hot" style="--x:16.2%;--y:30.3%"><em class="b">low, 11.5%</em></i><i class="pt hot" style="--x:30.8%;--y:46.8%"><em class="l">medium</em></i><i class="pt hot" style="--x:50.0%;--y:63.2%"><em class="l">high</em></i><i class="pt hot" style="--x:62.7%;--y:76.8%"><em class="l">xhigh</em></i><i class="pt hot" style="--x:87.0%;--y:81.3%"><em class="tl">max, 30.9%</em></i></div><p class="px">Cost for each task, each step doubles</p></div></div><figcaption>On this test effort pays: from $5.35 to $19.00 for each task, almost three times the score. But the last step, from xhigh to max, adds little. The middle points are read from the article's chart.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/reducing-cost-and-improving-performance-with-claude-platform">original article on claude.com</a></cite></figcaption></figure>
+        <p>Also try a <b>stronger model at lower effort</b>. On CursorBench 3.2, Fable 5.1 at low effort matches Fable 5 at high effort for a third of the cost.</p>
+        <p class="seen"><b>In the article's picture:</b> the orange line (Fable 5.1) is higher and further left than the blue line (Fable 5) at every effort level: more score for less money. <a href="https://claude.com/resources/articles/reducing-cost-and-improving-performance-with-claude-platform">See it in the article</a></p>
+      </li>
+      <li>
+        <h3>Let Claude search for the best setup</h3>
+        <p><code>/claude-api hillclimb</code> splits your evaluation into a <b>train</b> set (used to tune) and a hidden <b>test</b> set, tries models, effort and prompt changes, and reads failing train cases to fix them.</p>
+        <figure class="draw"><div class="dw"><div class="pl yt xt" role="img" aria-label="Four steps. Opus 4.8 at high effort: 74.4 percent. Opus 5 at low effort: 98.9 percent at 2.6 cents. Sonnet 5 at low effort: 88.9 percent at 1 cent. Sonnet 5 with a better prompt: 98.9 percent at 1 cent."><p class="py">Right decisions</p><div class="pb"><u style="--y:11.6%"><em>70%</em></u><u style="--y:34.9%"><em>80%</em></u><u style="--y:58.1%"><em>90%</em></u><u style="--y:81.4%"><em>100%</em></u><s style="--x:0.0%">0</s><s style="--x:16.7%">1</s><s style="--x:33.3%">2</s><s style="--x:50.0%">3</s><s style="--x:66.7%">4</s><s style="--x:83.3%">5</s><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline class="hot" points="76.67,78.14 43.33,21.16 16.67,44.42 16.67,21.16"/></svg><i class="pt hot" style="--x:76.7%;--y:21.9%"><em class="b">1. Opus 4.8, high</em></i><i class="pt hot" style="--x:43.3%;--y:78.8%"><em class="r">2. Opus 5, low</em></i><i class="pt hot" style="--x:16.7%;--y:55.6%"><em class="br">3. Sonnet 5, low</em></i><i class="pt hot" style="--x:16.7%;--y:78.8%"><em class="tr">4. Better prompt</em></i></div><p class="px">Cost for each ticket, in cents</p></div></div><figcaption>Follow the line from 1 to 4. First get the quality with a strong model, then move to a cheaper one and repair the prompt until the quality is back. The start cost is read from the article's chart, and the scale starts at 65%.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/reducing-cost-and-improving-performance-with-claude-platform">original article on claude.com</a></cite></figcaption></figure>
+        <p><code>/claude-api cost-optimize</code> finds where your tokens go (usage reports, logged usage, or by reading your code), then ranks savings: caching, trimming requests, bounding output, and the Batch API for work nobody is waiting on.</p>
+        <figure class="draw"><div class="dw"><div class="bars"><h4>What is left of the cost, if the start is 100%</h4><div class="row hl"><span>Customer service (tau2-bench retail)</span><div><i style="--w:27.1%"></i><b>27.1%</b></div></div><div class="row hl"><span>Documents (OfficeQA Pro)</span><div><i style="--w:28.3%"></i><b>28.3%</b></div></div><div class="row hl"><span>Legal (LegalBench)</span><div><i style="--w:33.1%"></i><b>33.1%</b></div></div><div class="row hl"><span>Coding (SWE-bench Verified)</span><div><i style="--w:75.7%"></i><b>75.7%</b></div></div></div></div><figcaption>Four tests with Opus 5.5 after caching, batch jobs, lower effort and shorter output. Scores moved by less than 3 points. Coding saved the least: there only the effort and the length of the output changed.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/reducing-cost-and-improving-performance-with-claude-platform">original article on claude.com</a></cite></figcaption></figure>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>Stable start, cheap requests</h3><p>Fixed content first, growing chat last. No timestamps or reordered tools in the prefix.</p></li>
+      <li><h3>Old prompt rules cost money</h3><p>New models take "verify twice" literally. Clean prompts after every model upgrade.</p></li>
+      <li><h3>Measure effort, do not guess</h3><p>A stronger model at low effort can beat a weaker one at high effort, for less money.</p></li>
+      <li><h3>Keep a hidden test set</h3><p>Tune on train cases, judge on cases the search never saw. Then the savings are real.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: clean up an app after a model upgrade</h2>
+    <p class="ex-intro">Run these inside Claude Code, in your app's folder. They come from the <code>claude-api</code> skill described in the article.</p>
+    <div class="code"><span class="lbl">Example prompt lines that prompt-audit removes</span><pre><code>Think step by step in a scratchpad before you answer.
+Verify twice before responding.
+Be maximally thorough.</code></pre></div>
+    <div class="code"><span class="lbl">Just moved to a newer model: check prompts, skills, tool descriptions</span><pre><code>/claude-api prompt-audit</code></pre></div>
+    <div class="code"><span class="lbl">Want a cost audit of code that calls the Claude API</span><pre><code>/claude-api cost-optimize</code></pre></div>
+    <div class="code"><span class="lbl">Have an evaluation: search model, effort and prompt changes</span><pre><code>/claude-api hillclimb</code></pre></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>Open your system prompt. If it has a timestamp or ID that changes each call, move it to the end of the request.</li>
+        <li>Check Console's cache diagnostics to see which reason causes most of your misses.</li>
+        <li>Run <code>/claude-api prompt-audit</code> on your app folder, then compare cost and quality on 20 real requests.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Prefill / prefix</dt><dd>Prefill is Claude processing your prompt. The prefix is the start that stays the same.</dd></div>
+        <div><dt>TTL</dt><dd>Time-to-live: how long a cached prefix lasts. 5 minutes by default, 1 hour as an option.</dd></div>
+        <div><dt>Effort</dt><dd>How hard Claude works before answering: low, medium, high, xhigh, max.</dd></div>
+        <div><dt>Batch API</dt><dd>A cheaper way to send work nobody is waiting on in real time.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="run-claude-code-sessions-on-your-own-compute.html"><small>Previous: note 68</small><b>Self-hosted Claude Code</b></a><a class="next" href="a-guide-to-cost-visibility-and-control-in-claude.html"><small>Next: note 70</small><b>Claude cost controls</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

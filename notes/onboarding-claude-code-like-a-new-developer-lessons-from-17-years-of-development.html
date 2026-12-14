@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Onboarding Claude Code</title>
+<meta name="description" content="Learn how a lab onboarded Claude Code to a 700,000-line codebase using a context repository, skills, and MCP.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/onboarding-claude-code-like-a-new-developer-lessons-from-17-years-of-development.html">
+<meta property="og:title" content="Onboarding Claude Code">
+<meta property="og:description" content="Learn how a lab onboarded Claude Code to a 700,000-line codebase using a context repository, skills, and MCP.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/onboarding-claude-code-like-a-new-developer-lessons-from-17-years-of-development.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="onboarding-claude-code-like-a-new-developer-lessons-from-17-years-of-development">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 11 of 100, part 2: Claude Code every day</span>
+  <span class="tag">Claude Code</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Onboarding Claude Code like a new developer: Lessons from 17 years of development</h1>
+      <p class="lede">Brendan MacLean leads Skyline, an open source science app with more than 700,000 lines of C#, built over 17 years. He has trained dozens of new developers on it, and he used the <b>same onboarding method for Claude Code</b>. The key idea: Claude does not remember between sessions, so you <b>write down context and maintain it like code</b>.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/onboarding-claude-code-like-a-new-developer-lessons-from-17-years-of-development">Onboarding Claude Code like a new developer: Lessons from 17 years of development</a>, April 28, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>Start small</b><span>Give Claude one contained project, as you would a trainee.</span></li>
+        <li class="hot"><b>Record context</b><span>Write down what you teach, in its own versioned repository.</span></li>
+        <li><b>Add skills</b><span>Put deep expertise, like how to debug, into skills Claude can load.</span></li>
+        <li><b>Add MCP</b><span>Connect real data: test results, exceptions, support threads.</span></li>
+        <li><b>Grow the scope</b><span>Each project leaves better context for the next one.</span></li>
+      </ol>
+      <figcaption>Claude forgets between sessions, so the context you keep is what makes it better each time.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>Skyline helps researchers measure proteins in blood and tissue. A small team maintains it and runs more than 200,000 automated tests every night. In an academic lab, people leave often: students graduate, postdocs move on, interns go home. By 2024 some parts of the code had become <b>untouchable</b>, because the people who understood them were gone.</p>
+    <p>Brendan first tried Claude.ai in the browser. It only worked for small, self-contained problems. Every session started from zero: Claude did not know what Skyline was or how its parts fit together. That is exactly the problem a new developer has on day one. So he decided to onboard Claude the same way he onboards people.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: chat in the browser, no memory</h3><ul><li>Describe a problem, then copy a whole C# file back into the project.</li><li>Very slow for small, step-by-step changes.</li><li>A year-long Files View feature sat unfinished after its developer left.</li><li>No new features for the nightly test module for three years.</li></ul></div>
+      <div class="good"><h3>After: Claude Code with a context layer</h3><ul><li>Each session starts from understanding: Claude already knows what the code does.</li><li>The Files View feature was finished in two weeks, with all final commits co-authored by Claude.</li><li>Long-wanted test module features, plus new CSS layout, took less than a day.</li><li>A daily summary of test failures arrives by email each morning.</li></ul></div>
+    </div>
+    <p class="note">This is not magic. Claude's to-do lists and plans do not carry over between sessions. Only the context you record does, and most developers skip this part.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: building a context layer step by step</h2>
+    <ol class="steps">
+      <li>
+        <h3>Treat Claude like a trainee</h3>
+        <p>You would not give a new hire 700,000 lines and expect results on day one. You give them a small, contained project, explain enough for them to succeed, and expand their scope as they learn. Brendan did the same with Claude Code: explain enough to finish one limited project, and <b>produce better context for the next round</b>.</p>
+      </li>
+      <li>
+        <h3>Keep context in its own repository</h3>
+        <p>He moved all AI context into a separate repository called <code>pwiz-ai</code>. Context grows at a different speed than code, and keeping it apart means it works for every branch and every release. (Keeping it inside your main repo is also fine, as long as it is versioned and maintained.)</p>
+        <p>The <code>CLAUDE.md</code> file at the root only handles environment setup and points Claude to the right documentation. Think of it as the "lay of the land", not the expertise itself.</p>
+        <figure class="draw"><div class="dw"><div class="fl h"><div class="bx"><div class="bt"><b>One project folder</b><span>Claude Code starts here</span></div><div class="bi c2"><div class="n"><b>Main code</b></div><div class="n"><b>Two work branches</b></div><div class="n"><b>Beta checkout</b></div><div class="n"><b>Release checkout</b></div><div class="n hot"><b>One <code>.claude</code> link</b></div></div></div><div class="ar"><em>points to</em></div><div class="bx key"><div class="bt"><b>The shared <code>ai</code> folder</b><span>About 60,000 lines in more than 260 files</span></div><div class="bi c2"><div class="n"><b>29 slash commands</b></div><div class="n"><b>12 skills</b></div><div class="n"><b>To-do notes</b></div><div class="n"><b>Docs</b></div></div></div></div></div><figcaption>Every checkout uses the same link, so there is one set of commands and skills to look after, not five.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/onboarding-claude-code-like-a-new-developer-lessons-from-17-years-of-development">original article on claude.com</a></cite></figcaption></figure>
+      </li>
+      <li>
+        <h3>Put expertise into skills</h3>
+        <p>Skills are an open format for giving agents knowledge and abilities. His skills follow one rule: <b>"reference, do not embed"</b>. Each skill points to a central documentation base instead of copying it, so skills stay small and easy to update.</p>
+        <ul>
+          <li><code>skyline-development</code>: orients Claude to the project and its docs.</li>
+          <li><code>version-control</code>: the project's own commit and pull request conventions.</li>
+          <li><code>debugging</code>: pulls Claude out of "guess and test" mode and pushes it to find the root cause before any fix.</li>
+        </ul>
+        <p>Skills can load by hand or automatically. For critical ones he writes an explicit trigger. The debugging skill's description says: "ALWAYS load when investigating bugs, failures, or unexpected behavior."</p>
+      </li>
+      <li>
+        <h3>Use MCP where Claude needs real data</h3>
+        <p>MCP (Model Context Protocol) lets Claude read data from other systems. Skyline has more than 2,000 tutorial screenshots. Reproducing them is now automated and nearly 100% repeatable, with diff-only views and pixel change amplification. Claude wrote an MCP server in C# so it can "see" those diffs.</p>
+        <p>Claude also wrote an MCP server in Python that pulls from three sources: the lab's LabKey Server, team email and GitHub release tags. With it, Claude Code writes a daily summary that lands in Brendan's inbox before he starts work.</p>
+        <p class="seen"><b>In the article's picture:</b> the top line counts 27 runs, 0 failures, 3 leaks, 4 exceptions and 272,552 tests. Below are an action item (cherry-pick a fix to the release branch), bugs Claude already investigated with root causes, and the status of support threads. One email replaces a morning of checking systems by hand. <a href="https://claude.com/resources/articles/onboarding-claude-code-like-a-new-developer-lessons-from-17-years-of-development">See it in the article</a></p>
+      </li>
+      <li>
+        <h3>Let the team build on it</h3>
+        <p>Developers in the lab now mostly instruct Claude Code instead of writing code, and use it to generate automation scripts and MCP servers. One developer who had doubted agentic tools built and shipped a new plotting feature with Claude Code.</p>
+        <p class="seen"><b>In the article's picture:</b> the new mobilogram pane on the right, next to the existing scan plot. It shows ion mobility data and was built with Claude Code by a developer who had been skeptical. <a href="https://claude.com/resources/articles/onboarding-claude-code-like-a-new-developer-lessons-from-17-years-of-development">See it in the article</a></p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>Context is a project file</h3><p>Version it, grow it and maintain it, like code. It is the only thing that lasts between sessions.</p></li>
+      <li><h3>CLAUDE.md is a map</h3><p>Keep it short: setup and pointers. Put real expertise in skills.</p></li>
+      <li><h3>Reference, do not embed</h3><p>Skills should point to your docs, not copy them, so there is one place to update.</p></li>
+      <li><h3>Explicit triggers for key skills</h3><p>Words like "ALWAYS load when..." make sure the right skill is used at the right time.</p></li>
+          </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: a context layer you can copy</h2>
+    <p class="ex-intro">The folder layout comes from the article's diagram, and the skill names and trigger text are Brendan's. The skill file is a sketch based on what the article says the skill does.</p>
+    <div class="code"><span class="lbl">Project folder (from the diagram)</span><pre><code>C:\proj\
+  .claude\           junction -&gt; C:\proj\ai\claude\
+  ai\                pwiz-ai: the AI context repository
+  pwiz\              main code (master)
+  pwiz-work1\        branch
+  pwiz-work2\        branch
+  daily\             beta release
+  skyline_26_1\      release</code></pre></div>
+    <div class="code"><span class="lbl">Sketch of the debugging skill (description quoted from the article)</span><pre><code>---
+name: debugging
+description: ALWAYS load when investigating bugs, failures, or unexpected behavior.
+---
+Do not guess and test. Find the root cause first,
+then propose a fix. See the project docs for details.</code></pre></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>Shorten your <code>CLAUDE.md</code> to setup steps and links to docs. Move deep knowledge into skills.</li>
+        <li>Write one <code>debugging</code> skill that asks for the root cause before any fix, with an explicit "ALWAYS load when..." trigger.</li>
+        <li>Pick a half-finished feature in your app and give it to Claude Code as a contained project.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Context layer</dt><dd>The notes, docs and skills you keep so Claude understands your project.</dd></div>
+        <div><dt>Skill</dt><dd>A package of expertise in an open format that Claude loads when needed.</dd></div>
+        <div><dt>MCP server</dt><dd>A small program that lets Claude read data from another system, using the Model Context Protocol.</dd></div>
+        <div><dt>Junction</dt><dd>A Windows folder link: one folder that points to another folder.</dd></div>
+        <div><dt>Root cause analysis</dt><dd>Finding why a bug happens before changing code, instead of trying random fixes.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="using-claude-md-files.html"><small>Previous: note 10</small><b>Using CLAUDE.md files</b></a><a class="next" href="claude-model-and-effort-level-in-claude-code.html"><small>Next: note 12</small><b>Model versus effort level</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

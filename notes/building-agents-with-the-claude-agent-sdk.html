@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Claude Agent SDK basics</title>
+<meta name="description" content="Learn the agent loop of gathering context, taking action and verifying work, using an email agent as the running example.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/building-agents-with-the-claude-agent-sdk.html">
+<meta property="og:title" content="Claude Agent SDK basics">
+<meta property="og:description" content="Learn the agent loop of gathering context, taking action and verifying work, using an email agent as the running example.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/building-agents-with-the-claude-agent-sdk.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="building-agents-with-the-claude-agent-sdk">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 42 of 100, part 5: Building your own agents</span>
+  <span class="tag">Building agents</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Building agents with the Claude Agent SDK</h1>
+      <p class="lede">The same engine that runs Claude Code can run your own agents. Anthropic renamed the Claude Code SDK to the <b>Claude Agent SDK</b> to show this. The core idea is to <b>give your agent a computer</b>: files, a terminal and code, so it can work like a person does. Then you design a loop of <b>gather context, take action, verify work</b>.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/building-agents-with-the-claude-agent-sdk">Building agents with the Claude Agent SDK</a>, September 29, 2025.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>Give it a computer</b><span>Bash, file editing and file search, like a programmer has.</span></li>
+        <li><b>Gather context</b><span>Search files, use subagents, compact old messages.</span></li>
+        <li><b>Take action</b><span>Tools, bash scripts, generated code and MCP servers.</span></li>
+        <li class="hot"><b>Verify work</b><span>Rules, screenshots, or another model as judge. Then repeat.</span></li>
+      </ol>
+      <figcaption>An agent that can check its own output catches mistakes before they pile up.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>Claude Code was built to help Anthropic's own developers write code. Its design rule: Claude needs the same tools programmers use every day, to find files, edit them, lint (automatically check code for errors), run, and debug, again and again until the code works. Access to a terminal gave it all of that.</p>
+    <p>It turned out this also made Claude good at work that is not coding. Inside Anthropic, Claude Code is now used for deep research, video creation and note-taking, and it powers almost all of their major agent loops. With bash and file tools, Claude can read CSV files, search the web, build charts and interpret metrics. So the harness (the code around the model that runs the loop) is now offered for any kind of agent: finance, personal assistant, customer support or deep research.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: an agent with only a prompt</h3><ul><li>It knows only what you paste into the prompt.</li><li>It can act only through a few fixed functions.</li><li>It has no way to check its own output.</li><li>Claude Code's SDK looked like a coding-only tool.</li></ul></div>
+      <div class="good"><h3>After: an agent with a computer</h3><ul><li>It fetches and updates its own context from files.</li><li>It acts with tools, bash, code and MCP servers.</li><li>It verifies its work with rules, screenshots or a judge.</li><li>The Claude Agent SDK powers any kind of agent.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: the agent loop, step by step (with an email agent)</h2>
+    <ol class="steps">
+      <li>
+        <h3>Think in one loop</h3>
+        <p>In Claude Code, Claude works in a feedback loop: gather context, take action, verify the work, repeat. This is a useful way to plan any agent and the abilities it needs. The article uses an email agent as its example.</p>
+        <figure class="draw"><div class="dw"><div class="lp h"><div class="fl h"><div class="n"><b>Gather context</b><span>Search files, use subagents</span></div><div class="ar"></div><div class="n"><b>Take action</b><span>Tools, code, MCP</span></div><div class="ar"></div><div class="n hot"><b>Verify the work</b><span>Rules, screenshots, a second model</span></div></div><div class="bk"><em>Go round until it passes</em></div></div></div><figcaption>Every agent in this article is this loop with different tools inside.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/building-agents-with-the-claude-agent-sdk">original article on claude.com</a></cite></figcaption></figure>
+      </li>
+      <li>
+        <h3>Gather context with agentic search</h3>
+        <p>Give the agent more than a prompt: let it fetch its own context. The file system is information it can pull in. For big files like logs, Claude decides what to load using bash commands like <code>grep</code> and <code>tail</code>. So <b>how you arrange folders and files is a form of context engineering</b>.</p>
+        <p class="seen"><b>In the article's picture:</b> the email agent keeps past conversations as dated markdown files in a <code>conversations/</code> folder. When you ask about one, it can search these files for context. <a href="https://claude.com/resources/articles/building-agents-with-the-claude-agent-sdk">See it in the article</a></p>
+        <p><b>Semantic search</b> (splitting text into chunks, turning them into vectors, and searching by meaning) is usually faster, but less accurate, harder to maintain and less transparent. Start with agentic search; add semantic search only if you need more speed.</p>
+      </li>
+      <li>
+        <h3>Use subagents and compaction for big jobs</h3>
+        <p><b>Subagents</b> are built in. They help in two ways: they run in parallel, and each has its own separate context window, sending back only the useful parts. The email agent could start several search subagents at once, each running a different query on your email history, and get back only the relevant excerpts instead of full threads.</p>
+        <p><b>Compaction</b> automatically summarizes earlier messages when the context limit gets close, so a long-running agent does not run out of space. It is built on Claude Code's <code>/compact</code> command.</p>
+      </li>
+      <li>
+        <h3>Take action with tools and bash</h3>
+        <p><b>Tools</b> are the main building blocks. They are very visible in Claude's context, so Claude thinks of them first when it plans. Keep them for the primary, most frequent actions, like <code>fetchInbox</code> or <code>searchEmails</code>. <b>Bash</b> is the flexible, general-purpose tool for everything else.</p>
+        <p class="seen"><b>In the article's picture:</b> one shell line that turns a PDF attachment into text, finds the lines that mention "invoice", and keeps the last 10. No special tool was needed: bash was enough. <a href="https://claude.com/resources/articles/building-agents-with-the-claude-agent-sdk">See it in the article</a></p>
+      </li>
+      <li>
+        <h3>Take action with generated code and MCP</h3>
+        <p>Code is precise, composable and reusable, so ask: which tasks are better written as code? File creation in Claude.ai works this way: Claude writes Python scripts to make Excel, PowerPoint and Word files. The email agent can turn a user's rule for incoming mail into code.</p>
+        <p class="seen"><b>In the article's picture:</b> a rule as code. If an email comes from a customer and a quick LLM call says it is urgent, it is forwarded to the team lead with a note, and a high-priority task due in 2 hours is created. (The original has a small typo in one variable name.) <a href="https://claude.com/resources/articles/building-agents-with-the-claude-agent-sdk">See it in the article</a></p>
+        <p><b>MCP servers</b> give ready-made connections to Slack, GitHub, Google Drive or Asana, and handle login (OAuth) and API calls for you. The email agent could call <code>search_slack_messages</code> or <code>get_asana_tasks</code> to see if someone already owns a customer request.</p>
+      </li>
+      <li>
+        <h3>Verify the work</h3>
+        <p>Agents that check their own output catch mistakes early and correct themselves. Three ways, best first:</p>
+        <ul>
+          <li><b>Rules:</b> clear rules, plus which one failed and why. Linting is a great example; TypeScript gives more layers of feedback than plain JavaScript. For email: invalid address = error; never emailed this person before = warning.</li>
+          <li><b>Visual feedback:</b> screenshot the result and let the model check layout, styling, order and responsiveness. A Playwright MCP server can automate this.</li>
+          <li><b>LLM as a judge:</b> another model scores fuzzy qualities, like whether the tone fits your past emails. Not very robust and slower, so use it only when any gain is worth the cost.</li>
+        </ul>
+        <p class="seen"><b>In the article's picture:</b> visual feedback on an email the agent generated. Each part (header, greeting, stat boxes, button, footer) is outlined with its name and pixel size, so the model can check if the layout matches the request. <a href="https://claude.com/resources/articles/building-agents-with-the-claude-agent-sdk">See it in the article</a></p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>Give agents a computer</h3><p>Bash, files and search let one agent do many kinds of digital work, not only coding.</p></li>
+      <li><h3>Folders are context</h3><p>A clear file structure lets the agent find what it needs with <code>grep</code> and <code>tail</code>.</p></li>
+      <li><h3>Few tools, the right ones</h3><p>Tools take space in the context and shape Claude's plans. Make them your main actions only.</p></li>
+      <li><h3>Rules beat opinions</h3><p>Concrete rules are the best feedback. An LLM judge is the last option.</p></li>
+      <li><h3>Learn from failures</h3><p>Read the failed outputs. Missing info? Change your search setup. Repeated failure? Add a rule. Unstable results? Build a test set (evals).</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: the email agent, at a glance</h2>
+    <p class="ex-intro">This plan collects every email agent idea from the article into one place. Use it as a template for your own agent's loop.</p>
+    <div class="code"><span class="lbl">Example plan: the article's email agent</span><pre><code>GATHER CONTEXT
+  conversations/ folder         -&gt; searched with grep and tail
+  search subagents (parallel)   -&gt; return only relevant excerpts
+  compaction                    -&gt; summarizes old messages near the limit
+
+TAKE ACTION
+  tools                         -&gt; fetchInbox, searchEmails
+  bash                          -&gt; pdftotext on attachments, then grep
+  generated code                -&gt; user rules for incoming email
+  MCP                           -&gt; search_slack_messages, get_asana_tasks
+
+VERIFY WORK
+  rules                         -&gt; invalid address = error,
+                                   first email to this person = warning
+  visual feedback               -&gt; screenshot of the HTML email
+  LLM as a judge                -&gt; subagent checks tone against past emails</code></pre></div>
+    <div class="code"><span class="lbl">From the article: search an attachment with bash</span><pre><code>pdftotext document.pdf - | grep -n "invoice" | tail -10</code></pre></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Agentic search or semantic search?</h2>
+    <div class="scroll"><table>
+      <thead><tr><th></th><th>Agentic search</th><th>Semantic search</th></tr></thead>
+      <tbody>
+        <tr><td>How it works</td><td>Claude runs commands like <code>grep</code> and <code>tail</code> on files</td><td>Text is chunked, turned into vectors, and searched by meaning</td></tr>
+        <tr><td>Speed</td><td>Slower</td><td>Usually faster</td></tr>
+        <tr><td>Accuracy</td><td>More accurate</td><td>Less accurate</td></tr>
+        <tr><td>Upkeep and transparency</td><td>Easy to maintain, easy to see what happened</td><td>Harder to maintain, less transparent</td></tr>
+        <tr><td>Advice</td><td>Start here</td><td>Add only if you need speed or more variations</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>Pick one task in your app an agent could own. Write its loop: what context, which actions, and how it checks its work.</li>
+        <li>Store the agent's data as files in clear folders so it can search them with bash.</li>
+        <li>Add one rule-based check (a linter or type check) the agent must pass before it reports "done".</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Agent harness</dt><dd>The code around the model that runs its loop, gives it tools and manages its context.</dd></div>
+        <div><dt>Agentic search</dt><dd>The agent searches files itself with commands like <code>grep</code>, deciding what to read.</dd></div>
+        <div><dt>Semantic search</dt><dd>Search by meaning, using vectors (lists of numbers) made from chunks of text.</dd></div>
+        <div><dt>Subagent</dt><dd>A helper agent with its own context window that returns only a short result.</dd></div>
+        <div><dt>Compaction</dt><dd>Automatically summarizing older messages so a long session fits in the context.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="introducing-claude-ship.html"><small>Previous: note 41</small><b>Claude Ship for pull requests</b></a><a class="next" href="common-workflow-patterns-for-ai-agents-and-when-to-use-them.html"><small>Next: note 43</small><b>Three agent workflow patterns</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

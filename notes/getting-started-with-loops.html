@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Loop engineering basics</title>
+<meta name="description" content="The four kinds of agent loops in Claude Code (turn, goal, time, proactive) and when to use each.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/getting-started-with-loops.html">
+<meta property="og:title" content="Loop engineering basics">
+<meta property="og:description" content="The four kinds of agent loops in Claude Code (turn, goal, time, proactive) and when to use each.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/getting-started-with-loops.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="getting-started-with-loops">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 34 of 100, part 4: Loops, review and shipping</span>
+  <span class="tag">Loops &amp; harnesses</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Loop engineering: getting started with loops</h1>
+      <p class="lede">A loop is an agent that <b>repeats a cycle of work until a stop condition is met</b>. Instead of writing one perfect prompt and checking the result yourself, you design what starts the work, how Claude checks it, and when it stops. The Claude Code team sorts loops into four kinds, from simple to fully automatic.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/getting-started-with-loops">Loop engineering: Getting started with loops</a>, June 30, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>Turn-based</b><span>You prompt. Claude works one turn and hands back. You check.</span></li>
+        <li><b>Goal-based: /goal</b><span>You say what "done" means. Claude keeps going until it gets there.</span></li>
+        <li><b>Time-based: /loop, /schedule</b><span>A timer starts the work again and again.</span></li>
+        <li class="hot"><b>Proactive</b><span>Events start the work. No human needed in real time.</span></li>
+      </ol>
+      <figcaption>Each step down hands one more job from you to Claude: the check, the stop, the trigger, then the prompt itself.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>People online talk a lot about "loop engineering": designing loops instead of just prompting your coding agent. But everyone means something different. The Claude Code team uses a simple definition: <b>an agent repeating cycles of work until a stop condition is met</b>.</p>
+    <p>The big change is <b>who does the boring parts</b>. In a normal chat, you are the loop: you prompt, read the answer, test it, and prompt again. Every loop type below moves one of those jobs from you to Claude. You sort loops by four questions: how is it triggered, how does it stop, which Claude Code feature runs it, and what kind of task fits it.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: you are the loop</h3><p>"Make the homepage faster." Claude edits some code and says it is done. You open Lighthouse yourself, see a score of 71, and write another prompt. Then again. And again.</p></div>
+      <div class="good"><h3>After: Claude runs the loop</h3><p>"Get the Lighthouse score to 90 or above, stop after 5 tries." Claude measures, fixes, measures again, and only stops when the number is real or it runs out of tries.</p></div>
+    </div>
+    <p class="note">Not every task needs a big loop. Start with the simplest one that works, and add more only when you need it.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: the four kinds of loops</h2>
+    <ol class="steps">
+      <li>
+        <h3>Turn-based loop: every normal prompt</h3>
+        <p>Each prompt you send starts a small loop: Claude <b>gathers context, takes action, checks its work</b>, repeats if needed, and answers. This is called the agentic loop. It stops when Claude thinks the task is done or it needs more information from you.</p>
+        <p>Example: you ask for a like button. Claude reads your code, adds the button, runs the tests, and hands back. Then <b>you</b> check it by hand and write the next prompt.</p>
+        <figure class="draw"><div class="dw"><div class="fl h"><div class="n"><b>Your prompt</b></div><div class="ar"></div><div class="lp h"><div class="fl h"><div class="n"><b>Gather context</b></div><div class="ar"></div><div class="n"><b>Take action</b></div><div class="ar"></div><div class="n hot"><b>Check the work</b></div></div><div class="bk"><em>Not done yet</em></div></div><div class="ar"></div><div class="n"><b>Answer</b></div></div></div><figcaption>The smallest loop: one prompt, one turn. Claude leaves the circle when it thinks the task is done, or when the effort runs out.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/getting-started-with-loops">original article on claude.com</a></cite></figcaption></figure>
+        <p><b>How to make it better:</b> the weak spot is the check. Write your manual test steps into a skill (a <code>SKILL.md</code> file) so Claude can test its own work the way you would. Give it tools to see the result, like a browser. Number-based checks ("zero console errors") are the easiest for Claude to verify.</p>
+      </li>
+      <li>
+        <h3>Goal-based loop: <code>/goal</code></h3>
+        <p>Some tasks need many tries. The problem: Claude may decide "this is good enough" and stop too early. With <code>/goal</code> you define what done looks like. Every time Claude tries to stop, a separate <b>evaluator model</b> checks your condition. If it is not met, Claude goes back to work.</p>
+        <figure class="draw"><div class="dw"><div class="fl h"><div class="n"><b><code>/goal</code></b><span>Your condition for done</span></div><div class="ar"></div><div class="lp h"><div class="fl h"><div class="n"><b>Claude works</b></div><div class="ar"></div><div class="n"><b>Claude tries to stop</b></div><div class="ar"></div><div class="n hot"><b>A second model checks</b></div></div><div class="bk"><em>Condition not met</em></div></div><div class="ar"></div><div class="n"><b>Done</b></div></div></div><figcaption>The model that did the work does not judge it. Another one checks your condition, or the turn limit ends the loop.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/getting-started-with-loops">original article on claude.com</a></cite></figcaption></figure>
+        <p>It works best with clear, measurable goals, like a test count or a score. Always add a turn limit so it cannot run forever.</p>
+      </li>
+      <li>
+        <h3>Time-based loop: <code>/loop</code> and <code>/schedule</code></h3>
+        <p>Some work repeats: same task, new inputs. For example, summarizing Slack messages every morning. Other work depends on outside systems, like a pull request that gets review comments or fails CI. The simple fix: check on a timer and react to what changed.</p>
+        <p><code>/loop</code> re-runs a prompt on an interval, but it runs on <b>your computer</b>, so it stops when your laptop turns off. <code>/schedule</code> moves the loop to the cloud as a <b>routine</b>, so it keeps running.</p>
+      </li>
+      <li>
+        <h3>Proactive loop: no human in real time</h3>
+        <p>Here an event or a schedule starts the work, and each task stops when its goal is met. You combine everything: <code>/schedule</code> to watch for new work, <code>/goal</code> plus skills to define and check "done", dynamic workflows to run several agents (fix, then review), and auto mode so Claude does not stop to ask for permission.</p>
+        <figure class="draw"><div class="dw"><div class="fl"><div class="n"><b>Trigger</b><span>A timer, Slack or GitHub</span></div><div class="ar"></div><div class="lp h"><div class="fl h"><div class="n"><b>Main agent fixes</b></div><div class="ar"></div><div class="n hot"><b>Checks run</b></div></div><div class="bk"><em>A check fails</em></div></div><div class="ar"></div><div class="n"><b>Pull request</b></div><div class="ar"></div><div class="n"><b>Second agent reviews</b></div><div class="ar"></div><div class="n"><b>You decide on the merge</b></div></div></div><figcaption>Everything up to the last box runs in the cloud, without you. You stay outside the loop and keep the final word.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/getting-started-with-loops">original article on claude.com</a></cite></figcaption></figure>
+        <p>Good for steady streams of clear work: bug reports, issue triage, migrations, dependency upgrades.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>A loop = work + check + stop</h3><p>Every loop has a trigger, a cycle (gather context, act, verify) and a stop condition (goal met or turn limit hit).</p></li>
+      <li><h3>Better checks, fewer turns</h3><p>The more Claude can check by itself, the less you have to. Numbers are easier to check than opinions.</p></li>
+      <li><h3>Quality comes from the system</h3><p>Keep your code clean (Claude copies your patterns), make docs easy to reach, and use a second agent with fresh eyes for review.</p></li>
+      <li><h3>Fix the system, not just the bug</h3><p>When one result is bad, add the lesson to a skill or rule so every future loop gets better.</p></li>
+      <li><h3>Watch the token bill</h3><p>Use cheaper models for small tasks, scripts for fixed steps, a small pilot before a big run, and do not run routines more often than needed. Check with <code>/usage</code>.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: the same job at three levels</h2>
+    <p class="ex-intro">These commands follow the ones in the article. Copy one and change the details to fit your app.</p>
+    <div class="code"><span class="lbl">Goal-based: keep trying until the number is reached</span><pre><code>/goal get the homepage Lighthouse score to 90 or above, stop after 5 tries.</code></pre></div>
+    <div class="code"><span class="lbl">Time-based: check every 5 minutes</span><pre><code>/loop 5m check my PR, address review comments, and fix failing CI</code></pre></div>
+    <div class="code"><span class="lbl">Proactive: runs every hour with nobody watching</span><pre><code>/schedule every hour: read the new bug reports in #project-feedback.
+/goal: every report from this run is sorted, fixed or answered.
+For a fix, let a workflow try three solutions in separate worktrees,
+and let another agent look for mistakes in them.</code></pre></div>
+    <div class="code"><span class="lbl">A verification skill (shortened from the article)</span><pre><code>---
+name: verify-frontend-change
+description: Verify any UI change end-to-end before declaring it done.
+---
+# Verifying frontend changes
+Never report a UI change as complete based on a successful edit alone.
+1. Start the dev server and open the edited page in the browser.
+2. Click the new control, confirm the state change, screenshot before/after.
+3. Check the browser console: zero new errors or warnings.
+4. Use the Chrome DevTools MCP, run a performance trace and audit Core Web Vitals.
+If any step fails, fix the issue and rerun from step 1.</code></pre></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Which loop should I use?</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Loop</th><th>You hand off</th><th>Use it when</th><th>Reach for</th></tr></thead>
+      <tbody>
+        <tr><td>Turn-based</td><td>The check</td><td>You are exploring or deciding</td><td>Verification skills</td></tr>
+        <tr><td>Goal-based</td><td>The stop condition</td><td>You know what done looks like</td><td><code>/goal</code></td></tr>
+        <tr><td>Time-based</td><td>The trigger</td><td>Work happens outside your project on a schedule</td><td><code>/loop</code>, <code>/schedule</code></td></tr>
+        <tr><td>Proactive</td><td>The prompt</td><td>The work is recurring and well defined</td><td>All of the above + dynamic workflows</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>Pick one task where you are the bottleneck. Ask: can I write the check? Is "done" clear? Does it arrive on a schedule?</li>
+        <li>Turn your manual QA steps for your app into a <code>SKILL.md</code> so Claude verifies before it says "done".</li>
+        <li>Run one <code>/goal</code> with a number and a try limit, then watch where it stalls or goes too far.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Agentic loop</dt><dd>Gather context, take action, check the work, repeat.</dd></div>
+        <div><dt>Stop condition</dt><dd>The rule that ends the loop: goal met or turn limit hit.</dd></div>
+        <div><dt>Evaluator model</dt><dd>A second model that checks your <code>/goal</code> condition each time Claude tries to stop.</dd></div>
+        <div><dt>Routine</dt><dd>A saved prompt that runs in the cloud on a schedule or event.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="observability-for-developers-building-connectors.html"><small>Previous: note 33</small><b>Connector dashboards</b></a><a class="next" href="building-verification-loops-in-claude-code-with-skills.html"><small>Next: note 35</small><b>Verification loops with skills</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

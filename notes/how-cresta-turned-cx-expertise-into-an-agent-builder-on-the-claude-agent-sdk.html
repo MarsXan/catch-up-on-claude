@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cresta's agent builder</title>
+<meta name="description" content="How Cresta built an agent that builds agents on the Claude Agent SDK, and how it tests every new model.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/how-cresta-turned-cx-expertise-into-an-agent-builder-on-the-claude-agent-sdk.html">
+<meta property="og:title" content="Cresta's agent builder">
+<meta property="og:description" content="How Cresta built an agent that builds agents on the Claude Agent SDK, and how it tests every new model.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/how-cresta-turned-cx-expertise-into-an-agent-builder-on-the-claude-agent-sdk.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="how-cresta-turned-cx-expertise-into-an-agent-builder-on-the-claude-agent-sdk">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 86 of 100, part 9: Lessons from real teams</span>
+  <span class="tag">Building agents</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>How Cresta turned CX expertise into an agent builder on the Claude Agent SDK</h1>
+      <p class="lede">Cresta makes AI for customer experience (CX), like support chats. It built <b>Conductor</b>, an agent that helps teams build and improve other agents: a <b>meta-agent</b>. Users describe what they want, and Conductor guides the work. It runs on the <b>Claude Agent SDK</b>, and Cresta tests it again with every new Claude model. In early use, it cut initial deployment time roughly in half.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/how-cresta-turned-cx-expertise-into-an-agent-builder-on-the-claude-agent-sdk">How Cresta turned CX expertise into an agent builder on the Claude Agent SDK</a>, October 5, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>Blueprint</b><span>The user describes the agent. Conductor writes a grounded plan.</span></li>
+        <li><b>Implementation</b><span>Conductor builds the agent with tools, code and business rules.</span></li>
+        <li class="hot"><b>Evaluation</b><span>Requirements and edge cases become tests.</span></li>
+        <li><b>Optimization</b><span>Production data and feedback drive the next improvement.</span></li>
+      </ol>
+      <figcaption>The first build is only about 20% of the work. The rest is testing and improving, so Conductor is built around that loop.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>Customer service agents face messy requests. A customer asks for a refund but does not say which purchase. Or reports a billing problem and a login issue in one message. Or wants a refund after the return window closed. To answer well, the agent may need to check purchases, the refund policy, account history or payment status.</p>
+    <p>Building such an agent means many decisions: what it must know, which systems it can use, and where it must follow strict rules. Cresta had this know-how, but each customer team started from scratch. Conductor puts that judgment into a product. For you, it is a clear example of building a product on the Agent SDK and testing it properly.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: hand-built agents</h3><ul><li>Each team starts from scratch and needs deep AI expertise.</li><li>Lessons from one build stay with the people who did it.</li><li>A new model or framework change is a risk nobody has measured.</li></ul></div>
+      <div class="good"><h3>After: Conductor</h3><ul><li>Initial deployment time cut roughly in half in early use.</li><li>Lessons become memory artifacts and shared skills.</li><li>Every new model is rerun through the same tasks and scores first.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: building and testing an agent that builds agents</h2>
+    <ol class="steps">
+      <li>
+        <h3>A CX layer on top of the Agent SDK</h3>
+        <p>Cresta used Claude Code internally, because it was good at the software parts of building an agent. The <b>Claude Agent SDK</b> gave them the same harness (the loop that gathers context, calls tools, writes and runs code) to use from their own code. Cresta adds its own layer on top: conversation data, CX workflows, tools and domain context.</p>
+        <figure class="draw"><div class="dw"><div class="st"><div class="fl h"><div class="bx"><div class="bt"><b>Cresta's own layer</b></div><div class="bi c2"><div class="n"><b>Security</b></div><div class="n"><b>Memory</b></div><div class="n"><b>Checks</b></div><div class="n"><b>Deployment</b></div><div class="n"><b>Observability</b></div></div></div><div class="ar"></div><div class="bx key"><div class="bt"><b>An isolated session</b></div><div class="bi c1"><div class="n hot"><b>Claude Agent SDK</b><span>A general harness</span></div></div></div></div><div class="bx dash"><div class="bt"><b>What the agent works with</b></div><div class="bi c2"><div class="n"><b>Tools</b></div><div class="n"><b>Skills</b></div><div class="n"><b>Company documents</b></div><div class="n"><b>The agent it builds</b></div></div></div></div></div><figcaption>Cresta did not build the loop. It took the SDK for that and put its work into control, knowledge and checks.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/how-cresta-turned-cx-expertise-into-an-agent-builder-on-the-claude-agent-sdk">original article on claude.com</a></cite></figcaption></figure>
+      </li>
+      <li>
+        <h3>Decide what is strict and what is flexible</h3>
+        <p>A hard choice in any agent: where should it adapt, and where must it follow fixed rules? Too strict, and you build "a giant decision tree". Too loose, and critical workflows in regulated industries can fail. Conductor uses past conversations to find where a human should stay in the loop and which workflows must be <b>deterministic</b> (always behave the same way). Developers still test those parts and update the tests when business rules change.</p>
+      </li>
+      <li>
+        <h3>Turn each build into shared knowledge</h3>
+        <p>After a build, Conductor helps save what was learned (patterns, business rules, test approaches) as a <b>memory artifact</b>. The builder can share it as a skill, so the next team starts from proven practice. Cresta calls this a knowledge flywheel: each build makes the next one faster.</p>
+      </li>
+      <li>
+        <h3>Test Conductor on four kinds of tasks</h3>
+        <p>Conductor is judged on how well it builds agents. The tasks: build a new agent, write a test case, change an existing agent, and do root cause analysis (RCA, finding why something failed). Finishing is not enough. Cresta checks the result, the path, the quality and the cost.</p>
+        <figure class="draw"><div class="dw"><div class="tb c3"><table><thead><tr><th>Check</th><th>The question</th><th>Who checks</th></tr></thead><tbody><tr><th>Outcome</th><td>Did it make what was asked?</td><td>A model</td></tr><tr><th>Trajectory</th><td>Did it take a good path?</td><td>A model and code</td></tr><tr><th>Quality</th><td>How close is it to an expert's example?</td><td>A model</td></tr><tr><th>Budget</th><td>How many tokens and how much time?</td><td>Code</td></tr></tbody></table></div></div><figcaption>Four questions about every run. Use code where a number can answer, and a model where you need judgment.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/how-cresta-turned-cx-expertise-into-an-agent-builder-on-the-claude-agent-sdk">original article on claude.com</a></cite></figcaption></figure>
+      </li>
+      <li>
+        <h3>Run each test with a simulated customer</h3>
+        <p>The real agent runs with its real tools and context. A simulated visitor answers its follow-up questions from preset facts, until the goal is reached. Then Cresta rebuilds each run from telemetry data to grade it.</p>
+        <figure class="draw"><div class="dw"><div class="fl"><div class="n"><b>A few typical requests</b><span>Build, change, test, find a cause</span></div><div class="ar"></div><div class="lp"><div class="fl"><div class="n hot"><b>The agent works and asks</b></div><div class="ar"></div><div class="n"><b>A simulated person answers</b></div></div><div class="bk"><em>Until the goal is met</em></div></div><div class="ar"></div><div class="n"><b>Graded run</b></div></div></div><figcaption>Real users answer questions, so the test needs someone who answers too. Here another model plays the person.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/how-cresta-turned-cx-expertise-into-an-agent-builder-on-the-claude-agent-sdk">original article on claude.com</a></cite></figcaption></figure>
+        <p class="seen"><b>In the article's picture:</b> where the grading data comes from. Claude Code telemetry is sent to a collector. Each run is rebuilt from <code>assistant_response</code> and <code>tool_result</code> events for the path check. Token counters and duration give the budget numbers. <a href="https://claude.com/resources/articles/how-cresta-turned-cx-expertise-into-an-agent-builder-on-the-claude-agent-sdk">See it in the article</a></p>
+        <p>When a new Claude model comes out or the framework changes, Cresta reruns the same tasks with the same scoring before anyone commits to the change.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>Dogfood first</h3><p>Conductor was an internal tool until its output matched what an expert engineer would build.</p></li>
+      <li><h3>Build only your advantage</h3><p>Cresta built the CX layer and took the agent harness off the shelf from the Agent SDK.</p></li>
+      <li><h3>Strict where it must be</h3><p>Harden the workflows that can never go wrong. Leave the rest flexible.</p></li>
+      <li><h3>Test path and cost, not just the answer</h3><p>Outcome, trajectory, quality and budget, rerun on every new model.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: describing an agent to a builder</h2>
+    <p class="ex-intro">The article has no code. This made-up prompt uses its refund examples to show the kind of request Conductor gets, and the edge cases that should become tests.</p>
+    <div class="code"><span class="lbl">Example prompt</span><pre><code>Build a support agent for refunds.
+It must check what the customer bought, the refund policy,
+their account history and the payment status.
+Strict rule: no refunds after the return window closes.
+Edge cases to test:
+- asks for a refund without saying which purchase
+- reports a billing problem and a login issue together
+- asks for a refund after the return window closed</code></pre></div>
+    <div class="code"><span class="lbl">Example scenario: one test run, graded four ways</span><pre><code>Request:   "Change an existing agent"
+Run:       Agent SDK executes; simulated visitor answers follow-ups
+Outcome:   was the changed agent produced and usable?   (LLM judge)
+Path:      right tools, right context before acting?   (LLM judge + code)
+Quality:   close to the hand-made golden example?       (LLM judge)
+Budget:    total tokens and end-to-end time             (code)</code></pre></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Where the effort really goes</h2>
+    <div class="chart"><h3>The first build is the small part of the work</h3>
+      <div class="row"><span>Initial build</span><i style="--w:25%"></i><b>~20%</b></div>
+      <div class="row hl"><span>Testing, optimization, continuous improvement</span><i style="--w:100%"></i><b>~80%</b></div>
+      <p class="cap">Redrawn from numbers in the article (Cresta's best practices).</p></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>Write 4-5 test requests for your own agent and grade each run on outcome, path, quality and cost.</li>
+        <li>Fake the user: let a second model answer your agent's follow-up questions from preset facts.</li>
+        <li>Before you switch to a new Claude model, rerun the same tests and compare scores.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Meta-agent</dt><dd>An agent whose job is to build or improve other agents.</dd></div>
+        <div><dt>Claude Agent SDK</dt><dd>A library that gives your code the same agent loop Claude Code uses.</dd></div>
+        <div><dt>Deterministic</dt><dd>Always behaves the same way for the same input, like fixed code.</dd></div>
+        <div><dt>Trajectory</dt><dd>The path a run took: which tools it called, in which order.</dd></div>
+        <div><dt>LLM as judge</dt><dd>Another model grades the work against a rubric.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="how-warp-builds-self-improving-agents-on-claude.html"><small>Previous: note 85</small><b>Warp&#x27;s self-improving agents</b></a><a class="next" href="ai-ci-cd-on-call.html"><small>Next: note 87</small><b>Claude on-call for CI</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

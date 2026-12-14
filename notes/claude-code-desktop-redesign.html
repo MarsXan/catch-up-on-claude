@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Claude Code desktop redesign</title>
+<meta name="description" content="The new desktop app lets you run many Claude Code sessions at once and review and ship in one window.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/claude-code-desktop-redesign.html">
+<meta property="og:title" content="Claude Code desktop redesign">
+<meta property="og:description" content="The new desktop app lets you run many Claude Code sessions at once and review and ship in one window.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/claude-code-desktop-redesign.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="claude-code-desktop-redesign">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 55 of 100, part 6: Many agents at once</span>
+  <span class="tag">Claude Code</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Redesigning Claude Code on desktop for parallel agents</h1>
+      <p class="lede">The Claude Code desktop app was redesigned for one new way of working: <b>many Claude sessions running at once</b>, with you steering and reviewing. It adds a session sidebar, side chats, and a <b>built-in terminal, file editor, diff viewer and preview</b>, so you can review and ship without switching to your editor.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/claude-code-desktop-redesign">Redesigning Claude Code on desktop for parallel agents</a>, April 14, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>Start many sessions</b><span>A refactor here, a bug fix there, tests in a third repo.</span></li>
+        <li class="hot"><b>Track them in the sidebar</b><span>Every active and recent session in one list.</span></li>
+        <li><b>Steer with side chats</b><span>Ask a question without disturbing the main task.</span></li>
+        <li><b>Review and ship in-app</b><span>Terminal, editor, diff and preview in one window.</span></li>
+      </ol>
+      <figcaption>You move from typing one prompt and waiting to running several agents and checking on each.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>Agentic coding has changed shape. You no longer type one prompt and wait. You start a refactor in one repo, a bug fix in another and a test-writing pass in a third. Then you check each as results come in, correct the one that drifts, and review the diffs before you ship. You are <b>the orchestrator</b>: the person who coordinates several workers.</p>
+    <p>The redesign is built for this. It puts every session in one sidebar and brings the common review tools into the app, so you can review, tweak and ship Claude's work without bouncing to your editor.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: one task, many windows</h3><ul><li>No single place for every active and recent session.</li><li>A quick question goes into the main thread and can send the task off course.</li><li>Run tests, edit files and read diffs in other apps.</li></ul></div>
+      <div class="good"><h3>After: many tasks, one window</h3><ul><li>A sidebar lists every session; merged or closed PRs archive themselves.</li><li>Side chats read the main thread but do not write back to it.</li><li>Terminal, editor, faster diff viewer and preview, in panes you arrange.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: the new parts of the app</h2>
+    <ol class="steps">
+      <li>
+        <h3>A sidebar for parallel sessions</h3>
+        <p>The sidebar shows every active and recent session in one place. Start work in several repos and move between them as results arrive.</p>
+        <p>You can filter by status, project or environment, or group by project, to find and resume sessions faster. When a session's PR is merged or closed, the session <b>archives itself</b>, so the list shows only live work.</p>
+      </li>
+      <li>
+        <h3>Side chats for questions mid-task</h3>
+        <p>Press <code>⌘ + ;</code> (or <code>Ctrl + ;</code>) to open a side chat that branches off the conversation. It <b>pulls context from the main thread</b>, so it knows what is going on. But it <b>adds nothing back</b> to the thread, so your question cannot misdirect the task.</p>
+      </li>
+      <li>
+        <h3>Review and ship without leaving the app</h3>
+        <ul>
+          <li><b>Integrated terminal:</b> run tests or builds next to your session.</li>
+          <li><b>In-app file editor:</b> open files, make small edits, save.</li>
+          <li><b>Faster diff viewer:</b> rebuilt to handle large changesets. A diff shows the lines that changed.</li>
+          <li><b>Expanded preview:</b> open HTML files or PDFs, and run local app servers in the preview pane.</li>
+        </ul>
+        <p>Every pane is drag-and-drop. Arrange terminal, preview, diff and chat in any grid you like.</p>
+      </li>
+      <li>
+        <h3>It fits your existing setup</h3>
+        <p>The desktop app now supports the same <b>plugins as the CLI</b>. Plugins your company manages, or ones you installed yourself, work exactly as in the terminal. Sessions can still run locally or in the cloud. <b>SSH</b> now works on Mac as well as Linux, so you can point a session at a remote machine from either.</p>
+      </li>
+      <li>
+        <h3>Set the view to your taste</h3>
+        <p>Three view modes: <b>Verbose</b> (every tool call Claude makes), <b>Normal</b>, and <b>Summary</b> (just the results). New keyboard shortcuts cover switching, starting and moving between sessions; press <code>⌘ + /</code> (or <code>Ctrl + /</code>) to see them all. A usage button shows your context window and session usage at a glance. The app was also rebuilt for speed and reliability, and now streams answers as Claude writes them.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>Built for parallel work</h3><p>The app assumes you run several sessions at once and switch between them.</p></li>
+      <li><h3>Side chats are one-way</h3><p>They read the main thread but never change it. Safe for quick questions.</p></li>
+      <li><h3>Review in one place</h3><p>Terminal, editor, diff and preview live next to the chat.</p></li>
+      <li><h3>Same plugins as the CLI</h3><p>Your terminal setup carries over to the desktop app.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: a morning with three sessions</h2>
+    <p class="ex-intro">Example scenario, built from the features in the article, for a solo developer with an app and a backend.</p>
+    <div class="code"><span class="lbl">Example scenario</span><pre><code>Session 1 (app repo):      refactor the settings screen
+Session 2 (backend repo):  fix the login bug from yesterday
+Session 3 (app repo):      write tests for the payment flow
+
+1. Start all three. Group the sidebar by project.
+2. Session 2 drifts. Press ⌘ + ; and ask in a side chat:
+   "Why are you changing the token code?"
+   The main thread is not changed by your question.
+3. Session 1 finishes. Open the diff viewer, fix one line
+   in the file editor, run the tests in the terminal pane.
+4. Open the app server in the preview pane to check it.
+5. The PR merges and the session archives itself.</code></pre></div>
+    <div class="scroll"><table>
+      <thead><tr><th>You want to</th><th>Use</th></tr></thead>
+      <tbody>
+        <tr><td>Find a running or recent session</td><td>Sidebar, filter by status, project or environment</td></tr>
+        <tr><td>Ask a quick question mid-task</td><td>Side chat, <code>⌘ + ;</code> or <code>Ctrl + ;</code></td></tr>
+        <tr><td>See every shortcut</td><td><code>⌘ + /</code> or <code>Ctrl + /</code></td></tr>
+        <tr><td>See less detail</td><td>Summary view mode</td></tr>
+        <tr><td>Check context and usage</td><td>The usage button</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>Update and restart the desktop app (or download it), then run two sessions on different tasks at once.</li>
+        <li>Next time you have a "why did you do that?" question, ask it in a side chat instead of the main thread.</li>
+        <li>Drag the terminal and diff panes next to the chat and review one change fully inside the app.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Session</dt><dd>One Claude Code conversation working on one task.</dd></div>
+        <div><dt>Orchestrator</dt><dd>The one who starts, watches and steers several workers. Here, that is you.</dd></div>
+        <div><dt>Diff</dt><dd>A view of exactly which lines were added or removed.</dd></div>
+        <div><dt>SSH</dt><dd>A secure way to connect to and work on another computer over the network.</dd></div>
+        <div><dt>Plugin</dt><dd>A package that adds skills, tools or commands to Claude Code.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="multi-agent-coordination-patterns.html"><small>Previous: note 54</small><b>Five multi-agent patterns</b></a><a class="next" href="agent-view-in-claude-code.html"><small>Next: note 56</small><b>Claude Code agent view</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Managed Agents: dreaming, outcomes</title>
+<meta name="description" content="Learn what dreaming, outcomes, multiagent orchestration, and webhooks do for cloud agents, and how Spiral and others use them.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/new-in-claude-managed-agents.html">
+<meta property="og:title" content="Managed Agents: dreaming, outcomes">
+<meta property="og:description" content="Learn what dreaming, outcomes, multiagent orchestration, and webhooks do for cloud agents, and how Spiral and others use them.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/new-in-claude-managed-agents.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="new-in-claude-managed-agents">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 63 of 100, part 7: Running agents in production</span>
+  <span class="tag">Claude Platform &amp; API</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>New in Claude Managed Agents: dreaming, outcomes, and multiagent orchestration</h1>
+      <p class="lede">Claude Managed Agents are agents that Anthropic runs for you in the cloud. This update adds four features so agents need less steering: <b>dreaming</b> (learn from past sessions), <b>outcomes</b> (a quality bar with a separate grader), <b>multiagent orchestration</b> (a lead agent with helpers), and webhooks. They answer three common agent problems: forgetting, sloppy output, and jobs too big for one agent.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/new-in-claude-managed-agents">New in Claude Managed Agents: dreaming, outcomes, and multiagent orchestration</a>, May 19, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>Memory</b><span>Each agent saves what it learns while it works.</span></li>
+        <li><b>Dreaming</b><span>Between sessions, a scheduled process reviews old work and cleans up memory.</span></li>
+        <li><b>Multiagent orchestration</b><span>A lead agent hands parts of a big job to specialists.</span></li>
+        <li class="hot"><b>Outcomes</b><span>A separate grader checks the work against your rubric and sends it back if needed.</span></li>
+        <li><b>Webhooks</b><span>Your system gets a message when the agent is done.</span></li>
+      </ol>
+      <figcaption>Agents remember, split the work, grade themselves, and tell you when they finish.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>Agents that run for a long time hit the same walls. They forget what they learned last week, so they repeat old mistakes. They decide their work is "good enough" too early, so a person has to review every attempt. And some jobs are simply too big for one agent to do well in one context.</p>
+    <p>Each new feature targets one wall: dreaming fixes forgetting across sessions, outcomes give a strict quality check, and orchestration splits big jobs across specialists.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: you steer every step</h3><ul><li>Each agent learns alone, and old memory gets messy over time.</li><li>A human reviews each attempt to see if it is good enough.</li><li>One agent works through a big job piece by piece.</li><li>You keep checking whether a long job has finished.</li></ul></div>
+      <div class="good"><h3>After: agents carry more of the load</h3><ul><li>Dreaming shares lessons across agents and keeps memory useful. Harvey saw completion rates go up about 6x.</li><li>A grader checks the work against your rubric: up to 10 points better task success.</li><li>Specialists work in parallel on a shared filesystem.</li><li>A webhook tells you when the job is done.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: the four new pieces</h2>
+    <ol class="steps">
+      <li>
+        <h3>Dreaming: review the past, curate the memory</h3>
+        <p>Dreaming is a <b>scheduled process</b>. It reads past agent sessions and the agent's <b>memory stores</b> (saved notes the agent can read later). It extracts patterns and rewrites the memory so agents improve over time.</p>
+        <p>It finds things one agent cannot see on its own: recurring mistakes, workflows that agents keep converging on, and preferences shared across a team. It also restructures memory so it stays "high-signal", meaning short and useful, not a growing pile. You choose the control level: dreaming updates memory automatically, or you review the changes before they land.</p>
+        <p class="seen"><b>In the article's picture:</b> the Dream dialog asks for a memory store, a model, and which sessions to review (by date, or up to 1,000 session IDs). Behind it, each dreaming run is listed with its memory store, status (Running or Completed) and token count. <a href="https://claude.com/resources/articles/new-in-claude-managed-agents">See it in the article</a></p>
+      </li>
+      <li>
+        <h3>Outcomes: write down what "good" means</h3>
+        <p>You write a <b>rubric</b>: a list of what success looks like, such as a structure, a presentation standard, or required points. The agent works toward it. Then a separate <b>grader</b> checks the output against your criteria in its own context window. Because it does not see the agent's reasoning, it is not talked into a weak result. If something is wrong, the grader says exactly what to change, and the agent takes another pass.</p>
+        <p>This fits detailed tasks that need full coverage, and also taste-based quality, like a brand voice or visual design rules. In Anthropic's tests, outcomes improved task success by up to 10 points over a standard prompting loop, with the biggest gains on the hardest problems.</p>
+      </li>
+      <li>
+        <h3>Webhooks: get told when it is done</h3>
+        <p>A <b>webhook</b> is a web address in your system that gets called when an event happens. Now you can define an outcome, let the agent run, and receive a webhook call when it finishes. No need to keep checking.</p>
+      </li>
+      <li>
+        <h3>Multiagent orchestration: a lead and specialists</h3>
+        <p>When there is too much work for one agent, a <b>lead agent</b> breaks the job into pieces. Each piece goes to a specialist with its own model, prompt and tools. Example from the article: during an investigation, subagents fan out through deploy history, error logs, metrics and support tickets.</p>
+        <p>The specialists work in parallel on a <b>shared filesystem</b> and add to the lead agent's context. Events are persistent and every agent remembers what it has done, so the lead can check back with a helper mid-workflow. In the Claude Console you can trace which agent did what, in what order, and why.</p>
+        <figure class="draw"><div class="dw"><div class="fan k3 m"><div class="n hot"><b>Orchestrator</b><span>Prepares the data, then hands out the work</span></div><div class="ks"><div class="k"><div class="n"><b>Reporter</b></div><i></i><i></i></div><div class="k"><div class="n"><b>Analyst</b></div><i></i><i></i></div><div class="k"><div class="n"><b>Forecaster</b></div><i></i><i></i></div></div><div class="n"><b>One result</b></div></div></div><figcaption>The three subagents start at the same moment, so the run takes as long as the slowest one, not the sum of all three.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/new-in-claude-managed-agents">original article on claude.com</a></cite></figcaption></figure>
+      </li>
+      <li>
+        <h3>What is available now</h3>
+        <p>Dreaming is a research preview: you request access with a form. Outcomes, multiagent orchestration and memory are in public beta as part of Managed Agents. You deploy agents from the Claude Console.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>Memory learns, dreaming tidies</h3><p>Memory saves lessons during a session. Dreaming merges lessons across sessions and agents, and you can review its changes first.</p></li>
+      <li><h3>Separate the worker and the judge</h3><p>The grader has its own context window, so the agent's reasoning cannot sway it. That is what makes the check honest.</p></li>
+      <li><h3>Rubrics work for taste too</h3><p>Outcomes are not only for facts. Brand voice and design rules can be rubric items.</p></li>
+      <li><h3>Mix cheap and strong models</h3><p>Each subagent can use its own model. Spiral runs a fast lead on Haiku and writers on Opus.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: how Spiral returns only good drafts</h2>
+    <p class="ex-intro">Spiral by Every powers the writing agent behind its new API and CLI with orchestration plus outcomes. This is the flow from the article, written as steps (not API code).</p>
+    <div class="code"><span class="lbl">Spiral's flow, simplified from the article</span><pre><code>Lead agent (Haiku)
+  - receives the request
+  - asks quick follow-up questions when needed
+  - delegates drafting to subagents
+Subagents (Opus)
+  - write the drafts; run in parallel when the user asks for several
+Grader (outcomes)
+  - scores each draft against a rubric:
+    Every's editorial principles + the user's voice (both from memory)
+Result
+  - only drafts that clear the bar are returned</code></pre></div>
+    <div class="vs">
+      <div class="bad"><h3>Without outcomes</h3><p>Every draft goes back to the user, good or not. Someone must read each one to find the weak ones.</p></div>
+      <div class="good"><h3>With outcomes</h3><p>The grader sends weak drafts back for another pass. Writing quality is Spiral's core value, and only drafts that pass reach the user.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>The numbers and the teams</h2>
+    <div class="chart"><h3>Outcomes raised task success over a standard prompting loop</h3>
+      <div class="row hl"><span>Overall, best case</span><i style="--w:99%"></i><b>up to +10 pts</b></div>
+      <div class="row"><span>Word files (docx)</span><i style="--w:83%"></i><b>+8.4%</b></div>
+      <div class="row"><span>Slide decks (pptx)</span><i style="--w:100%"></i><b>+10.1%</b></div>
+      <p class="cap">Redrawn from numbers in the article (Anthropic's internal benchmarks).</p></div>
+    <div class="scroll"><table>
+      <thead><tr><th>Team</th><th>Feature</th><th>What they built</th><th>Result</th></tr></thead>
+      <tbody>
+        <tr><td>Harvey</td><td>Dreaming</td><td>Legal drafting agents that remember filetype workarounds between sessions</td><td>Completion rates up about 6x in their tests</td></tr>
+        <tr><td>Netflix</td><td>Multiagent orchestration</td><td>An agent that analyzes logs from hundreds of builds in parallel batches</td><td>Surfaces only the recurring patterns worth acting on</td></tr>
+        <tr><td>Spiral by Every</td><td>Orchestration + outcomes</td><td>A writing agent: Haiku lead, Opus writers, rubric grader</td><td>Only drafts that clear the bar are returned</td></tr>
+        <tr><td>Wisedocs</td><td>Outcomes</td><td>A document quality check agent graded against internal guidelines</td><td>Reviews run 50% faster and match team standards</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>Write a rubric for one agent task in your app, such as "every answer cites a source and stays under 200 words". That is your first outcome.</li>
+        <li>Find one job in your app that splits into independent parts. Sketch which parts a subagent could do in parallel.</li>
+        <li>Read the Managed Agents docs overview, and request dreaming access if your agent runs many sessions.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Memory store</dt><dd>A saved set of notes an agent can read and update across sessions.</dd></div>
+        <div><dt>Dreaming</dt><dd>A scheduled process that reviews past sessions and improves the memory.</dd></div>
+        <div><dt>Rubric and grader</dt><dd>The rubric lists what "good" means; the grader is a separate check that scores the output against it.</dd></div>
+        <div><dt>Context window</dt><dd>Everything a model can see at once while it works.</dd></div>
+        <div><dt>Webhook</dt><dd>A web address in your system that gets called when an event happens, like "agent finished".</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="whats-new-in-claude-managed-agents.html"><small>Previous: note 62</small><b>Schedules and vaults</b></a><a class="next" href="claude-managed-agents-updates.html"><small>Next: note 64</small><b>Sandboxes and MCP tunnels</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

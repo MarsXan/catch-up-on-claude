@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Finding your unknowns</title>
+<meta name="description" content="Learn to use Claude to find what you do not know before, during and after you build, with ready prompts.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/a-field-guide-to-claude-fable-finding-your-unknowns.html">
+<meta property="og:title" content="Finding your unknowns">
+<meta property="og:description" content="Learn to use Claude to find what you do not know before, during and after you build, with ready prompts.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/a-field-guide-to-claude-fable-finding-your-unknowns.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="a-field-guide-to-claude-fable-finding-your-unknowns">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 38 of 100, part 4: Loops, review and shipping</span>
+  <span class="tag">Claude Code</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>A field guide to Claude Fable 5: Finding your unknowns</h1>
+      <p class="lede">Your prompt is a map; the real codebase is the territory. The gaps between them are your <b>unknowns</b>, and each time Claude hits one, it has to guess what you want. With Claude Fable, the author finds that <b>the quality of the work is limited by how well you clarify your unknowns</b>, not by the model. This note shows how to use Claude itself to find them before, during and after you build.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/a-field-guide-to-claude-fable-finding-your-unknowns">A field guide to Claude Fable 5: Finding your unknowns</a>, July 6, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>Blind spot pass</b><span>Ask Claude what you do not know you do not know.</span></li>
+        <li><b>Brainstorm and prototype</b><span>React to options to find what you want.</span></li>
+        <li><b>Interview and plan</b><span>Claude asks the questions; you review the risky decisions.</span></li>
+        <li class="hot"><b>Implementation notes</b><span>Claude logs every surprise and deviation while building.</span></li>
+        <li><b>Explain and quiz</b><span>Understand the change before you merge it.</span></li>
+      </ol>
+      <figcaption>Every brainstorm, interview and prototype is a cheap way to learn something before it gets expensive to fix.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>When you give Claude a big task, you give it a map: your prompt, skills and context. The territory is the real code and its real limits. The more work Claude does, the more unknowns it meets, and at each one it makes its best guess. Planning ahead helps, but some unknowns only appear deep in the implementation, and some show you should solve the problem in a different way.</p>
+    <p>Instructions are a balance. <b>Too specific</b>, and Claude follows them even when it should change course. <b>Too vague</b>, and it falls back on general best practices that may not fit your app. If you ignore your unknowns, you fail both ways. When a long task comes back wrong, the fix is usually more time spent on your unknowns.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: one prompt and hope</h3><ul><li>You write what you think you want and send it.</li><li>Claude guesses at every gap, using generic best practices.</li><li>You find the wrong guesses after the work is done, when they are expensive to fix.</li><li>You merge a big diff you only half understand.</li></ul></div>
+      <div class="good"><h3>After: find the unknowns with Claude</h3><ul><li>Claude explains your blind spots and interviews you first.</li><li>You react to prototypes before any real code is wired up.</li><li>Claude logs every deviation from the plan in a notes file.</li><li>You merge only after passing a quiz on the change.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: discovering unknowns at every stage</h2>
+    <ol class="steps">
+      <li>
+        <h3>See the gap between map and territory</h3>
+        <p>The map is a straight line from start to goal. The real path has obstacles you did not draw. That difference is your unknowns.</p>
+        <figure class="draw"><div class="dw"><div class="pr c2"><div class="pa"><p class="ph">What you think the job is</p><svg class="sk" viewBox="0 0 320 170" role="img" aria-label="A straight line from start to goal"><path d="M26 130H292" stroke-dasharray="7 6"/><circle class="f" cx="22" cy="130" r="8"/><circle class="hf" cx="298" cy="130" r="8"/></svg></div><div class="pa good"><p class="ph">What the job is</p><svg class="sk" viewBox="0 0 320 170" role="img" aria-label="A winding line from start to goal, around a hill, a lake and two open questions"><path class="q" d="M66 152l26-52 26 52z"/><ellipse class="q" cx="214" cy="58" rx="34" ry="18"/><path class="hot" d="M22 130C40 40 80 60 112 74s36 84 78 76 18-62 52-58 34 40 50 38"/><path d="M141 32q0-12 11-12t11 11q0 7-11 12v5M250 126q0-10 10-10t10 9q0 7-10 11v4"/><circle class="f" cx="152" cy="56" r="2.4"/><circle class="f" cx="260" cy="149" r="2.4"/><circle class="f" cx="22" cy="130" r="8"/><circle class="hf" cx="298" cy="130" r="8"/></svg></div></div></div><figcaption>On the map the way is straight. In the real place there are hills, water and open questions. At every bend Claude must decide something you did not write down.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/a-field-guide-to-claude-fable-finding-your-unknowns">original article on claude.com</a></cite></figcaption></figure>
+      </li>
+      <li>
+        <h3>Sort your unknowns into four kinds</h3>
+        <ul>
+          <li><b>Known knowns:</b> what is in your prompt.</li>
+          <li><b>Known unknowns:</b> what you have not figured out yet, and you know it.</li>
+          <li><b>Unknown knowns:</b> so obvious you would never write it down, but you would recognize it ("I'll know it when I see it").</li>
+          <li><b>Unknown unknowns:</b> what you never considered, like a pothole you did not know the road could have.</li>
+        </ul>
+        <figure class="draw"><div class="dw"><div class="qd"><p class="yl"></p><span class="y1">You see it</span><div class="n"><b>Known knowns</b><span>What you put in the prompt</span></div><div class="n"><b>Known unknowns</b><span>Questions you know are open</span></div><span class="y0">You do not see it</span><div class="n"><b>Unknown knowns</b><span>Things so clear to you that you forgot to say them</span></div><div class="n hot"><b>Unknown unknowns</b><span>What you never thought about</span></div><span class="x0">You have an answer</span><span class="x1">You have no answer</span><p class="xl"></p></div></div><figcaption>The brick box is the dangerous one: you cannot ask about something you do not know exists. Ask Claude to look for it.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/a-field-guide-to-claude-fable-finding-your-unknowns">original article on claude.com</a></cite></figcaption></figure>
+      </li>
+      <li>
+        <h3>Tell Claude where you are starting from</h3>
+        <p>Claude can search your codebase and the internet fast, knows more about the average topic than you, and iterates from failure quickly. To use that, tell it where you are in your thinking and how much experience you have with the problem and the code. Treat it as a thinking partner.</p>
+        
+      </li>
+      <li>
+        <h3>Before you build: five patterns</h3>
+        <ul>
+          <li><b>Blind spot pass:</b> in a new area, ask Claude to find and explain your unknown unknowns.</li>
+          <li><b>Brainstorm and prototype:</b> for "I'll know it when I see it", ask for several wildly different options or a throwaway HTML mock with fake data.</li>
+          <li><b>Interview:</b> ask Claude to question you one question at a time about anything unclear.</li>
+          <li><b>References:</b> point Claude at source code that already does what you want, even in another language. Code gives richer detail than a screenshot.</li>
+          <li><b>Implementation plan:</b> ask for a plan that leads with the decisions you are most likely to change: data model, types, user-facing flows.</li>
+        </ul>
+      </li>
+      <li>
+        <h3>While building: implementation notes</h3>
+        <p>Start a new session with the plan and prototype, so Claude has a fresh context window. Unknowns still appear, like an edge case that forces a different approach. Ask Claude to keep an <code>implementation-notes.md</code> file that records every decision and deviation, so you learn for next time.</p>
+      </li>
+      <li>
+        <h3>After building: pitches and quizzes</h3>
+        <p>Ask Claude to package the prototype, spec and notes into one explainer, so reviewers start with fewer unknowns. Then ask it to quiz you on the change. The author only merges after passing the quiz perfectly.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>Unknowns limit quality</h3><p>With a strong model, your unclear spots, not the model, decide how good the work is.</p></li>
+      <li><h3>Say "blind spot pass"</h3><p>Use those words, plus who you are and what you know, to get Claude to teach you what to ask.</p></li>
+      <li><h3>React, do not describe</h3><p>When you cannot put taste into words, ask for options and prototypes and point at the one you like.</p></li>
+      <li><h3>Keep a deviations log</h3><p>Notes during implementation turn surprises into lessons for the next attempt.</p></li>
+      <li><h3>Quiz yourself before merging</h3><p>A diff alone gives only a light understanding of a long session's work.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: prompts for each stage</h2>
+    <p class="ex-intro">These prompts follow the ones in the article. The first and the last are in our own words. Change the details to fit your app.</p>
+    <div class="code"><span class="lbl">Blind spot pass</span><pre><code>I want to add a new login provider, but I do not know this part of the code.
+Do a blind spot pass: what do I not know that I should know?
+Then help me write a better prompt.</code></pre></div>
+    <div class="code"><span class="lbl">Prototype before wiring anything up</span><pre><code>Before wiring anything up, make a single HTML file mocking the new editor toolbar with fake data. I want to react to the layout before you touch the real app.</code></pre></div>
+    <div class="code"><span class="lbl">Interview</span><pre><code>Interview me one question at a time about anything ambiguous, prioritize questions where my answer would change the architecture.</code></pre></div>
+    <div class="code"><span class="lbl">Implementation notes</span><pre><code>Keep an implementation-notes.md file. If you hit an edge case that forces you to deviate from the plan, pick the conservative option, log it under 'Deviations', and keep going.</code></pre></div>
+    <div class="code"><span class="lbl">Quiz before merge</span><pre><code>Make an HTML page that explains this change to me: what you did, why,
+and how to think about it. Put a quiz at the end. I will merge only
+after I pass it.</code></pre></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>Before your next feature in an unfamiliar part of your app, run a blind spot pass and read the answer before you write the real prompt.</li>
+        <li>For your next UI change, ask for a throwaway HTML mock first and react to it.</li>
+        <li>On your next long task, ask for implementation notes and a quiz, and do not merge until you pass.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Map and territory</dt><dd>What you tell Claude (the map) versus the real code and limits (the territory).</dd></div>
+        <div><dt>Unknowns</dt><dd>The gaps between your prompt and reality, where Claude must guess.</dd></div>
+        <div><dt>Blind spot pass</dt><dd>A request for Claude to find and explain what you did not know to ask.</dd></div>
+        <div><dt>Context window</dt><dd>Everything Claude can see in one session. A new session starts with a fresh one.</dd></div>
+        <div><dt>Prototype</dt><dd>A quick, throwaway version to react to before building the real thing.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="introducing-dynamic-workflows-in-claude-code.html"><small>Previous: note 37</small><b>Dynamic workflows</b></a><a class="next" href="preview-review-and-merge-with-claude-code.html"><small>Next: note 39</small><b>Preview, review, merge</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

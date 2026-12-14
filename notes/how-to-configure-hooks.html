@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Configure Claude Code hooks</title>
+<meta name="description" content="Learn the eight Claude Code hook events, how matchers and exit codes work, and how to set up a Prettier hook.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/how-to-configure-hooks.html">
+<meta property="og:title" content="Configure Claude Code hooks">
+<meta property="og:description" content="Learn the eight Claude Code hook events, how matchers and exit codes work, and how to set up a Prettier hook.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/how-to-configure-hooks.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="how-to-configure-hooks">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 15 of 100, part 2: Claude Code every day</span>
+  <span class="tag">Claude Code</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Claude Code power user customization: how to configure hooks</h1>
+      <p class="lede">A hook is a <b>shell command that runs automatically</b> when something happens in your Claude Code session: before a file write, after a tool runs, when you send a prompt. Hooks remove repeated manual steps, <b>enforce your project rules</b> every time, and <b>add context</b> without you typing it again.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/how-to-configure-hooks">Claude Code power user customization: How to configure hooks</a>, December 11, 2025.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>Session starts</b><span>SessionStart and UserPromptSubmit add context for Claude.</span></li>
+        <li class="hot"><b>Before a tool runs</b><span>PreToolUse and PermissionRequest can approve, block or change the action.</span></li>
+        <li><b>After a tool runs</b><span>PostToolUse runs formatters, linters and logging.</span></li>
+        <li><b>Claude finishes</b><span>Stop and SubagentStop check if the work is really done.</span></li>
+      </ol>
+      <figcaption>Eight hook events cover the whole session, so you can add a check at the exact moment you need it.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>Even a smooth Claude Code workflow collects small annoyances. Every time Claude writes a file, you run Prettier by hand. Every time it runs <code>npm test</code>, the same permission prompt appears. Every session starts with you pasting the same project background into the first message.</p>
+    <p>Hooks are triggers you set to fire before or after certain actions. They run your own scripts and commands inside Claude's work, without changing Claude Code itself. They solve three kinds of problems: <b>repeated manual steps</b>, <b>project rules</b> that must hold every time (not only when you remember), and <b>context</b> Claude should always have.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: you do the chores</h3><ul><li>Run the formatter yourself after Claude edits a file.</li><li>Approve <code>npm test</code> for the hundredth time.</li><li>Paste your git status and TODO list into every new session.</li><li>Hope Claude never runs a dangerous command.</li></ul></div>
+      <div class="good"><h3>After: hooks do them every time</h3><ul><li>A PostToolUse hook runs Prettier after every Write or Edit.</li><li>A PermissionRequest hook auto-approves <code>npm test</code>.</li><li>A SessionStart hook loads git status and <code>TODO.md</code>.</li><li>A PreToolUse hook blocks commands like <code>rm -rf</code> before they run.</li></ul></div>
+    </div>
+    <p class="note">Hooks run any shell command with your user permissions. Only add hooks you understand, and review them in the <code>/hooks</code> menu.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: building a hook, from event to answer</h2>
+    <ol class="steps">
+      <li>
+        <h3>Pick the event</h3>
+        <p>Claude Code has eight hook events across the session (full table below). The most used is <b>PreToolUse</b>: it fires after Claude picks a tool but before the tool runs, so your script can approve, block, ask you, or change the inputs. <b>PostToolUse</b> fires after a tool succeeds, good for formatters and linters. <b>SessionStart</b> and <b>UserPromptSubmit</b> add whatever your command prints to Claude's context. <b>Stop</b> fires when Claude finishes answering and can make it keep working.</p>
+      </li>
+      <li>
+        <h3>Put it in a settings file</h3>
+        <p>Hooks are written in JSON: an event name, an optional matcher, and the command to run. They live at three levels:</p>
+        <ul>
+          <li><code>.claude/settings.json</code> in your repo: shared with your team.</li>
+          <li><code>~/.claude/settings.json</code>: for you, in all your projects.</li>
+          <li><code>.claude/settings.local.json</code>: personal, not committed.</li>
+        </ul>
+        <p>Project settings win over user settings. The same files also hold permissions, for example allowing reads in a folder or blocking edits to sensitive files.</p>
+      </li>
+      <li>
+        <h3>Filter with a matcher</h3>
+        <p>A matcher chooses which tools fire the hook. It works only for PreToolUse, PostToolUse and PermissionRequest.</p>
+        <ul>
+          <li><code>"Write"</code> matches only the Write tool. <code>"Write|Edit"</code> matches either one.</li>
+          <li><code>"*"</code> or an empty string matches all tools.</li>
+          <li><code>"Bash(npm test*)"</code> matches by command arguments. <code>"mcp__memory__.*"</code> matches MCP tools.</li>
+        </ul>
+        <p>Matchers are case sensitive: <code>"bash"</code> will not match the Bash tool.</p>
+      </li>
+      <li>
+        <h3>Read the input, answer with an exit code</h3>
+        <p>Every hook gets JSON on <b>stdin</b> (its standard input): <code>session_id</code>, <code>transcript_path</code>, <code>cwd</code>, <code>permission_mode</code>, <code>hook_event_name</code>, and for tool hooks also <code>tool_name</code> and <code>tool_input</code>.</p>
+        <p>The <b>exit code</b> decides the result. <b>0</b> means success; stdout is read as JSON or added to context. <b>2</b> means a blocking error: the action is stopped and stderr becomes the error message. Other codes are non-blocking errors. For more control, return JSON with <code>decision</code> (approve, block, allow or deny), <code>reason</code>, <code>continue</code>, or <code>updatedInput</code> to change tool parameters.</p>
+        <p>Useful facts: variables like <code>CLAUDE_PROJECT_DIR</code> are available; the default timeout is 60 seconds per hook; matching hooks run in parallel; identical commands run only once.</p>
+      </li>
+      <li>
+        <h3>Stay safe</h3>
+        <p>Hooks run with your permissions. As a safeguard, direct edits to hook config files must be reviewed in the <code>/hooks</code> menu before they take effect, so malicious code cannot quietly add a hook. Good habits: validate and clean input from stdin, quote shell variables, use absolute paths for scripts, and avoid touching files like <code>.env</code> or credentials.</p>
+      </li>
+      <li>
+        <h3>Debug with transcripts and a log wrapper</h3>
+        <p>Claude Code logs every session to a JSONL transcript file (one JSON object per line); the <code>transcript_path</code> field points to it. Watch it live with <code>tail -f /path/to/transcript.jsonl | jq</code>. Transcripts show what Claude did, but not <b>why</b> your hook approved or blocked something, so wrap your hook script in a small logger (see the example).</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>Event + matcher + command</h3><p>That is the whole shape of a hook in your settings JSON.</p></li>
+      <li><h3>Exit 2 blocks</h3><p>Exit 0 is success. Exit 2 stops the action and shows stderr as the error.</p></li>
+      <li><h3>Stdout can become context</h3><p>SessionStart and UserPromptSubmit add what your command prints to what Claude knows.</p></li>
+      <li><h3>Matchers are case sensitive</h3><p><code>"Bash"</code> works; <code>"bash"</code> does not.</p></li>
+      <li><h3>Start with one hook</h3><p>The PostToolUse formatter hook is a good first one: the result is instant and visible.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: four hooks from the article</h2>
+    <p class="ex-intro">Copy these into <code>.claude/settings.json</code> and change paths and commands to fit your project.</p>
+    <div class="code"><span class="lbl">PostToolUse: run Prettier after every Write or Edit</span><pre><code>{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "prettier --write \"$CLAUDE_TOOL_INPUT_FILE_PATH\""
+          }
+        ]
+      }
+    ]
+  }
+}</code></pre></div>
+    <div class="code"><span class="lbl">SessionStart: every session begins with git status and the TODO list</span><pre><code>{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "git status --short &amp;&amp; echo '---' &amp;&amp; cat TODO.md"
+          }
+        ]
+      }
+    ]
+  }
+}</code></pre></div>
+    <div class="code"><span class="lbl">PermissionRequest: decide on npm test commands without a prompt</span><pre><code>{
+  "hooks": {
+    "PermissionRequest": [
+      {
+        "matcher": "Bash(npm test*)",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/path/to/validate-test-command.sh"
+          }
+        ]
+      }
+    ]
+  }
+}</code></pre></div>
+    <div class="code"><span class="lbl">Stop: a prompt hook that checks if the task is really done</span><pre><code>{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "prompt",
+            "prompt": "Review whether the task is complete. If all requirements are met, respond with 'complete'. If work remains, respond with 'continue' and specify what still needs to be done."
+          }
+        ]
+      }
+    ]
+  }
+}</code></pre></div>
+    <div class="code"><span class="lbl">log-wrapper.sh: log why a hook decided what it did</span><pre><code>#!/bin/bash
+LOG=~/.claude/hooks.log
+INPUT=$(cat)
+
+TOOL=$(echo "$INPUT" |
+ jq -r '.tool_name // "n/a"')
+EVENT=$(echo "$INPUT" | jq -r '.hook_event_name // "n/a"')
+
+echo "=== $(date) | $EVENT | $TOOL ===" &gt;&gt; "$LOG"
+
+echo "$INPUT" | "$1"
+CODE=$?
+
+echo "Exit: $CODE" &gt;&gt; "$LOG"
+exit $CODE</code></pre></div>
+    <p class="ex-intro">Use it by putting it in front of your real command: <code>"command": "log-wrapper.sh your-tool-command.py"</code>.</p>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>All eight hooks at a glance</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Hook</th><th>When it fires</th><th>Common uses</th></tr></thead>
+      <tbody>
+        <tr><td>PreToolUse</td><td>Before a tool executes</td><td>Block dangerous commands, validate file paths, auto-approve safe operations</td></tr>
+        <tr><td>PermissionRequest</td><td>Before a permission dialog appears</td><td>Auto-approve test commands, block access to sensitive files</td></tr>
+        <tr><td>PostToolUse</td><td>After a tool completes</td><td>Run formatters, trigger linters, log file changes</td></tr>
+        <tr><td>PreCompact</td><td>Before context compaction</td><td>Back up transcripts, preserve important decisions</td></tr>
+        <tr><td>SessionStart</td><td>When a session begins or resumes</td><td>Inject git status, load TODO lists, set environment context</td></tr>
+        <tr><td>Stop</td><td>When Claude finishes responding</td><td>Verify task completion, run tests, generate summaries</td></tr>
+        <tr><td>SubagentStop</td><td>When a subagent completes</td><td>Validate subagent output, trigger follow-up actions</td></tr>
+        <tr><td>UserPromptSubmit</td><td>When you submit a prompt</td><td>Inject sprint context, validate requests, add dynamic context</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>Add the PostToolUse Prettier hook (or your own formatter) to your app's <code>.claude/settings.json</code>.</li>
+        <li>Add a SessionStart hook that prints <code>git status --short</code> and your TODO file.</li>
+        <li>Write one PreToolUse hook for Bash that exits with code 2 on a command you never want run.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Hook</dt><dd>A shell command Claude Code runs automatically when a chosen event happens.</dd></div>
+        <div><dt>Matcher</dt><dd>A pattern that picks which tools fire the hook, like <code>"Write|Edit"</code>.</dd></div>
+        <div><dt>stdin / stdout / stderr</dt><dd>A program's standard input, normal output and error output.</dd></div>
+        <div><dt>Exit code</dt><dd>The number a script returns when it ends: 0 for success, 2 to block here.</dd></div>
+        <div><dt>Compaction</dt><dd>Claude summarizing older parts of the conversation to free space; some details are lost.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="maximizing-the-value-of-your-claude-code-sessions.html"><small>Previous: note 14</small><b>Efficient Claude Code sessions</b></a><a class="next" href="subagents-in-claude-code.html"><small>Next: note 16</small><b>Subagents in Claude Code</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

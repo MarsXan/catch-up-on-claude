@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI-native engineering teams</title>
+<meta name="description" content="How the Claude Code team rewrote planning, context gathering, code review and roles once agentic coding became the default.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/running-an-ai-native-engineering-org.html">
+<meta property="og:title" content="AI-native engineering teams">
+<meta property="og:description" content="How the Claude Code team rewrote planning, context gathering, code review and roles once agentic coding became the default.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/running-an-ai-native-engineering-org.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="running-an-ai-native-engineering-org">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 82 of 100, part 9: Lessons from real teams</span>
+  <span class="tag">Teams &amp; case studies</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Running an AI-native engineering org</h1>
+      <p class="lede">Fiona Fung leads engineering for Claude Code and Claude Cowork. In a talk at Code w/ Claude SF 2026, she explained how her team's processes changed once <b>agentic coding</b> (AI agents writing most of the code) became the normal way to work. Writing code is no longer the slow part, so <b>the old processes had to be rewritten</b>.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/running-an-ai-native-engineering-org">Running an AI-native engineering org</a>, June 3, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>Plan just in time</b><span>Prototype, give it to internal users, act on feedback.</span></li>
+        <li><b>Ask Claude first</b><span>Not the author. Then ask: can this be automated?</span></li>
+        <li class="hot"><b>Review where it matters</b><span>Claude checks style, bugs and tests; humans bring expertise.</span></li>
+        <li><b>Blur roles</b><span>PMs code, engineers design. Hire builders and systems experts.</span></li>
+        <li><b>Measure</b><span>Onboarding time, PR cycle time, Claude-assisted commits.</span></li>
+      </ol>
+      <figcaption>When code is cheap, the bottleneck moves to checking it, so processes must move too.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>For years, engineer time was the expensive part of building software. Waterfall, and later agile, were both designed around that cost. On the Claude Code team today, writing code, writing tests and refactoring <b>rarely slow anyone down</b>.</p>
+    <p>But the bottlenecks did not disappear. They moved to <b>verification, code review and security</b>. Teams now ask: is this code correct? Who maintains it? How do humans keep up with reviews? Old processes were built to close old gaps, and they rarely go away on their own, even when the gap is gone.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: built for expensive code</h3><ul><li><b>Planning:</b> six-month product roadmaps.</li><li><b>Context:</b> find the person who wrote the code and ask them.</li><li><b>Review:</b> humans review everything.</li><li><b>Roles:</b> engineers code, PMs plan, designers design.</li></ul></div>
+      <div class="good"><h3>After: built for cheap code</h3><ul><li><b>Planning:</b> just in time: prototype, internal users, feedback.</li><li><b>Context:</b> ask Claude first, then ask if it can be automated.</li><li><b>Review:</b> Claude handles style, bugs and tests; humans review where expertise matters.</li><li><b>Roles:</b> PMs prototype, engineers take on design and content.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: the norms they rewrote, and how they rolled them out</h2>
+    <ol class="steps">
+      <li>
+        <h3>Planning: just in time</h3>
+        <p>When Fiona joined, the team wrote a good six-month roadmap. Because of Claude Code, so much changed that it was <b>out of date by month three</b>. Now they use just-in-time (JIT) planning: do the right amount of planning at the right time, like JIT compiling. Design docs gave way to discussions in pull requests and prototypes. They build a prototype, get many internal users on it, and act on their feedback.</p>
+      </li>
+      <li>
+        <h3>Context gathering: ask Claude, not the author</h3>
+        <p>Every pull request is now assisted by Claude, so "who made this change?" is not enough. Ask what you really need: who caused a regression, an expert for a customer question, or the reason behind a decision. Then ask Claude, which may answer directly, with more data.</p>
+        <p>The team also always asks: <b>can this be automated?</b> Fiona used to read customer feedback channels each morning with her coffee. Now Claude summarizes them automatically in the background.</p>
+      </li>
+      <li>
+        <h3>Code review: trust but verify</h3>
+        <p>The team uses Claude's Code Review heavily. Claude handles style and linting, catches and fixes bugs before a full commit, and adds tests. Humans review where <b>expertise</b> matters: a legal partner for risk, domain experts for security-sensitive code and trust boundaries, and PMs and designers for product taste.</p>
+        <p>The balance will change as models improve, so check it again with each new model.</p>
+      </li>
+      <li>
+        <h3>Team makeup: roles blur</h3>
+        <p>PMs now code a lot, and engineers take on content and design. Fiona hires for two profiles: <b>creative builders with product sense</b>, and <b>engineers with deep systems expertise</b> (needed, for example, to build Claude Code on the Web). She cares less about raw throughput, because the models handle that.</p>
+      </li>
+      <li>
+        <h3>Roll out with a few must-dos</h3>
+        <p>Three rules are non-negotiable for everyone:</p>
+        <ul>
+          <li><b>Dogfood:</b> everyone, including partners, uses Claude Code and Claude Cowork.</li>
+          <li><b>Stay flat:</b> managers first work as individual contributors and ship.</li>
+          <li><b>Kill old processes:</b> anyone may question and remove a process that no longer works.</li>
+        </ul>
+        <p>Inside these rules, small sub-teams called <b>pods</b> choose their own triage, planning rituals and which workflows get "Claudified" first.</p>
+      </li>
+      <li>
+        <h3>Measure if the change sticks</h3>
+        <ul>
+          <li><b>Onboarding ramp time goes down:</b> engineers now ship real code in their first week.</li>
+          <li><b>PR cycle time goes down:</b> if not, your build system or CI may be struggling with the extra code.</li>
+          <li><b>Claude-assisted commits go up:</b> Fiona has not seen a commit without Claude in four months.</li>
+        </ul>
+        <p>But do not confuse throughput with success. The real metric is whether you solve the problem you care about.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>The bottleneck moved</h3><p>From typing code to checking it: verification, review and security.</p></li>
+      <li><h3>Plan less, prototype more</h3><p>A long roadmap goes stale fast. Let real users guide the next step.</p></li>
+      <li><h3>Humans for judgment</h3><p>Let Claude do style, bugs and tests. Keep people for legal, security and taste.</p></li>
+      <li><h3>Question every ritual</h3><p>Ask if each process still serves its purpose, and if it can be automated.</p></li>
+      <li><h3>Throughput is not the goal</h3><p>More commits only matter if they solve the real problem.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: ask Claude, automate, or drop it</h2>
+    <p class="ex-intro">The prompts below are our own examples of the article's ideas. The meeting story is Fiona's.</p>
+    <div class="code"><span class="lbl">Example prompts: ask Claude instead of the author</span><pre><code>Which recent change caused the regression in the checkout tests?
+
+Why did we choose this caching approach? Check the PR discussions.
+
+Summarize this morning's customer feedback channels in five bullets.</code></pre></div>
+    <div class="code"><span class="lbl">Example scenario: the expensive weekly meeting</span><pre><code>A large group met every week in a meeting room.
+Everyone worked on laptops, looked up only to give a status update,
+then looked down again.
+One question: "Why are we having this meeting again?"
+Everyone saw it was not needed. The meeting was canceled.</code></pre></div>
+    <p>Fiona's advice: pick your <b>noisiest workflow</b>, the most expensive one, or the one your team dreads. Ask: is it still serving its purpose? If yes, can you automate it? If no, drop it.</p>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>Write down your noisiest weekly task. Decide: keep, automate with Claude, or drop.</li>
+        <li>Before you plan the next month of your app in detail, build a rough prototype and get one real user on it.</li>
+        <li>Let Claude review your next pull request for style, bugs and tests, and keep your own review for security and product decisions.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Agentic coding</dt><dd>AI agents writing, testing and fixing most of the code.</dd></div>
+        <div><dt>JIT planning</dt><dd>Just-in-time planning: the right amount of planning, at the moment it is needed.</dd></div>
+        <div><dt>Dogfooding</dt><dd>Using your own product every day for real work.</dd></div>
+        <div><dt>Pod</dt><dd>A small sub-team with freedom to choose its own workflow.</dd></div>
+        <div><dt>PR cycle time</dt><dd>How long a pull request takes from opening to merging.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="the-ai-native-sdlc-playbook.html"><small>Previous: note 81</small><b>AI-native SDLC playbook</b></a><a class="next" href="building-effective-human-agent-teams.html"><small>Next: note 83</small><b>Human-agent teams</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

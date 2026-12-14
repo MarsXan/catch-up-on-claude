@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent observability traces</title>
+<meta name="description" content="Send OpenTelemetry traces from your Claude agents to your own tools so you can debug and improve them.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/agent-observability-on-the-claude-platform.html">
+<meta property="og:title" content="Agent observability traces">
+<meta property="og:description" content="Send OpenTelemetry traces from your Claude agents to your own tools so you can debug and improve them.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/agent-observability-on-the-claude-platform.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="agent-observability-on-the-claude-platform">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 67 of 100, part 7: Running agents in production</span>
+  <span class="tag">Claude Platform &amp; API</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Agent observability on the Claude Platform</h1>
+      <p class="lede">Agents you build on the Claude Platform can now send <b>OpenTelemetry (OTel) traces</b> to the monitoring tool you already use. A trace is a timeline of every step the agent took: each turn, model call and tool use, with time, tokens and IDs. You use it to <b>find bugs, track costs and improve</b> your agent. It is in public beta.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/agent-observability-on-the-claude-platform">Agent observability on the Claude Platform</a>, October 14, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>Add a destination</b><span>In the Claude Console. Anthropic SDKs export traces automatically.</span></li>
+        <li><b>Traces arrive</b><span>Every agent turn, model call and tool use, with latency, tokens and IDs.</span></li>
+        <li><b>See them in your tool</b><span>Next to your own logs and metrics.</span></li>
+        <li class="hot"><b>Review, then widen access</b><span>Give the agent more access as it proves reliable.</span></li>
+      </ol>
+      <figcaption>Trace the agent first. Trust grows from what the traces show.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>An agent does many steps on its own: it calls the model, uses tools, calls MCP servers, and calls the model again. When an answer is slow, wrong or expensive, you need to know <b>which step</b> caused it. Without a record of the steps, you are guessing.</p>
+    <p>Observability means being able to see what your system did from the data it sends out. OpenTelemetry is the common open standard for this data, and most monitoring tools accept it. Before, Claude Code and Cowork could already send traces. Now the agents you build yourself with Managed Agents, the Messages API or the Anthropic SDKs can too, so they show up in the same place.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: guessing</h3><ul><li>A step is slow or fails, and you read logs in one place, then guess which model call or tool caused it.</li><li>Hard to say how many tokens each request or session used.</li><li>Giving the agent more access is a leap of faith.</li></ul></div>
+      <div class="good"><h3>After: one timeline</h3><ul><li>Each turn, model call and tool use is a trace beside your logs and metrics. You see which service the slow step came from.</li><li>Token use per request and per session.</li><li>You widen access step by step, as the traces show it is reliable.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: from agent step to dashboard</h2>
+    <ol class="steps">
+      <li>
+        <h3>Turn on export</h3>
+        <p>For <b>Managed Agents</b> and the <b>Messages API</b>, add a destination (where the traces should go) in the Claude Console. The <b>Anthropic SDKs</b> export traces automatically. The docs page "OpenTelemetry" on platform.claude.com has the setup details.</p>
+      </li>
+      <li>
+        <h3>Every step becomes a trace</h3>
+        <p>Every agent turn, model call and tool use arrives in your observability tool as a standard OpenTelemetry trace. Each part has its latency (how long it took), its token count and its IDs. Your own app's steps and other AI providers can sit in the same timeline.</p>
+        <figure class="draw"><div class="dw"><div class="ln"><div class="la"><div><b>Agent</b><span>Your app</span></div><div class="tr"><i class="" style="--x:0%;--w:100%"></i></div></div><div class="la"><div><b>API call</b><span>Your app</span></div><div class="tr"><i class="" style="--x:3%;--w:94%"></i></div></div><div class="la"><div><b>Model</b><span>Claude</span></div><div class="tr"><i class="hot" style="--x:5%;--w:22%"></i><i class="hot" style="--x:50%;--w:18%"></i></div></div><div class="la"><div><b>Tool use</b><span>Your app</span></div><div class="tr"><i class="" style="--x:28%;--w:20%"></i></div></div><div class="la"><div><b>Database</b><span>Another provider</span></div><div class="tr"><i class="off" style="--x:31%;--w:14%"></i></div></div><div class="la"><div><b>Another model</b><span>Another provider</span></div><div class="tr"><i class="off" style="--x:70%;--w:22%"></i></div></div><div class="la ax"><div></div><p><span>Request arrives</span><span>Answer sent</span></p></div></div></div><figcaption>One trace: every row is a step, and its length is the time it took. Use traces to find failures, to see where tokens go, and to turn real cases into evals. The times are an example.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/agent-observability-on-the-claude-platform">original article on claude.com</a></cite></figcaption></figure>
+      </li>
+      <li>
+        <h3>A shared format means any tool works</h3>
+        <p>Claude traces follow the <b>OpenTelemetry GenAI semantic conventions</b>: agreed names for AI data fields. So data from Claude and from other providers fits the same dashboards. Any tool that accepts a standard OTLP endpoint (the OpenTelemetry way to receive data) works.</p>
+      </li>
+      <li>
+        <h3>Use traces for three jobs</h3>
+        <ul>
+          <li><b>Debug next to your stack:</b> see which service a slow or failed step came from.</li>
+          <li><b>Improve with real data:</b> turn real traces into evals (test cases), catch quality issues, and measure whether a change helped.</li>
+          <li><b>Track usage:</b> platform and security teams see token usage by team and flag unusual activity.</li>
+        </ul>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>Trace before you trust</h3><p>Trace model calls, tool use and MCP calls. Widen the agent's access only as it proves reliable.</p></li>
+      <li><h3>Standard format</h3><p>OpenTelemetry plus GenAI conventions, so Claude data fits the tools and dashboards you already have.</p></li>
+      <li><h3>Little setup</h3><p>A destination in the Claude Console for Managed Agents and the Messages API. Automatic for the SDKs.</p></li>
+      <li><h3>Traces feed improvement</h3><p>Ramp scores its traces with a system called Reflect and cut token use by 10-20% on some agents, with sessions 30% faster.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: how real teams use it</h2>
+    <p class="ex-intro">These are the customer stories from the article, rewritten as short scenarios you can copy.</p>
+    <div class="code"><span class="lbl">Example scenario: find failures and fix them (Ramp)</span><pre><code>Agent traces  -> Langfuse
+Reflect (their own agent system) scores the traces,
+finds recurring failures, and proposes fixes.
+Result on some agents: 10-20% fewer tokens, sessions 30% faster.</code></pre></div>
+    <div class="code"><span class="lbl">Example scenario: answer an auditor (accounting agents)</span><pre><code>Agent traces  -> Grafana Cloud
+Each model call sits in the same trace as the journal-entry
+workflow it ran inside: prompt version, tool calls, latency,
+token spend. "What did the agent do and why?" -> one timeline.</code></pre></div>
+    <div class="code"><span class="lbl">Example scenario: compare with product data (Foxglove)</span><pre><code>Agent traces  -> PostHog, next to product usage data
+See how the agents perform in practice, where they fall short,
+and which improvements to do first.</code></pre></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Which tool for which job?</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Goal</th><th>Tools named in the article</th></tr></thead>
+      <tbody>
+        <tr><td>Debug agents next to the rest of your stack</td><td>Grafana Cloud, Honeycomb, Sentry, Splunk</td></tr>
+        <tr><td>Improve agents with production data (evals, quality)</td><td>Arize AI, Braintrust, Datadog, Langfuse, LangSmith, New Relic, PostHog</td></tr>
+        <tr><td>Track usage across the organization</td><td>Databricks Unity Gateway</td></tr>
+        <tr><td>Anything else</td><td>Any OpenTelemetry tool with a standard OTLP endpoint</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>If your app calls Claude through an Anthropic SDK, read the OpenTelemetry docs page and send traces to a tool you already use.</li>
+        <li>Open one slow request in the trace view and find the step that took the most time or tokens.</li>
+        <li>Save three bad real traces and turn them into test cases for your next prompt change.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Trace</dt><dd>A timeline of every step in one request or agent run.</dd></div>
+        <div><dt>OpenTelemetry (OTel)</dt><dd>An open standard for sending traces, logs and metrics to any tool.</dd></div>
+        <div><dt>Observability</dt><dd>Seeing what your system did from the data it sends out.</dd></div>
+        <div><dt>OTLP endpoint</dt><dd>The address where a tool receives OpenTelemetry data.</dd></div>
+        <div><dt>Eval</dt><dd>A test set that scores how well your agent does its tasks.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="message-threads.html"><small>Previous: note 66</small><b>Message threads explained</b></a><a class="next" href="run-claude-code-sessions-on-your-own-compute.html"><small>Next: note 68</small><b>Self-hosted Claude Code</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

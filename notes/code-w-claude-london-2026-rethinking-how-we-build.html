@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Code w/ Claude London</title>
+<meta name="description" content="Learn about self-hosted sandboxes and MCP tunnels, which keep Managed Agents tools and private servers inside your own network.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/code-w-claude-london-2026-rethinking-how-we-build.html">
+<meta property="og:title" content="Code w/ Claude London">
+<meta property="og:description" content="Learn about self-hosted sandboxes and MCP tunnels, which keep Managed Agents tools and private servers inside your own network.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/code-w-claude-london-2026-rethinking-how-we-build.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="code-w-claude-london-2026-rethinking-how-we-build">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 97 of 100, part 10: Events and extras</span>
+  <span class="tag">Claude Platform &amp; API</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Code w/ Claude London 2026: Rethinking how we build</h1>
+      <p class="lede">Code w/ Claude is Anthropic's event for developers and founders. The main news was for <b>Claude Managed Agents</b>: they can now run their tools in <b>a sandbox you control</b> and reach <b>private MCP servers inside your network</b>. If you ever wanted a cloud agent but could not let your code or data leave your own systems, this is the change to know.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/code-w-claude-london-2026-rethinking-how-we-build">Code w/ Claude London 2026: Rethinking how we build</a>, May 26, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>The idea</b><span>Agents make the gap between "I have an idea" and "it runs" small again.</span></li>
+        <li><b>Split the agent</b><span>The thinking part (the agent loop) stays on Anthropic's side.</span></li>
+        <li class="hot"><b>Self-hosted sandbox</b><span>The tools run on your side, under your own security rules.</span></li>
+        <li><b>MCP tunnel</b><span>Agents reach private servers through one outbound connection.</span></li>
+        <li><b>Get started</b><span>Docs and cookbooks for sandboxes, an access form for tunnels.</span></li>
+      </ol>
+      <figcaption>The agent plans in Anthropic's cloud, but the work and the data stay inside your perimeter.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p><b>Claude Managed Agents</b> is Anthropic's service for running agents in the cloud. You describe the agent; Anthropic runs the loop that plans, calls tools, keeps track of context and recovers from errors. That saves you a lot of work. But an agent is only useful if its tools can touch real things: your repository, your files, your internal services.</p>
+    <p>For many companies, that was the hard part. Security rules often say: code stays in the company network, actions are logged, and internal services are never open to the internet. The two new features answer these rules. Both the place where the agent <b>runs its tools</b> and the services it <b>talks to</b> can now stay inside your own boundaries.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: tools run outside your walls</h3><ul><li>Tool execution ran on Anthropic's infrastructure, so files had to go there.</li><li>Your network rules, audit logs and security tools did not cover that work.</li><li>A private MCP server needed some way in from the internet to be reachable.</li></ul></div>
+      <div class="good"><h3>After: tools and services stay inside</h3><ul><li>Tools run in a sandbox you configure. Files and repositories do not leave your perimeter.</li><li>Your network policies, audit logging and security tooling apply.</li><li>A small gateway makes one outbound connection. No inbound firewall rules, no public endpoints.</li></ul></div>
+    </div>
+    <p class="note">Both features are early. Self-hosted sandboxes are in public beta. MCP tunnels are a research preview, and you must request access.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: from the keynote idea to the two new features</h2>
+    <ol class="steps">
+      <li>
+        <h3>The keynote: coding should feel like magic again</h3>
+        <p>Boris Cherny, Head of Claude Code, opened the keynote with his first coding memories. In secondary school he wrote TI-83 calculator programs that solved his math homework. He taught himself HTML so his eBay listings for Pokémon cards would sell better. He learned by tinkering, and when something ran, it was exciting.</p>
+        <p>Later, he said, programming got complicated. Compilers, typecheckers and build systems each pushed "I have an idea" and "it runs" a bit further apart. With agents that distance is collapsing again: you describe a problem, and the program shows up. In his words, it is the calculator feeling, except the calculator can write a distributed system.</p>
+      </li>
+      <li>
+        <h3>Split the agent into two parts</h3>
+        <p>To understand the new features, think of an agent as two parts:</p>
+        <ul>
+          <li><b>The agent loop</b>: orchestration (deciding the next step), context management (what the model keeps in memory) and error recovery. This stays on Anthropic's infrastructure.</li>
+          <li><b>Tool execution</b>: the actual work, like running commands, reading files or building code. This is the part that can now move to your side.</li>
+        </ul>
+      </li>
+      <li>
+        <h3>Self-hosted sandboxes (public beta)</h3>
+        <p>A <b>sandbox</b> is a closed environment where the agent runs its tools. Now you choose where it lives: on your own infrastructure, or with a managed provider like Cloudflare, Daytona, Modal or Vercel.</p>
+        <p>What you get: your network policies, audit logging and security tooling apply to every tool run. Files and repositories stay inside your perimeter. And for compute-heavy work you control the compute size and the <b>runtime image</b> (the prepared system with your languages and libraries installed). Amplitude, Clay and Rogo are already building on Managed Agents with self-hosted sandboxes.</p>
+      </li>
+      <li>
+        <h3>MCP tunnels (research preview)</h3>
+        <p>MCP (Model Context Protocol) is the standard way to give an agent tools and data through an "MCP server". Many companies run MCP servers that must stay private. An MCP tunnel lets the agent reach them without opening them to the public internet.</p>
+        <p>You deploy a lightweight gateway inside your network. It makes a <b>single outbound connection</b>, from the inside out. That means no inbound firewall rules, no public endpoints, and traffic encrypted end to end. Tunnels work in Managed Agents and in the Messages API, and organization admins manage them from the Claude Console.</p>
+      </li>
+      <li>
+        <h3>The rest of the event</h3>
+        <p>Workshops covered going beyond the basics with Claude Code and tuning thinking budgets and effort levels across models. Customers shared their stories: Spotify on scaling developer experience to teams and agents, Base44 on growing an engineering org from one person to 80, and Legora on what legal agents inherit from coding agents. Keynote and session recordings are online, and the next stop was Tokyo on June 5-6.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>Brain in the cloud, hands at home</h3><p>The agent loop stays with Anthropic. Only tool execution moves to the sandbox you choose.</p></li>
+      <li><h3>Your rules still apply</h3><p>In a self-hosted sandbox, your network policies, audit logs and security tools cover the agent's work.</p></li>
+      <li><h3>Outbound only is the trick</h3><p>An MCP tunnel's gateway calls out once. Nothing outside can call in, so your private server stays private.</p></li>
+      <li><h3>Early stage</h3><p>Sandboxes are a public beta; tunnels are a research preview that needs an access request.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: an agent that must keep code private</h2>
+    <p class="ex-intro">A made-up scenario that shows where each part runs once both features are set up. The company and task are invented; the split of work comes from the article.</p>
+    <div class="code"><span class="lbl">Example scenario: who runs what</span><pre><code>Task to the agent: "Fix the failing test in our private billing repo,
+then check the open ticket on our internal tracker."
+
+1. Agent loop (Anthropic's infrastructure)
+   Plans the steps, keeps the context, retries when a step fails.
+
+2. "Clone the repo and run the tests" (self-hosted sandbox)
+   Runs on your own servers or a provider like Modal.
+   The code never leaves your perimeter. Your audit log records it.
+
+3. "Read the ticket" (internal MCP server, through the MCP tunnel)
+   Your gateway already opened one outbound connection.
+   The tracker has no public endpoint and no inbound firewall rule.
+
+4. Agent loop again
+   Reads the results, makes the fix in the sandbox, reports back.</code></pre></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>The two features side by side</h2>
+    <div class="scroll"><table>
+      <thead><tr><th></th><th>Self-hosted sandboxes</th><th>MCP tunnels</th></tr></thead>
+      <tbody>
+        <tr><td>Status</td><td>Public beta</td><td>Research preview</td></tr>
+        <tr><td>What moves to your side</td><td>Tool execution</td><td>The link to your private MCP servers</td></tr>
+        <tr><td>Where it runs</td><td>Your infrastructure, or Cloudflare, Daytona, Modal, Vercel</td><td>A lightweight gateway you deploy in your network</td></tr>
+        <tr><td>Works with</td><td>Claude Managed Agents</td><td>Managed Agents and the Messages API</td></tr>
+        <tr><td>Main benefit</td><td>Files stay inside; your security tools apply; you control compute</td><td>No public endpoints; encrypted end to end</td></tr>
+        <tr><td>How to start</td><td>Docs and cookbooks</td><td>Request access; admins manage it in the Claude Console</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>Watch the London keynote and the session on thinking budgets and effort levels; both are recorded.</li>
+        <li>List every tool and data source your agent would touch. Mark the ones that must stay on your servers.</li>
+        <li>If you need agent tools close to your data, open the self-hosted sandboxes docs and run one cookbook example.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Managed Agents</dt><dd>Anthropic's service that runs your agent's loop for you in the cloud.</dd></div>
+        <div><dt>Sandbox</dt><dd>A closed environment where an agent runs its tools, separate from everything else.</dd></div>
+        <div><dt>Perimeter</dt><dd>The edge of your own network. Inside it, your security rules apply.</dd></div>
+        <div><dt>Outbound connection</dt><dd>A connection started from inside your network. Firewalls usually allow it without opening a door from outside.</dd></div>
+        <div><dt>Public beta / research preview</dt><dd>Early release stages. A research preview is earlier and needs an access request.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="code-w-claude-sf-2026-sf.html"><small>Previous: note 96</small><b>Code w/ Claude SF</b></a><a class="next" href="claude-for-foundation-models.html"><small>Next: note 98</small><b>Claude in Apple apps</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

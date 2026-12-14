@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Verification loops with skills</title>
+<meta name="description" content="Learn how to turn your repeated manual checks into skills so Claude checks and fixes its own work.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/building-verification-loops-in-claude-code-with-skills.html">
+<meta property="og:title" content="Verification loops with skills">
+<meta property="og:description" content="Learn how to turn your repeated manual checks into skills so Claude checks and fixes its own work.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/building-verification-loops-in-claude-code-with-skills.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="building-verification-loops-in-claude-code-with-skills">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 35 of 100, part 4: Loops, review and shipping</span>
+  <span class="tag">Claude Code</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Building verification loops in Claude Code with skills</h1>
+      <p class="lede">A <b>verification loop</b> is a cycle where Claude checks its own work and fixes what fails before it answers you. If you keep doing the same manual checks after Claude writes code, <b>write them down as a skill</b>. Then Claude runs those checks itself, every time, and you can work on something else while it iterates.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/building-verification-loops-in-claude-code-with-skills">Building verification loops in Claude Code with skills</a>, July 22, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>Spot the habit</b><span>Find the manual check you repeat most often.</span></li>
+        <li><b>Write it in plain English</b><span>Explain it like you would to a new teammate on day one.</span></li>
+        <li class="hot"><b>Make it a skill</b><span>Use skill-creator, or add a SKILL.md file in .claude/skills/.</span></li>
+        <li><b>Choose where it runs</b><span>Standalone, embedded, chained, or on every PR.</span></li>
+        <li><b>Test on a new task</b><span>Confirm the check runs, then improve it.</span></li>
+      </ol>
+      <figcaption>A check you write down once can run on every change, without you having to remember it.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>Most agentic coding sessions follow a loop: you ask for a change, Claude gathers context, takes action, checks the result, and loops back if needed. Claude already checks some things by itself. It reads <b>deterministic signals</b> (results that are always the same for the same code) from type checkers, linters, tests and runtime errors.</p>
+    <p>But Claude cannot guess everything you care about. Whatever it cannot infer becomes <b>your</b> job: open the app, click around, read the logs, fix the same small things again. The article's point is that these manual steps can be written down once and turned into loops that Claude runs on its own.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: you are the checker</h3><ul><li>Claude says "done". You test it by hand.</li><li>You make the same small corrections every time a new feature lands.</li><li>The check only happens if you remember it.</li></ul></div>
+      <div class="good"><h3>After: the check is a skill</h3><ul><li>Claude runs your check, finds problems and fixes them before it answers.</li><li>The check runs the same way in every session.</li><li>On every PR, the check that saved you two minutes a week saves everyone two minutes a week, on every change.</li></ul></div>
+    </div>
+    <p class="note">Chained loops can use more tokens. Test a loop on your own work before you turn it on for every PR.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: from a manual habit to an automatic check</h2>
+    <ol class="steps">
+      <li>
+        <h3>Start from the agentic loop and the built-in checks</h3>
+        <p>Verification is the step where Claude checks its work before it responds. If the check fails, Claude goes back to gather more context and tries again.</p>
+        <figure class="draw"><div class="dw"><div class="fl h"><div class="n"><b>Prompt</b></div><div class="ar"></div><div class="lp h"><div class="fl h"><div class="n"><b>Gather context</b></div><div class="ar"></div><div class="n"><b>Take action</b></div><div class="ar"></div><div class="n hot"><b>Verify the result</b></div></div><div class="bk"><em>Something is wrong</em></div></div><div class="ar"></div><div class="n"><b>Answer</b></div></div></div><figcaption>A good verify step sends Claude back by itself. A missing one sends the work back to you.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/building-verification-loops-in-claude-code-with-skills">original article on claude.com</a></cite></figcaption></figure>
+        <p>Claude Code already has some loops built in: the <code>/verify</code> skill (builds, runs and watches your app), your toolchain (list your exact build and test commands in CLAUDE.md), Code Review on pull requests, GitHub Actions jobs, spec validation against a markdown spec, and rubrics with a separate grader agent in Claude Managed Agents.</p>
+      </li>
+      <li>
+        <h3>Write down what you check by hand</h3>
+        <p>When you notice you make the same small fixes after every feature, write down every step you take. On a new project, write the best-practice version, the way you would explain it to a new teammate.</p>
+        <p>Stuck? Ask Claude for best practices first, then edit. The points where your version differs are exactly what you want to capture. Rules count too: "Reject any migration that drops a column without a backfill step" is a project rule no generic linter will catch.</p>
+      </li>
+      <li>
+        <h3>Turn it into a skill</h3>
+        <p>A <b>skill</b> is a markdown file with a name, a description of when to use it, and the steps. The fastest way is the <b>skill-creator</b> plugin: it interviews you and writes the skill. Or write the file yourself in <code>.claude/skills/&lt;name&gt;/SKILL.md</code>. See the Example section below.</p>
+      </li>
+      <li>
+        <h3>Decide where the check runs</h3>
+        <ul>
+          <li><b>Standalone:</b> you call it on purpose, for checks you do not need every time (a security scan before a commit, an accessibility audit before a PR). If you run it after every change, move on to embedded or chained.</li>
+          <li><b>Embedded:</b> add one line to the skill that produces the work, for example "run eslint and fix errors before reporting completion". Only works on skills you can edit.</li>
+          <li><b>Chained:</b> one skill calls another when it finishes. The Claude Code team chains <code>/code-review</code>, <code>/simplify</code>, a <code>/verify</code> skill, and a custom <code>/design</code> skill that checks a DESIGN.md file. A habit becomes a contract.</li>
+          <li><b>On every PR:</b> the same chain runs on every pull request, so a teammate's change passes the same gates as yours. Wait until the chain is stable.</li>
+        </ul>
+      </li>
+      <li>
+        <h3>Test it, then repeat</h3>
+        <p>Run the skill on a fresh task and confirm the new check shows up in the output. If it does not, the skill's description or earlier instructions are not pulling the check in. Fix that and try again.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>Claude cannot guess your standards</h3><p>Tests and linters cover a lot. Your own checks fill the gap, but only if you write them down.</p></li>
+      <li><h3>Repeated fixes are a signal</h3><p>If you correct the same thing twice, it belongs in a skill.</p></li>
+      <li><h3>A skill is just a markdown file</h3><p>Frontmatter (name, description, allowed tools) plus plain-English steps in <code>.claude/skills/</code>.</p></li>
+      <li><h3>Match the check to where it runs</h3><p>Standalone for rare checks, embedded for one workflow, chained for a full flow, every PR for the team.</p></li>
+      <li><h3>Go step by step</h3><p>Prove a loop on your own work before it becomes a team gate. Every change to a PR gate is visible to everyone.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: three ways to write a verification skill</h2>
+    <p class="ex-intro">The second is written for this note, the others come from the article. Start with the first: let Claude interview you.</p>
+    <div class="code"><span class="lbl">Let skill-creator build it for you</span><pre><code>/skill-creator Create a skill for verifying frontend changes end-to-end. Interview me about my workflow.</code></pre></div>
+    <div class="code"><span class="lbl">Standalone check: .claude/skills/verify-log-hygiene/SKILL.md</span><pre><code>---
+name: verify-log-hygiene
+description: Checks error logs for a request ID and for private data.
+  Use after a change in error handling or logging.
+allowed-tools: [Read, Edit, Grep]
+---
+Look at every log call for an error in the current diff.
+
+1. Is the request ID in it? If not, add it.
+2. Does it print something a user sent? If yes, remove that part.
+
+List what you changed, with file and line.</code></pre></div>
+    <div class="code"><span class="lbl">Embedded check: the line added at the end of a scaffold-component skill</span><pre><code>After creating the component file, run eslint on it and
+address any errors before reporting completion.</code></pre></div>
+    <div class="code"><span class="lbl">Chained check: .claude/skills/safe-refactor/SKILL.md</span><pre><code>Run /simplify on the current diff first.
+When /simplify finishes, invoke /verify-no-public-api-changes.</code></pre></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Four ways to run a check</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Type</th><th>How it starts</th><th>Use it when</th><th>Watch out</th></tr></thead>
+      <tbody>
+        <tr><td>Standalone</td><td>You call it on purpose</td><td>Cross-cutting check, not needed every time</td><td>You must remember to run it</td></tr>
+        <tr><td>Embedded</td><td>Inside the skill that makes the work</td><td>The check belongs to one workflow</td><td>Not for built-in or plugin skills you cannot edit</td></tr>
+        <tr><td>Chained</td><td>One skill calls another at the end</td><td>Several verified steps should run end to end</td><td>Less flexible; more tokens</td></tr>
+        <tr><td>On every PR</td><td>Automatically on each pull request</td><td>The whole team should pass the same gates</td><td>Wait until the chain is stable</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>Pick the manual follow-up you did most often this week, and try the built-in <code>/verify</code> skill on it first.</li>
+        <li>Write the check in plain English and give it to skill-creator, or save it as <code>.claude/skills/&lt;name&gt;/SKILL.md</code>.</li>
+        <li>Run it on a new task, confirm the check appears in the output, then try chaining it after <code>/simplify</code>.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Verification loop</dt><dd>Claude checks its own work, fixes what fails, and checks again.</dd></div>
+        <div><dt>Deterministic signal</dt><dd>A check that always gives the same result for the same code, like a test or a type error.</dd></div>
+        <div><dt>Skill</dt><dd>A markdown file with a name, a description and steps that Claude follows.</dd></div>
+        <div><dt>CLAUDE.md</dt><dd>A project file with rules and commands for Claude, like your build and test commands.</dd></div>
+        <div><dt>Chaining</dt><dd>One skill calls another when it finishes, so several checks run in a row.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="getting-started-with-loops.html"><small>Previous: note 34</small><b>Loop engineering basics</b></a><a class="next" href="introducing-routines-in-claude-code.html"><small>Next: note 36</small><b>Routines in Claude Code</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

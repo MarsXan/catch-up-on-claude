@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Claude Code agent view</title>
+<meta name="description" content="Learn how agent view lets you start, background, peek at, and reply to many Claude Code sessions from one list.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/agent-view-in-claude-code.html">
+<meta property="og:title" content="Claude Code agent view">
+<meta property="og:description" content="Learn how agent view lets you start, background, peek at, and reply to many Claude Code sessions from one list.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/agent-view-in-claude-code.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="agent-view-in-claude-code">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 56 of 100, part 6: Many agents at once</span>
+  <span class="tag">Claude Code</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Agent view in Claude Code</h1>
+      <p class="lede">Agent view is <b>one screen that lists all your Claude Code sessions</b>. You start agents, send them to the background, and only step in when one <b>needs a decision from you</b>. If you already run two or three Claude Code sessions at once for your app, this replaces the juggling of terminal tabs.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/agent-view-in-claude-code">Agent view in Claude Code</a>, May 11, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>Open</b><span>Press the left arrow in any session, or run <code>claude agents</code>.</span></li>
+        <li><b>Scan</b><span>See which agents need input, which are working, and which are done.</span></li>
+        <li class="hot"><b>Peek and reply</b><span>Read a session's last turn and answer it inline, without leaving the list.</span></li>
+        <li><b>Attach</b><span>Press enter to open the full transcript when you want to dig in.</span></li>
+      </ol>
+      <figcaption>You look at an agent only when it needs you, so one person can steer many agents at once.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>Running agents in parallel is powerful: while one Claude fixes a bug, another can write docs and a third can upgrade dependencies. But until now you had to manage this yourself. You opened many terminal tabs or a tmux grid (a terminal split into many panes), and kept a list in your head of which agent was waiting for you.</p>
+    <p>Agent view moves that list out of your head and into Claude Code. Every session gets one row with its status. Sessions that are blocked on your answer are grouped at the top, so you never forget an agent that has been waiting for hours.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: tabs and memory</h3><ul><li>Several terminal tabs or a tmux grid.</li><li>You click through each one to see if it is done or stuck.</li><li>An "overloaded mental ledger" of what to do next.</li></ul></div>
+      <div class="good"><h3>After: one list</h3><ul><li>All sessions in one view, grouped by Needs input, Working and Completed.</li><li>Answer a waiting agent inline and it continues.</li><li>Start new work in the background and come back to pull requests ready for review.</li></ul></div>
+    </div>
+    <p class="note">Agent view is a Research Preview (an early feature still being tested). The usual rate limits apply, so many parallel sessions use up your plan limits faster.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: open, peek, reply, background</h2>
+    <ol class="steps">
+      <li>
+        <h3>See everything at once</h3>
+        <p>Press the <b>left arrow</b> from any session, or run <code>claude agents</code> in the terminal. Each row shows the session name, whether it needs your input, the text of its last response, and when you last interacted with it.</p>
+        <p class="seen"><b>In the article's picture:</b> the header sums up the state: 4 awaiting input, 3 working, 6 completed. Under <b>Needs input</b>, each agent asks a real question, like "Disable them for now, or dig into root cause first?". <b>Working</b> rows show progress ("6 of 11 steps done, ~4 minutes left"). The right column shows how long ago each session was active. <a href="https://claude.com/resources/articles/agent-view-in-claude-code">See it in the article</a></p>
+      </li>
+      <li>
+        <h3>Peek and reply without leaving</h3>
+        <p>Select a session to <b>peek</b> at its last turn. If the session is waiting on a decision, type your answer right there and the session picks back up. If you want the full story, press <b>enter</b> to attach to the session and read the whole transcript.</p>
+        <p class="seen"><b>In the article's picture:</b> the "changelog review" row is selected. The bottom panel shows its last message ("tightened wording on 6 entries, flagged 2..."), and below it a <b>reply</b> box. You can answer from here, or press the arrow to return to the session. <a href="https://claude.com/resources/articles/agent-view-in-claude-code">See it in the article</a></p>
+      </li>
+      <li>
+        <h3>Background anything</h3>
+        <p>Take any session you are in and move it to agent view with <code>/bg</code>. Or skip the foreground completely: <code>claude --bg [task]</code> starts a fresh session that runs in the background from the start.</p>
+      </li>
+      <li>
+        <h3>Get started</h3>
+        <p>Agent view is available on Pro, Max, Ultra, Team, Enterprise and Claude API plans. You opt in by running <code>claude agents</code>.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>One list, three groups</h3><p>Needs input, Working and Completed. Look at the top group first.</p></li>
+      <li><h3>Peek before you dive</h3><p>Read the last turn and reply inline. Attach only when you need the full transcript.</p></li>
+      <li><h3>Two ways to background</h3><p><code>/bg</code> for a session you are in; <code>claude --bg [task]</code> to start one in the background.</p></li>
+      <li><h3>Left arrow out, right arrow back</h3><p>Leave a session for a quick side question, then return to exactly where you were.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: three small jobs at once</h2>
+    <p class="ex-intro">The commands come from the article. The scenario below them is an example for a solo app developer.</p>
+    <div class="code"><span class="lbl">Commands from the article</span><pre><code># open agent view (and opt in)
+claude agents
+
+# start a new session in the background
+claude --bg [task]
+
+# inside a session: send it to the background
+/bg</code></pre></div>
+    <div class="code"><span class="lbl">Example scenario</span><pre><code>9:00  claude --bg "fix the failing login test"
+9:01  claude --bg "update the README setup steps"
+9:02  claude --bg "check which dependencies have minor updates"
+9:30  claude agents
+      -&gt; "update the README" is Completed: peek, it looks fine.
+      -&gt; "fix the failing login test" Needs input: it asks whether
+         to change the test or the code. Reply inline: "the code".
+      -&gt; the dependency check is still Working.</code></pre></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Four patterns from early users</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Pattern</th><th>What you do</th><th>What you get</th></tr></thead>
+      <tbody>
+        <tr><td>More sessions at once</td><td>Dispatch several ideas at the same time, each optionally paired with a skill</td><td>A list of pull requests ready for review</td></tr>
+        <tr><td>Long-running agents</td><td>Run PR babysitters, dashboard updaters and other looping jobs</td><td>Each one shows its next run time in the list</td></tr>
+        <tr><td>Quick side trips</td><td>Mid-session, press the left arrow, start a related task or ask a codebase question, then arrow right back</td><td>Peek shows the answer when it lands</td></tr>
+        <tr><td>See what shipped</td><td>Scan the status marks on each row and the title in peek</td><td>You quickly see which sessions produced a PR</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>Run <code>claude agents</code> to opt in and see your current sessions in one list.</li>
+        <li>Start two small, separate tasks with <code>claude --bg</code>, then check the list after your coffee.</li>
+        <li>In your next long session, press the left arrow to ask a quick question, then arrow right back.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Session</dt><dd>One running conversation with Claude Code, with its own history.</dd></div>
+        <div><dt>Background session</dt><dd>A session that keeps working while you do something else.</dd></div>
+        <div><dt>Peek / attach</dt><dd>Peek shows only the last turn; attach opens the full session and transcript.</dd></div>
+        <div><dt>tmux</dt><dd>A terminal tool that splits one window into many panes.</dd></div>
+        <div><dt>PR babysitter</dt><dd>A looping agent that watches a pull request, for example for review comments or failing checks.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="claude-code-desktop-redesign.html"><small>Previous: note 55</small><b>Claude Code desktop redesign</b></a><a class="next" href="how-coderabbit-used-claude-to-build-an-agent-orchestration-system.html"><small>Next: note 57</small><b>Plan before you code</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

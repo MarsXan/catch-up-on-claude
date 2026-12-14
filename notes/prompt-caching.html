@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prompt caching basics</title>
+<meta name="description" content="Learn how caching a long prompt cuts cost and latency, what cache writes and reads cost, and when caching helps most.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/prompt-caching.html">
+<meta property="og:title" content="Prompt caching basics">
+<meta property="og:description" content="Learn how caching a long prompt cuts cost and latency, what cache writes and reads cost, and when caching helps most.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/prompt-caching.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="prompt-caching">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 4 of 100, part 1: Models, prompts and context</span>
+  <span class="tag">Claude Platform &amp; API</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Prompt caching with Claude</h1>
+      <p class="lede">Many apps send the same long text to Claude on every call: a system prompt, a document, a set of examples. Prompt caching lets Claude <b>keep that repeated context between API calls</b>, so it does not have to process it from scratch each time. For long prompts this cuts <b>cost by up to 90%</b> and <b>latency by up to 85%</b>.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/prompt-caching">Prompt caching with Claude</a>, August 14, 2025.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>Long, repeated prompt</b><span>Documents, instructions or examples you send again and again.</span></li>
+        <li><b>First call: cache write</b><span>Costs 25% more than the normal input price.</span></li>
+        <li class="hot"><b>Later calls: cache read</b><span>Costs only 10% of the normal input price, and answers start sooner.</span></li>
+        <li><b>The result</b><span>Up to 90% cheaper and up to 85% faster for long prompts.</span></li>
+      </ol>
+      <figcaption>You pay a little extra once, then much less every time you reuse the same context.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>Claude is stateless between calls: every API request includes the whole prompt again. If your app sends a 100,000-token book with each question, Claude reads the whole book each time. You pay for those input tokens every time, and you wait longer for the first word of the answer.</p>
+    <p>That pushed developers to keep prompts short, for example by giving only a few examples. With caching, the repeated part is stored after the first call and read cheaply after that. So you can afford to give Claude <b>more background knowledge and more examples</b>: the article mentions dozens of diverse examples, and customers using 100-shot prompts or a full knowledge base.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: full price on every call</h3><ul><li>Chat with a book (100,000-token prompt): 11.5 s before the first token.</li><li>Full input price for the same text, every time.</li><li>Small prompts with few examples, to save money.</li></ul></div>
+      <div class="good"><h3>After: cache once, reuse cheaply</h3><ul><li>Same book chat: 2.4 s to the first token (-79%).</li><li>90% lower cost for that use case.</li><li>Room for long instructions, documents and many examples.</li></ul></div>
+    </div>
+    <p class="note">Prices and model names here are from the original launch (Claude 3.5 Sonnet, Claude 3 Opus, Claude 3 Haiku). Prompt caching became generally available on the Anthropic API on December 17, 2024. Check the current pricing page before you plan costs.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: pay once to write, then read cheaply</h2>
+    <ol class="steps">
+      <li>
+        <h3>Find the big part of your prompt that repeats</h3>
+        <p>Caching helps when you send a large context once and then refer to it in many later requests. The article lists these cases:</p>
+        <ul>
+          <li><b>Conversational agents</b> with long instructions or uploaded documents.</li>
+          <li><b>Coding assistants</b> that keep a summarized version of the codebase in the prompt.</li>
+          <li><b>Large documents</b>, including images, without slower answers.</li>
+          <li><b>Detailed instruction sets</b> with many examples of good outputs.</li>
+          <li><b>Agentic search and tool use</b>, where each round of tool calls is a new API call.</li>
+          <li><b>Talking to books, papers, docs or podcast transcripts.</b></li>
+        </ul>
+      </li>
+      <li>
+        <h3>The first call writes the cache</h3>
+        <p>The first time Claude sees the cached content, it is written to the cache. A cache write costs <b>25% more</b> than the base input price of the model. On Claude 3.5 Sonnet, that is $3.75 per million tokens instead of $3.</p>
+      </li>
+      <li>
+        <h3>Later calls read from the cache</h3>
+        <p>Every later call that reuses the cached content pays only <b>10% of the base input price</b>: $0.30 per million tokens on Claude 3.5 Sonnet. Because Claude does not process that context from scratch, the time to first token also drops a lot.</p>
+      </li>
+      <li>
+        <h3>The longer and more reused the prompt, the bigger the win</h3>
+        <p>The article's measurements: chatting with a book went from 11.5 s to 2.4 s with 90% lower cost. Many-shot prompting with a 10,000-token prompt went from 1.6 s to 1.1 s with 86% lower cost. A 10-turn conversation with a long system prompt went from about 10 s to about 2.5 s with 53% lower cost.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>Cache what repeats</h3><p>Long system prompts, documents and example sets that stay the same across calls.</p></li>
+      <li><h3>Write costs more, read costs much less</h3><p>Write: base input price + 25%. Read: 10% of base input price.</p></li>
+      <li><h3>Faster first token</h3><p>Up to 85% lower latency for long prompts, because cached context is not processed again.</p></li>
+      <li><h3>Bigger prompts become affordable</h3><p>Give Claude more knowledge and dozens of examples instead of a few.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: chatting with a book, 10 questions</h2>
+    <p class="ex-intro">A worked example using the article's Claude 3.5 Sonnet prices and its 100,000-token book. The arithmetic is ours, and it counts input tokens only.</p>
+    <div class="code"><span class="lbl">Example scenario: without caching</span><pre><code>Each question re-sends the 100,000-token book
+1 call  = 0.1 MTok x $3.00   = $0.30
+10 calls                     = $3.00</code></pre></div>
+    <div class="code"><span class="lbl">Example scenario: with caching</span><pre><code>Call 1 (cache write)  = 0.1 MTok x $3.75 = $0.375
+Calls 2-10 (reads)    = 9 x 0.1 MTok x $0.30 = $0.27
+10 calls total                             = $0.645</code></pre></div>
+    <p>Even after paying 25% extra for the first call, the total is much lower, and every cached question starts answering sooner. The article does not say how long a cached entry stays available, so check the documentation before you design around it.</p>
+    <p><b>Customer spotlight:</b> Notion added prompt caching to Claude-powered features of Notion AI, to make it faster and cheaper "all while maintaining state-of-the-art quality", says co-founder Simon Last.</p>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>The numbers from the article</h2>
+    <div class="chart"><h3>Time to first token drops most for the longest prompt</h3>
+      <div class="row"><span>Book chat, no cache</span><i style="--w:100%"></i><b>11.5 s</b></div>
+      <div class="row hl"><span>Book chat, cached</span><i style="--w:21%"></i><b>2.4 s</b></div>
+      <div class="row"><span>10-turn chat, no cache</span><i style="--w:87%"></i><b>~10 s</b></div>
+      <div class="row"><span>10-turn chat, cached</span><i style="--w:22%"></i><b>~2.5 s</b></div>
+      <div class="row"><span>Many-shot, no cache</span><i style="--w:14%"></i><b>1.6 s</b></div>
+      <div class="row"><span>Many-shot, cached</span><i style="--w:10%"></i><b>1.1 s</b></div>
+      <p class="cap">Redrawn from numbers in the article.</p></div>
+    <div class="chart"><h3>A cache read costs a tenth of normal input (Claude 3.5 Sonnet, per million tokens)</h3>
+      <div class="row"><span>Base input</span><i style="--w:80%"></i><b>$3.00</b></div>
+      <div class="row"><span>Cache write</span><i style="--w:100%"></i><b>$3.75</b></div>
+      <div class="row hl"><span>Cache read</span><i style="--w:8%"></i><b>$0.30</b></div>
+      <p class="cap">Redrawn from numbers in the article.</p></div>
+    <div class="scroll"><table>
+      <thead><tr><th>Model (at launch)</th><th>Input</th><th>Cache write</th><th>Cache read</th><th>Output</th></tr></thead>
+      <tbody>
+        <tr><td>Claude 3.5 Sonnet</td><td>$3 / MTok</td><td>$3.75 / MTok</td><td>$0.30 / MTok</td><td>$15 / MTok</td></tr>
+        <tr><td>Claude 3 Opus</td><td>$15 / MTok</td><td>$18.75 / MTok</td><td>$1.50 / MTok</td><td>$75 / MTok</td></tr>
+        <tr><td>Claude 3 Haiku</td><td>$0.25 / MTok</td><td>$0.30 / MTok</td><td>$0.03 / MTok</td><td>$1.25 / MTok</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>Look at your app's API calls. Find the long part that is the same on every call (system prompt, docs, examples).</li>
+        <li>Read the prompt caching docs, cache that part, and compare your bill and response time for a week.</li>
+        <li>If you cut examples to save money, try adding more now that repeated context is cheap.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Prompt caching</dt><dd>Keeping repeated prompt context between API calls so it is cheaper and faster to reuse.</dd></div>
+        <div><dt>Cache write / read</dt><dd>Write: the first time content is stored (costs more). Read: each later reuse (costs much less).</dd></div>
+        <div><dt>Time to first token</dt><dd>How long you wait before the first word of the answer arrives. A measure of latency.</dd></div>
+        <div><dt>MTok</dt><dd>One million tokens. Prices are given per million tokens.</dd></div>
+        <div><dt>Many-shot prompting</dt><dd>Putting many examples of good output in the prompt.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="what-is-model-context-protocol.html"><small>Previous: note 3</small><b>What MCP is</b></a><a class="next" href="structured-outputs-on-the-claude-developer-platform.html"><small>Next: note 5</small><b>Structured outputs for Claude</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

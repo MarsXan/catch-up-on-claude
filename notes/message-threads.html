@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Message threads explained</title>
+<meta name="description" content="Learn how message threads let agents send only new messages each turn, so long sessions respond faster.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/message-threads.html">
+<meta property="og:title" content="Message threads explained">
+<meta property="og:description" content="Learn how message threads let agents send only new messages each turn, so long sessions respond faster.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/message-threads.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="message-threads">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 66 of 100, part 7: Running agents in production</span>
+  <span class="tag">Claude Platform &amp; API</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Make long-running agents faster with message threads</h1>
+      <p class="lede">In a long agent session, every request to the Messages API sends the whole conversation again, and that makes Claude slower to start answering. With message threads, you send the conversation <b>once</b>, and after that <b>only what is new</b>. Price and token usage stay the same; the <b>wait gets shorter</b>. It is in public beta on the Claude Platform.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/message-threads">Make long-running agents faster with message threads</a>, November 2, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>First request</b><span>Send the full conversation with the <code>thread</code> parameter. This starts a thread.</span></li>
+        <li class="hot"><b>Every next request</b><span>Send only the new messages and the ID of the previous response.</span></li>
+        <li><b>The API keeps the thread</b><span>In memory, encrypted, never written to disk.</span></li>
+        <li><b>The thread expires</b><span>5 minutes after the last request. Then send everything again.</span></li>
+      </ol>
+      <figcaption>Smaller requests mean less waiting before Claude starts to answer.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>A coding agent might make <b>hundreds of requests</b> in one session. Each request resends every earlier message and every tool result (the output of a command, a file, a screenshot). Once a conversation reaches hundreds of thousands of tokens, just sending all of it adds time before Claude starts to respond.</p>
+    <p>That wait is called <b>time to first token</b> (TTFT). Message threads cut it by making each request small. Message threads are already on by default for most Claude Code users, and there, requests with 500k to 1M tokens saw median TTFT drop by about 35%.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: resend everything, every turn</h3><ul><li>Each request carries the full history: all messages and tool results.</li><li>The bigger the session, the bigger every request.</li><li>Claude waits longer before it starts to answer.</li></ul></div>
+      <div class="good"><h3>After: send only what is new</h3><ul><li>The full history is sent once, to start the thread.</li><li>Each later request carries only the new messages and the previous response's ID.</li><li>On 500k to 1M token requests in Claude Code, median TTFT dropped by about 35%.</li></ul></div>
+    </div>
+    <p class="note">Message threads make requests smaller, not cheaper. Claude still reads the full conversation on every turn, so token usage stays the same. Standard token rates and existing rate limits apply.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: one thread, many small requests</h2>
+    <ol class="steps">
+      <li>
+        <h3>Start a thread with the first request</h3>
+        <p>Add the <code>thread</code> parameter to your Messages API request. The first request includes the full conversation, as you send it today. This starts a thread.</p>
+      </li>
+      <li>
+        <h3>Send only the new part each turn</h3>
+        <p>Each request after that includes only the <b>new messages</b> (for example, the latest tool result) and the <b>ID of the previous response</b>. The ID tells the API which thread to continue.</p>
+      </li>
+      <li>
+        <h3>The API holds the thread between turns</h3>
+        <p>Between turns, each thread is kept in memory. It is <b>encrypted and not written to disk</b>. Claude still reads the full conversation on every turn; you just do not have to upload it again.</p>
+      </li>
+      <li>
+        <h3>Handle the 5-minute expiry</h3>
+        <p>A thread expires <b>5 minutes after its last request</b>. Then your client resends the full conversation to start a new thread. So keep the full history on your side, and plan for this case in your code.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>Same tokens, less waiting</h3><p>Requests get smaller, so Claude starts sooner. Token usage and price do not change.</p></li>
+      <li><h3>Bigger context, bigger win</h3><p>The more context an agent carries, the more message threads can reduce time to first token.</p></li>
+      <li><h3>Best for active sessions</h3><p>Long coding agents, computer use agents (screenshots stay in the thread instead of being re-uploaded), and document or image-heavy workflows.</p></li>
+      <li><h3>Threads are short-lived</h3><p>Idle for 5 minutes and the thread is gone. Keep your own copy of the conversation.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: a coding agent over many turns</h2>
+    <p class="ex-intro">A worked scenario of the request flow. It shows what each request carries; it is not real API code. See the message threads documentation for the exact fields.</p>
+    <div class="code"><span class="lbl">Example scenario: request flow with message threads</span><pre><code>Request 1   thread parameter + full conversation      -&gt; starts a thread
+Response 1  (has an ID)
+Request 2   new tool result + ID of response 1        -&gt; continues the thread
+Request 3   new tool result + ID of response 2        -&gt; continues the thread
+...
+            (no request for 5 minutes: the thread expires)
+Request N   full conversation again                   -&gt; starts a new thread</code></pre></div>
+    <p>Without message threads, request 2, request 3 and every later one would each carry the entire conversation again, growing with each tool result and file edit.</p>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Where you can use it</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Platform</th><th>Message threads</th></tr></thead>
+      <tbody>
+        <tr><td>Claude Platform (native)</td><td>Public beta</td></tr>
+        <tr><td>Claude Platform on AWS</td><td>Public beta</td></tr>
+        <tr><td>Claude in Microsoft Foundry</td><td>Public beta</td></tr>
+        <tr><td>Claude Models on Google Cloud (Anthropic managed)</td><td>Public beta</td></tr>
+      </tbody>
+    </table></div>
+    <p>Standard Claude token rates and existing rate limits apply everywhere.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>Find the longest-running agent loop in your app and check how big its conversation gets. Big contexts gain the most.</li>
+        <li>Read the message threads docs and add the <code>thread</code> parameter in a test branch. Measure time to first token before and after.</li>
+        <li>Add a fallback: if the thread has expired after 5 idle minutes, resend the full conversation.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Message thread</dt><dd>A conversation the API holds in memory for a short time, so you only send new messages.</dd></div>
+        <div><dt>TTFT</dt><dd>Time to first token: how long you wait before Claude starts to answer.</dd></div>
+        <div><dt>Token</dt><dd>A small piece of text. Claude reads and writes text in tokens, and pricing counts them.</dd></div>
+        <div><dt>Tool result</dt><dd>What your app sends back after running a tool for Claude, like command output or a screenshot.</dd></div>
+        <div><dt>Median</dt><dd>The middle value: half the requests were faster, half were slower.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="building-always-on-agents.html"><small>Previous: note 65</small><b>Building always-on agents</b></a><a class="next" href="agent-observability-on-the-claude-platform.html"><small>Next: note 67</small><b>Agent observability traces</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

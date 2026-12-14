@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Subagents in Claude Code</title>
+<meta name="description" content="When subagents help, five ways to direct them, and when to skip them in Claude Code.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/subagents-in-claude-code.html">
+<meta property="og:title" content="Subagents in Claude Code">
+<meta property="og:description" content="When subagents help, five ways to direct them, and when to skip them in Claude Code.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/subagents-in-claude-code.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="subagents-in-claude-code">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 16 of 100, part 2: Claude Code every day</span>
+  <span class="tag">Claude Code</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>How and when to use subagents in Claude Code</h1>
+      <p class="lede">A subagent is a separate Claude with <b>its own context window</b>. It takes one task, does the work, and returns <b>only the result</b> to your main conversation. Think of subagents as browser tabs: a place to chase a side question without losing your main thread. This guide explains when they help, how to direct them, and <b>when to skip them</b>.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/subagents-in-claude-code">How and when to use subagents in Claude Code</a>, April 7, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>Ask in conversation</b><span>"Use a subagent to explore how auth works."</span></li>
+        <li><b>Custom subagents</b><span>Reusable specialists in <code>.claude/agents/</code>.</span></li>
+        <li><b>CLAUDE.md rules</b><span>Policy for when to use them, read every session.</span></li>
+        <li><b>Skills</b><span>Reusable multi-step workflows on demand.</span></li>
+        <li class="hot"><b>Hooks</b><span>Run automatically on events, like every stop.</span></li>
+      </ol>
+      <figcaption>Start by just asking; add automation only when the same request keeps coming back.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>Long Claude Code sessions get heavy. Every file read, every side path and every half-finished idea stays in the context window. That <b>slows answers and raises token costs</b>.</p>
+    <p>Picture building a feature in a big TypeScript monorepo (many projects in one repo). The main job is the feature. But side questions keep coming: how does an existing service handle auth? Where is the shared date-formatting helper? Does the design system already have a similar component? None of these need the full project context. Doing them in the main session adds noise. Subagents can run them <b>in parallel</b>, each in a clean context, and send back short answers.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: one session does everything</h3><ul><li>Dozens of raw files pile up in context.</li><li>Side tasks run one after another.</li><li>A review in the same session shares your assumptions and blind spots.</li></ul></div>
+      <div class="good"><h3>After: side tasks go to subagents</h3><ul><li>A summary comes back instead of twenty files.</li><li>Three independent tasks run at the same time.</li><li>A reviewer with a fresh context gives more objective feedback.</li></ul></div>
+    </div>
+    <p class="note">Subagents are not free. Each one starts its own context and uses tokens. Use them when isolation, parallel work or a fresh view really helps.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: from one question to automatic delegation</h2>
+    <ol class="steps">
+      <li>
+        <h3>Understand what a subagent is</h3>
+        <p>Each subagent starts fresh: it does not see the conversation history or the skills you used. It can read files, explore code or make changes, then returns only the relevant results. Several can run in parallel, and each can have different permissions. A research subagent can be read-only, while an implementation subagent can edit.</p>
+        <p>Built-in types include <b>General-purpose</b> (complex multi-step tasks), <b>Plan</b> (research the code before proposing a plan) and <b>Explore</b> (fast, read-only code search). Claude Code often starts subagents on its own; you can also direct them.</p>
+      </li>
+      <li>
+        <h3>Spot the five signals</h3>
+        <ul>
+          <li><b>Research-heavy:</b> you must read dozens of files to understand something.</li>
+          <li><b>Independent tasks:</b> sub-tasks do not depend on each other.</li>
+          <li><b>Fresh perspective:</b> you want a review not shaped by the chat history.</li>
+          <li><b>Verify before commit:</b> check the work is not overfitting to tests or missing edge cases.</li>
+          <li><b>Pipeline:</b> clear phases like design, then implement, then test.</li>
+        </ul>
+        <p>Rule of thumb from the article: <b>ten or more files to explore, or three or more independent pieces of work</b>, is a strong signal to use subagents.</p>
+      </li>
+      <li>
+        <h3>Ask for them in plain words</h3>
+        <p>The most flexible way: just ask. It works in the terminal, VS Code, JetBrains, the web and desktop. Be clear about the <b>scope</b>, say when tasks <b>can run in parallel</b>, and say <b>what to return</b> (a summary, findings, recommendations). For an unbiased review, ask for "a subagent that does not see our previous discussion".</p>
+        <p>If a subagent takes long, press <b>Ctrl+B</b> to send it to the background and keep chatting. <code>/tasks</code> shows what is running.</p>
+      </li>
+      <li>
+        <h3>Define custom subagents for repeated roles</h3>
+        <p>If you keep asking for the same helper (security reviewer, test writer, docs proofreader), define it once as a markdown file in <code>.claude/agents/</code> (project, shared with the team) or <code>~/.claude/agents/</code> (just you, all projects). Each has its own system prompt, tool permissions and, optionally, its own model. The <code>/agents</code> command walks you through it and can draft one from a description.</p>
+        <p>Claude delegates to it automatically when a task matches its <b>description</b>. So describe <b>when</b> to use it, not just what it is: "Reviews code for security issues before commits" routes better than "security expert".</p>
+      </li>
+      <li>
+        <h3>Automate with CLAUDE.md, skills and hooks</h3>
+        <ul>
+          <li><b>CLAUDE.md</b> is read at the start of every conversation. Put rules there, like "every code review uses a read-only subagent".</li>
+          <li><b>Skills</b> in <code>.claude/skills/</code> load only when needed, by <code>/skill-name</code> or by matching their description. A <code>/deep-review</code> skill can start a three-part subagent review on demand. A skill is a folder: <code>SKILL.md</code> plus templates, examples or scripts.</li>
+          <li><b>Hooks</b> run automatically at points in Claude Code's lifecycle. Example: a <b>Stop hook</b> runs the tests when Claude tries to end its turn. If tests fail, it returns <code>decision: "block"</code> with a <code>reason</code>, and Claude keeps working. A <code>stop_hook_active</code> check prevents an endless loop.</li>
+        </ul>
+      </li>
+      <li>
+        <h3>Know when to skip them</h3>
+        <ul>
+          <li><b>Dependent steps:</b> if step two needs all of step one, keep one session.</li>
+          <li><b>Same-file edits:</b> two subagents editing one file will conflict.</li>
+          <li><b>Small tasks:</b> a quick fix costs more to delegate than to do.</li>
+          <li><b>Too many specialists:</b> a long list makes automatic delegation less reliable. Keep a few well-scoped ones.</li>
+          <li><b>Agents that must talk to each other:</b> subagents cannot. Use agent teams instead (heavier and more expensive).</li>
+        </ul>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>Isolated context, short answer</h3><p>A subagent does the messy work elsewhere and returns only the result.</p></li>
+      <li><h3>10+ files or 3+ independent tasks</h3><p>That is the signal to delegate.</p></li>
+      <li><h3>Be explicit</h3><p>Scope, "in parallel", and the output format make subagent prompts work.</p></li>
+      <li><h3>Descriptions drive routing</h3><p>Write when to use a custom subagent, not just what it knows.</p></li>
+      <li><h3>Start conversational, automate later</h3><p>Move to CLAUDE.md, skills and hooks only as patterns repeat.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: prompts that reliably start subagents</h2>
+    <p class="ex-intro">These prompts are from the article. Change the names to match your own project.</p>
+    <div class="code"><span class="lbl">Research</span><pre><code>Use a subagent to explore how authentication works in this codebase</code></pre></div>
+    <div class="code"><span class="lbl">Fresh review</span><pre><code>Have a separate agent review this code for security issues</code></pre></div>
+    <div class="code"><span class="lbl">Parallel research</span><pre><code>Research this in parallel. Check the API routes, database models, and frontend components simultaneously</code></pre></div>
+    <div class="code"><span class="lbl">Parallel fixes</span><pre><code>Spin up subagents to fix these TypeScript errors across the different packages</code></pre></div>
+    <div class="code"><span class="lbl">Call a custom subagent by name</span><pre><code>Have the security-reviewer look at the staged changes.</code></pre></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Five ways to direct subagents, compared</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Method</th><th>Where it lives</th><th>Use it when</th></tr></thead>
+      <tbody>
+        <tr><td>Conversation</td><td>Your prompt</td><td>Any time; the best starting point</td></tr>
+        <tr><td>Custom subagent</td><td><code>.claude/agents/</code> or <code>~/.claude/agents/</code></td><td>The same specialist is needed again and again</td></tr>
+        <tr><td>CLAUDE.md</td><td>Project CLAUDE.md, loaded every session</td><td>A team rule should always apply, like read-only reviews</td></tr>
+        <tr><td>Skill</td><td><code>.claude/skills/</code>, loaded on demand</td><td>A complex workflow runs often but not on every prompt</td></tr>
+        <tr><td>Hook</td><td>Hook config plus a script, like <code>.claude/hooks/check-tests.sh</code></td><td>A check must run automatically, like tests before Claude stops</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>Next time you need to understand an unfamiliar part of your app, ask a subagent to explore it and return a short summary.</li>
+        <li>Before you commit a big change, ask for "a subagent that does not see our previous discussion" to review it.</li>
+        <li>Run <code>/agents</code> to create one custom reviewer whose description says exactly when to use it.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Subagent</dt><dd>A separate Claude with its own context that does one task and returns the result.</dd></div>
+        <div><dt>Context window</dt><dd>Everything Claude can see at once in a conversation.</dd></div>
+        <div><dt>Monorepo</dt><dd>One repository that holds many projects or packages.</dd></div>
+        <div><dt>Hook</dt><dd>A command or check that runs automatically at a set moment, like when Claude stops.</dd></div>
+        <div><dt>Agent teams</dt><dd>Agents in separate sessions that can coordinate with each other; heavier than subagents.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="how-to-configure-hooks.html"><small>Previous: note 15</small><b>Configure Claude Code hooks</b></a><a class="next" href="steering-claude-code-skills-hooks-rules-subagents-and-more.html"><small>Next: note 17</small><b>Steering Claude Code</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

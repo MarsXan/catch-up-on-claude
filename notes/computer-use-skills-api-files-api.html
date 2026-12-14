@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Production agent tools</title>
+<meta name="description" content="Learn what computer use, the browser use tool, the Skills API and the Files API do, and how one agent uses them.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/computer-use-skills-api-files-api.html">
+<meta property="og:title" content="Production agent tools">
+<meta property="og:description" content="Learn what computer use, the browser use tool, the Skills API and the Files API do, and how one agent uses them.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/computer-use-skills-api-files-api.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="computer-use-skills-api-files-api">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 49 of 100, part 5: Building your own agents</span>
+  <span class="tag">Claude Platform &amp; API</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Build production agents with computer use, the Skills API, and the Files API</h1>
+      <p class="lede">Four building blocks for agents are now <b>generally available</b> (finished, supported, ready for production) on the Claude Platform: computer use, a new <b>browser use tool</b>, the Skills API and the Files API. Together they let one agent read your documents, follow your team's procedure, <b>operate software that has no API</b>, and hand back a finished file.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/computer-use-skills-api-files-api">Build production agents with computer use, the Skills API, and the Files API</a>, August 20, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>Files API</b><span>The agent reads the intake document, uploaded once and used by ID.</span></li>
+        <li><b>Skill</b><span>A skill with the team's filing procedure tells it how to do the job.</span></li>
+        <li class="hot"><b>Browser use tool</b><span>It fills in the submission in the insurer's web portal.</span></li>
+        <li><b>Files API again</b><span>It saves the confirmation back as a file.</span></li>
+      </ol>
+      <figcaption>One claims agent: documents in, expertise applied, software operated, file out.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>Many real business systems, for example in healthcare and insurance, have no API. A person must click through screens to get work done. Computer use lets an agent do that work the way a person at the keyboard would. But until now it was slower and less reliable than you want in production: one action per model call, and finding buttons only by their position in a picture.</p>
+    <p>An agent also needs two other things to be useful: your team's know-how, and your documents. The Skills API and Files API give it both without you hosting anything. With all four now generally available, and existing beta integrations still working while you migrate, you can build this kind of agent for real customers.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: beta computer use</h3><ul><li>One action per model call, so many calls per task.</li><li>The agent targets web elements by pixels on a screenshot.</li><li>Documents re-sent in every request.</li></ul></div>
+      <div class="good"><h3>After: general availability</h3><ul><li>Several actions per turn: fewer calls, less time.</li><li>Browser use reads the page structure and acts on a specific field or button.</li><li>Files uploaded once and referenced by ID.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: four tools, one agent</h2>
+    <ol class="steps">
+      <li>
+        <h3>Computer use: operate software you can see</h3>
+        <p>The agent gets a screenshot, then clicks, types and scrolls. This works in applications that were never built for automation. Before, every click needed its own model call. The updated tool can do <b>several actions in one turn</b>, which saves calls and time. Computer use is now also eligible for HIPAA-regulated workloads under Anthropic's BAA (the agreement needed for US health data).</p>
+      </li>
+      <li>
+        <h3>Browser use tool: understand the web page</h3>
+        <p>New today, as part of computer use. Next to the screenshot, the agent also reads the <b>structure of the page</b> (its fields, buttons and links). So it acts on "the Submit button" instead of "the point at x, y". That makes it more reliable in web apps than pixels alone. It uses the same multi-action turns.</p>
+      </li>
+      <li>
+        <h3>Skills API: give the agent your expertise</h3>
+        <p>A <b>skill</b> is a folder of instructions, scripts and templates that Claude loads only when a task needs it. The Skills API lets you upload your own skills, keep several versions, and name the ones a request may use. Anthropic runs them in its code sandbox, so you need no server. The GA version of the API is simpler.</p>
+      </li>
+      <li>
+        <h3>Files API: give the agent your documents</h3>
+        <p>The Files API is storage for the documents an agent reads and writes. Upload a PDF or spreadsheet once, reference it by ID in later requests instead of sending it again, and download the files the agent creates. New at GA: automatic file expiration, 5x higher rate limits, and 1 TB of storage per organization.</p>
+      </li>
+      <li>
+        <h3>Put them in one loop</h3>
+        <p>The claims agent in the route above uses all of them. Code execution and web search, already generally available, fit into the same loop. Where to get them: all four are on the Claude Platform; the Skills API and Files API are also on Microsoft Foundry; the updated computer use and browser use tools are coming soon to Google Cloud's Vertex AI.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>No API? Use computer use</h3><p>An agent can now work reliably in systems built only for people.</p></li>
+      <li><h3>Prefer browser use for web apps</h3><p>Page structure plus screenshot beats pixels alone.</p></li>
+      <li><h3>Skills hold the how</h3><p>Put procedures in a versioned skill, not in a giant prompt. It loads only when needed.</p></li>
+      <li><h3>Files hold the what</h3><p>Upload once, use by ID, download results.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: two real customers</h2>
+    <p class="ex-intro">The article quotes two teams. The first shows computer use; the second shows the Skills API.</p>
+    <div class="code"><span class="lbl">Example scenario: claims workflow on the new computer use tool</span><pre><code>Systems:   healthcare and insurance tools with no API
+Change:    switched to the new computer use tool, same prompts
+Result:    longest claims workflow 32 min -&gt; 13 min
+           cost per task down about 30% on every workflow tested
+           completion rate 100%</code></pre></div>
+    <div class="code"><span class="lbl">Example scenario: a credit memo skill in Box Agent</span><pre><code>Skill holds:  the bank's credit methodology + approved memo format
+Inputs:       financial statements and deal documents already in Box
+Output:       a source-grounded credit memo for analyst review
+Benefit:      agents for complex workflows without building each from scratch</code></pre></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>The numbers</h2>
+    <div class="chart"><h3>The longest claims workflow got more than twice as fast</h3>
+      <div class="row"><span>Before (minutes)</span><i style="--w:100%"></i><b>32</b></div>
+      <div class="row hl"><span>On the new computer use tool</span><i style="--w:41%"></i><b>13</b></div>
+      <p class="cap">Redrawn from numbers in the article.</p></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>Pick one boring task in a web tool you use that has no API, like an admin panel, and try the browser use tool on it.</li>
+        <li>Write one procedure you repeat as a skill folder, upload it with the Skills API, and attach it to a request.</li>
+        <li>Upload a document once to the Files API and reference it by ID instead of pasting it each time.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Generally available (GA)</dt><dd>Out of beta: supported and ready for production use.</dd></div>
+        <div><dt>Computer use</dt><dd>Claude sees a screen and clicks, types and scrolls like a person.</dd></div>
+        <div><dt>Page structure</dt><dd>The list of elements on a web page (fields, buttons, links) that a program can read.</dd></div>
+        <div><dt>Sandbox</dt><dd>A safe, separate place where code runs. Skills run in Claude's, so you host nothing.</dd></div>
+        <div><dt>HIPAA / BAA</dt><dd>US health data rules, and the agreement a provider signs to meet them.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="async-tools.html"><small>Previous: note 48</small><b>Async tools for agents</b></a><a class="next" href="best-practices-for-computer-and-browser-use-with-claude.html"><small>Next: note 50</small><b>Computer use best practices</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

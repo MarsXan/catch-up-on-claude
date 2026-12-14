@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Preparing for code modernization</title>
+<meta name="description" content="Six steps to get ready for an AI-driven modernization: target, certificate, promotion policy, prerequisites, workflow and a pilot run.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/how-to-prepare-for-ai-driven-code-modernization-projects.html">
+<meta property="og:title" content="Preparing for code modernization">
+<meta property="og:description" content="Six steps to get ready for an AI-driven modernization: target, certificate, promotion policy, prerequisites, workflow and a pilot run.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/how-to-prepare-for-ai-driven-code-modernization-projects.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="how-to-prepare-for-ai-driven-code-modernization-projects">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 91 of 100, part 9: Lessons from real teams</span>
+  <span class="tag">Claude Code</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>How to prepare for AI-driven code modernization projects</h1>
+      <p class="lede">Modernizing old code (for example COBOL to Java) used to take years. With Claude Code it can take months or weeks. But the <b>organization around the code</b> is now the slow part: reviews, approvals and change management. Anthropic's forward deployed engineers share <b>six steps</b> to prepare, so the agents' work can actually <b>reach production</b>.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/how-to-prepare-for-ai-driven-code-modernization-projects">How to prepare for AI-driven code modernization projects</a>, September 23, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>Target</b><span>The stack and behavior the new code must have.</span></li>
+        <li class="hot"><b>Certificate</b><span>Automatic checks every change must pass.</span></li>
+        <li><b>Promotion policy</b><span>How deep the human review is, by risk tier.</span></li>
+        <li><b>Prerequisites and workflow</b><span>Host, CI/CD, approvals, then the Claude Code workflow.</span></li>
+        <li><b>Pilot, then scale</b><span>Run one small part end to end before the rest.</span></li>
+      </ol>
+      <figcaption>Decide what "correct" means and who approves what before the agents start, not after.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>In a bank, every change to a critical system goes through change management, review and approval, because regulators and auditors require it. These processes assume a human wrote each change and a human reviews each diff (the list of changed lines).</p>
+    <p>Agents now write changes far faster than any team can review them one by one. So the bottleneck moves from <b>writing changes</b> to <b>getting the organization ready</b>: agreeing what "done" means, what evidence each change needs, and how it reaches production.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: human-paced modernization</h3><ul><li>Scoped as multi-year, all-hands efforts.</li><li>A human reviews every diff.</li><li>Experts review at the end, when changes are done.</li></ul></div>
+      <div class="good"><h3>After: agent-paced modernization</h3><ul><li>Can finish in months, or weeks.</li><li>Automatic checks prove each change; humans review by risk tier.</li><li>Experts help shape the checks early, so later review can be lighter.</li></ul></div>
+    </div>
+    <p class="note">Cost saving is rarely the main reason to modernize. Risk is: unpatched vulnerabilities, unsupported runtimes and fewer engineers who know the old system. Count the risk of not modernizing too.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: the six steps</h2>
+    <ol class="steps">
+      <li>
+        <h3>Define the target</h3>
+        <p>First agree on the type: <b>uplift</b> (newer version, same stack), <b>transform</b> (new stack, same behavior) or <b>reimagine</b> (rebuild with new behavior). People often disagree here; settle it early or it comes back as arguments about whether a change is "correct".</p>
+        <p>Then map what the old code really does. The code modernization plugin's assess, map and extract-rules commands find business rules with source citations. Interviews and old documents fill the gaps.</p>
+        <p class="seen"><b>In the article's picture:</b> a dependency map made with the plugin for a sample system called CardDemo. Each circle is a module or data store, grouped by business area. The lines show calls, reads and writes. A map like this shows what depends on what before you change anything. <a href="https://claude.com/resources/articles/how-to-prepare-for-ai-driven-code-modernization-projects">See it in the article</a></p>
+      </li>
+      <li>
+        <h3>Write the certificate</h3>
+        <p>The <b>certificate</b> is the set of conditions every change must meet. Each check must run without a human, so the agent can retry until it passes, or flag the change for review. Write it with the people who will review and approve changes. A good test: would they merge on this evidence alone?</p>
+        <p>The table further down shows what each type checks against. If old tests are thin or flaky, use Claude to build the missing evidence first: more tests, a replay harness, or a prod-parallel setup.</p>
+      </li>
+      <li>
+        <h3>Set the promotion policy</h3>
+        <p>The <b>promotion policy</b> is an agreed, tiered path to production. Sort changes by <b>blast radius</b> (how much could break) and agent confidence. Low-risk changes get light review; critical paths get full review. When the same flag keeps coming back, fix the workflow or certificate, not each change. Get the policy backed by leadership, so responsibility for a bug is shared.</p>
+        <figure class="draw"><div class="dw"><div class="fl"><div class="lp"><div class="fl"><div class="n"><b>The agent writes a change</b></div><div class="ar"></div><div class="n"><b>Fast checks</b><span>Tests, build, static analysis</span></div><div class="ar"></div><div class="n"><b>Slow checks</b><span>Old and new side by side, hostile review, staging</span></div></div><div class="bk"><em>A check fails</em></div></div><div class="ar"></div><div class="n hot"><b>How much could break?</b></div><div class="ar"></div><div class="fan k2 m"><div class="n"><b>Review by risk</b></div><div class="ks"><div class="k"><div class="n"><b>Low</b><span>A light review</span></div><i></i><i></i></div><div class="k"><div class="n"><b>High</b><span>A full review</span></div><i></i><i></i></div></div><div class="n"><b>Production</b></div></div></div></div><figcaption>Cheap checks run first. The risk decides how closely a person looks. A change that cannot pass goes to a person as well.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/how-to-prepare-for-ai-driven-code-modernization-projects">original article on claude.com</a></cite></figcaption></figure>
+      </li>
+      <li>
+        <h3>Put the prerequisites in place</h3>
+        <ul>
+          <li><b>Environment:</b> a dedicated remote host with the code reachable, and test capacity.</li>
+          <li><b>Codebase and CI/CD:</b> a dependency map, a code-freeze policy if you modernize in place, and a plan to tell active developers.</li>
+          <li><b>Security:</b> least-privilege access (write only to modernization branches, no production credentials), secrets and PII masked, every PR linked to an agent transcript and its evidence.</li>
+        </ul>
+        <p>Other teams own many of these, so start these talks early.</p>
+      </li>
+      <li>
+        <h3>Build the agentic workflow</h3>
+        <p>Use Claude Code to build a custom <b>dynamic workflow</b> that splits the job across many parallel subagents. Start from the code modernization plugin, and put the target, certificate, policy, code and docs where Claude can reach them (file system or MCP). Test on small parts with experts reviewing. When issues appear, fix the workflow, not each change.</p>
+      </li>
+      <li>
+        <h3>Run a pilot, then scale</h3>
+        <p>Finish one small part end to end, including landing changes through the policy. Measure tokens there to estimate the full cost. For an uplift on a live codebase, split the code into partitions from the leaves inward and do one at a time.</p>
+        <figure class="draw"><div class="dw"><div class="lp"><div class="fl"><div class="n"><b>Freeze one part</b></div><div class="ar"></div><div class="n"><b>Run the workflow</b></div><div class="ar"></div><div class="n"><b>Accept or flag each change</b></div><div class="ar"></div><div class="n"><b>Promote it</b></div><div class="ar"></div><div class="n hot"><b>Lock it in CI</b><span>So old habits cannot come back</span></div></div><div class="bk"><em>Next part</em></div></div></div><figcaption>One part of the system at a time. The first one is the pilot: take it all the way to production before you start the second.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/how-to-prepare-for-ai-driven-code-modernization-projects">original article on claude.com</a></cite></figcaption></figure>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>The organization is the bottleneck</h3><p>Agents write fast. Prepare review, approval and release before you start.</p></li>
+      <li><h3>Evidence replaces line-by-line review</h3><p>A strong, automatic certificate lets reviewers trust changes without reading every diff.</p></li>
+      <li><h3>Bring experts in early</h3><p>Their time is scarce. Use it to shape checks and review high-risk changes only.</p></li>
+      <li><h3>Cheap model, cheap checks first</h3><p>Use Sonnet for mechanical work the certificate fully checks; keep stronger models for hard changes and adversarial reviews. Watch retry rates.</p></li>
+      <li><h3>Keep the playbook</h3><p>The workflow, certificate and policy are reusable for the next upgrade.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: a certificate checklist</h2>
+    <p class="ex-intro">The article lists checks a certificate usually draws from. Pick the ones that fit your target and write them down with your reviewers.</p>
+    <div class="code"><span class="lbl">Certificate checks from the article</span><pre><code>[ ] The original test suite passes
+[ ] Claude-authored tests written during the modernization pass
+[ ] Test coverage meets an agreed threshold
+[ ] Performance benchmarks stay within an agreed bound
+[ ] Independent adversarial reviews by Claude, each in a fresh
+    context window, find no blocking issues
+[ ] UIs: Claude-driven computer use finds no regressions
+[ ] Old and new versions give the same output for the same input
+[ ] Stored state and wire formats round-trip between versions
+[ ] Staging runs for an agreed period with no new errors,
+    latency or alerts
+[ ] Static analysis and security scans show no new findings
+[ ] Compiled targets: clean build, type checks pass</code></pre></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Which kind of modernization?</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Type</th><th>What it is</th><th>Choose when</th><th>Certificate checks against</th></tr></thead>
+      <tbody>
+        <tr><td>Uplift</td><td>Same-stack version bump (C++11 to C++20)</td><td>The stack is fine but the version is old: end-of-life runtimes, unpatched security issues</td><td>The original code; the old test suite can be the core</td></tr>
+        <tr><td>Transform</td><td>New stack, same behavior (COBOL to Java)</td><td>The stack is the problem and the behavior is trusted</td><td>The original code, using traffic replay and old-versus-new tests</td></tr>
+        <tr><td>Reimagine</td><td>Rebuild on a new architecture with changed behavior</td><td>The behavior must change too</td><td>A written behavior spec; the hardest case</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>Pick one outdated part of your app and decide: uplift, transform or reimagine?</li>
+        <li>Write a five-line certificate for it: checks Claude can run without you.</li>
+        <li>Try the code modernization plugin's map command on one module and look at the dependency map.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Certificate</dt><dd>The automatic checks every change must pass to count as correct.</dd></div>
+        <div><dt>Promotion policy</dt><dd>The agreed review path that moves certified changes into production.</dd></div>
+        <div><dt>Blast radius</dt><dd>How much could break if a change is wrong.</dd></div>
+        <div><dt>SME</dt><dd>Subject matter expert: a person who knows the system or business deeply.</dd></div>
+        <div><dt>Differential testing</dt><dd>Running old and new code on the same input and comparing the output.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="ai-code-migration.html"><small>Previous: note 90</small><b>Large code migrations</b></a><a class="next" href="how-datadog-built-a-universal-machine-tool-for-claude-code.html"><small>Next: note 92</small><b>Datadog&#x27;s Temper kernel</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

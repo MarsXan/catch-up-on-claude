@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Claude Code at scale</title>
+<meta name="description" content="Learn how Claude Code searches big codebases and how to set up CLAUDE.md, hooks, skills, plugins, and MCP for it.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/how-claude-code-works-in-large-codebases-best-practices-and-where-to-start.html">
+<meta property="og:title" content="Claude Code at scale">
+<meta property="og:description" content="Learn how Claude Code searches big codebases and how to set up CLAUDE.md, hooks, skills, plugins, and MCP for it.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/how-claude-code-works-in-large-codebases-best-practices-and-where-to-start.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="how-claude-code-works-in-large-codebases-best-practices-and-where-to-start">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 18 of 100, part 2: Claude Code every day</span>
+  <span class="tag">Claude Code</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>How Claude Code works in large codebases: Best practices and where to start</h1>
+      <p class="lede">Claude Code runs in repos with millions of lines, decades-old legacy code and dozens of separate services. It finds code by <b>searching the live files</b>, like an engineer, not from a pre-built index. This note explains why the <b>harness</b> (the setup around the model) decides the results, and which setup patterns worked for big teams.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/how-claude-code-works-in-large-codebases-best-practices-and-where-to-start">How Claude Code works in large codebases: Best practices and where to start</a>, May 14, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>Search live</b><span>Claude reads files, uses grep and follows references. No index to keep fresh.</span></li>
+        <li class="hot"><b>Build the harness</b><span>CLAUDE.md first, then hooks, skills, plugins and MCP, plus LSP and subagents.</span></li>
+        <li><b>Make it easy to navigate</b><span>Lean, layered CLAUDE.md files, scoped test commands, hidden noise.</span></li>
+        <li><b>Review and own it</b><span>Check the setup every three to six months; one person keeps it current.</span></li>
+      </ol>
+      <figcaption>A good setup around the model, not only a good model, makes Claude Code work in a big codebase.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>Many AI coding tools use <b>RAG</b>: they turn the whole codebase into an index of "embeddings" (number fingerprints of code chunks) and fetch matching chunks when you ask. In a big, busy codebase the index cannot keep up, so it shows the code as it was hours, days or weeks ago.</p>
+    <p>Claude Code works differently. It runs on your machine and searches the live code: it walks the folders, reads files, greps, and follows references. Nothing is uploaded or rebuilt. The tradeoff: Claude needs enough starting context to know <b>where to look</b>. Ask it to find a vague pattern across a huge codebase and it fills its context window before the real work begins. So the files and tools you set up around it decide the quality.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: an index-based tool</h3><p>Retrieval returns a function your team renamed two weeks ago, or a module deleted last sprint, with no sign that either is out of date.</p></div>
+      <div class="good"><h3>After: agentic search</h3><p>Each developer's Claude works from the live codebase, with no index to maintain. Teams that add CLAUDE.md files and skills, so Claude knows where to look, get better results.</p></div>
+    </div>
+    <p class="note">C, C++, C#, Java and PHP work better than most teams expect, especially with recent models. Extreme cases still break the approach: millions of files, or legacy systems that do not use git.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: building the harness, layer by layer</h2>
+    <ol class="steps">
+      <li>
+        <h3>Know the parts and when they load</h3>
+        <p>People often judge Claude Code only by the model's benchmark scores. The article says the harness matters as much. It has five extension points, built in this order because each builds on the one before: <b>CLAUDE.md, hooks, skills, plugins, MCP servers</b>. LSP and subagents complete it.</p>
+        <figure class="draw"><div class="dw"><div class="ln"><div class="la"><div><b><code>CLAUDE.md</code></b><span>In context all the time</span></div><div class="tr"><i class="hot" style="--x:0%;--w:100%"></i></div></div><div class="la"><div><b>Hooks</b><span>At the start and at the end</span></div><div class="tr"><i class="" style="--x:0%;--w:3%"></i><i class="" style="--x:97%;--w:3%"></i></div></div><div class="la"><div><b>Skills</b><span>Only when a task needs one</span></div><div class="tr"><i class="" style="--x:18%;--w:9%"></i><i class="" style="--x:62%;--w:9%"></i></div></div><div class="la"><div><b>LSP</b><span>Short look-ups in the code</span></div><div class="tr"><i class="" style="--x:30%;--w:4%"></i><i class="" style="--x:44%;--w:4%"></i><i class="" style="--x:74%;--w:4%"></i></div></div><div class="la"><div><b>MCP</b><span>Short calls to other systems</span></div><div class="tr"><i class="" style="--x:38%;--w:5%"></i><i class="" style="--x:84%;--w:5%"></i></div></div><div class="la"><div><b>Subagent</b><span>One stretch, ends with a findings file</span></div><div class="tr"><i class="off" style="--x:48%;--w:24%"></i></div></div><div class="la ax"><div></div><p><span>Session starts</span><span>Session ends</span></p></div></div></div><figcaption>Only CLAUDE.md costs you context from start to end, so keep it short. Plugins are not on the line: you install them before the session.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/how-claude-code-works-in-large-codebases-best-practices-and-where-to-start">original article on claude.com</a></cite></figcaption></figure>
+      </li>
+      <li>
+        <h3>CLAUDE.md, then hooks</h3>
+        <p><b>CLAUDE.md</b> files are read automatically at the start of every session: a root file for the big picture, subfolder files for local rules. Because they always load, keep them to what applies broadly.</p>
+        <p><b>Hooks</b> are scripts that run at key moments. Their best use is self-improvement: a stop hook can review the session and propose CLAUDE.md updates while details are fresh; a start hook can load the right team context. For linting and formatting, a hook enforces the rule every time, which beats hoping Claude remembers.</p>
+      </li>
+      <li>
+        <h3>Skills and plugins</h3>
+        <p><b>Skills</b> are packaged instructions for one kind of task. They load only when needed (progressive disclosure), so they do not crowd every session. A skill can be tied to a path: a payments team can bind its deployment skill to the payments folder.</p>
+        <p><b>Plugins</b> bundle skills, hooks and MCP settings into one installable package, so a new engineer gets the team's setup on day one. One large retailer shipped its analytics skill as a plugin before the broad rollout.</p>
+      </li>
+      <li>
+        <h3>LSP, MCP servers and subagents</h3>
+        <p><b>LSP</b> gives Claude the "go to definition" and "find all references" your IDE has. Grep for a common function name can return thousands of matches; LSP returns only references to the same symbol. One company set up LSP everywhere before rollout to make C and C++ navigation reliable. You install a code intelligence plugin plus the language server for your language.</p>
+        <p><b>MCP servers</b> connect Claude to internal tools, data and APIs. <b>Subagents</b> are separate Claude instances with their own context window that return only the result. Some teams run a read-only subagent to map a subsystem into a file, then let the main agent edit.</p>
+      </li>
+      <li>
+        <h3>Make the codebase easy to navigate</h3>
+        <ul>
+          <li><b>Lean, layered CLAUDE.md:</b> the root file holds pointers and critical gotchas only.</li>
+          <li><b>Start Claude in a subfolder:</b> it walks up the tree and loads every CLAUDE.md on the way, so root context is not lost.</li>
+          <li><b>Test and lint commands per folder:</b> running the full suite for a one-service change causes timeouts.</li>
+          <li><b>Hide noise:</b> use <code>.ignore</code> files and commit <code>permissions.deny</code> rules in <code>.claude/settings.json</code> for generated files, build output and third-party code.</li>
+          <li><b>Add a codebase map:</b> a small markdown file at the root with one line per top-level folder.</li>
+        </ul>
+      </li>
+      <li>
+        <h3>Keep it current and give it an owner</h3>
+        <p>Old rules can hurt new models. "Break every refactor into single-file changes" helped an older model but blocks a newer one from cross-file edits. A hook that forced <code>p4 edit</code> for Perforce became useless once Claude Code added native Perforce mode. Review the setup every three to six months.</p>
+        <p>The fastest rollouts had someone prepare the tooling before broad access. The minimum is a <b>DRI</b>: one person who owns settings, permissions, plugins and CLAUDE.md conventions.</p>
+        <figure class="draw"><div class="dw"><div class="fl h"><div class="n"><b>Quiet investment</b><span>A few owners build the setup</span></div><div class="ar"></div><div class="n"><b>The rollout lands</b><span>It works well for the first teams on day one</span></div><div class="ar"></div><div class="n hot"><b>Adoption spreads</b><span>Teams tell other teams</span></div></div></div><figcaption>The order matters. If the setup comes after the rollout, the first experience is a bad one.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/how-claude-code-works-in-large-codebases-best-practices-and-where-to-start">original article on claude.com</a></cite></figcaption></figure>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>Live search needs pointers</h3><p>Claude reads the real code, so it is never stale, but it needs CLAUDE.md files and maps to know where to start.</p></li>
+      <li><h3>Build in order</h3><p>CLAUDE.md, then hooks, skills, plugins and MCP. Do not build MCP connections before the basics work.</p></li>
+      <li><h3>Load less, load later</h3><p>Keep every-session context small. Move task knowledge into skills that load on demand.</p></li>
+      <li><h3>Rules expire</h3><p>Workarounds for an old model become overhead after a new release.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: a layered setup for a monorepo</h2>
+    <p class="ex-intro">The article gives advice, not code. Here is how it could look in a repo with a payments service.</p>
+    <div class="code"><span class="lbl">Example scenario: folder layout (our illustration of the article's advice)</span><pre><code>repo/
+  CLAUDE.md                 pointers + critical gotchas only
+  .claude/settings.json     permissions.deny rules, committed
+  payments/
+    CLAUDE.md               local rules + this service's
+                            own test and lint commands
+    (deployment skill bound to this folder)</code></pre></div>
+    <div class="code"><span class="lbl">Example prompt: explore first, then edit</span><pre><code>Use a read-only subagent to map how the payments service
+handles refunds and write the findings to a file.
+Then make the change using that file.</code></pre></div>
+    <p class="seen"><b>In the article's picture:</b> the article's six things to set up before a broad rollout. Notice the size hint: CLAUDE.md files of about 200 lines each, and hooks for non-negotiables like formatting, tests and security checks. <a href="https://claude.com/resources/articles/how-claude-code-works-in-large-codebases-best-practices-and-where-to-start">See it in the article</a></p>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>Trim your root <code>CLAUDE.md</code> to pointers and gotchas. Move folder rules and test commands into subfolder files.</li>
+        <li>Commit <code>permissions.deny</code> rules in <code>.claude/settings.json</code> so Claude skips build output.</li>
+        <li>Install the code intelligence plugin for your main language, so Claude searches by symbol, not text.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Harness</dt><dd>Everything around the model: CLAUDE.md, hooks, skills, plugins, MCP, LSP and subagents.</dd></div>
+        <div><dt>RAG index</dt><dd>A searchable copy of the code made of embeddings. It goes stale when code changes fast.</dd></div>
+        <div><dt>Progressive disclosure</dt><dd>Loading expert instructions only when the task needs them.</dd></div>
+        <div><dt>LSP</dt><dd>Language server protocol: the engine behind "go to definition" in your IDE.</dd></div>
+        <div><dt>DRI</dt><dd>Directly responsible individual: the one person who owns a job.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="steering-claude-code-skills-hooks-rules-subagents-and-more.html"><small>Previous: note 17</small><b>Steering Claude Code</b></a><a class="next" href="beyond-permission-prompts-making-claude-code-more-secure-and-autonomous.html"><small>Next: note 19</small><b>Claude Code sandboxing</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

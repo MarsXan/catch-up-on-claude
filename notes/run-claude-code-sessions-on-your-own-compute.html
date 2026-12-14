@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Self-hosted Claude Code</title>
+<meta name="description" content="Learn when to run Claude Code sessions on your own infrastructure, how runners work, and what data stays with you.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/run-claude-code-sessions-on-your-own-compute.html">
+<meta property="og:title" content="Self-hosted Claude Code">
+<meta property="og:description" content="Learn when to run Claude Code sessions on your own infrastructure, how runners work, and what data stays with you.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/run-claude-code-sessions-on-your-own-compute.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="run-claude-code-sessions-on-your-own-compute">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 68 of 100, part 7: Running agents in production</span>
+  <span class="tag">Claude Code</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Run Claude Code sessions on your own compute</h1>
+      <p class="lede">When you start a Claude Code session from the web, your phone or a routine, it normally runs on Anthropic's machines. <b>Self-hosted environments</b> (public beta) let those sessions run <b>inside your own network</b> instead, next to your internal services and security controls. Anthropic still recommends the hosted option for most teams: <b>self-hosting means you run and maintain the machines</b>.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/run-claude-code-sessions-on-your-own-compute">Run Claude Code sessions on your own compute</a>, August 6, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>Start a session</b><span>From web, mobile, desktop or a routine.</span></li>
+        <li class="hot"><b>A runner picks it up</b><span>A long-lived process you deploy on your own infrastructure.</span></li>
+        <li><b>Claude Code starts</b><span>One process per session, each in its own checkout.</span></li>
+        <li><b>Inference</b><span>The conversation goes to Anthropic. Code and secrets stay with you.</span></li>
+      </ol>
+      <figcaption>You run the machines that do the work; Anthropic still runs the model.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>A cloud Claude Code session needs a machine to run on: it checks out your repo, runs builds and tests, and calls tools. On Anthropic's hosted infrastructure that machine sits outside your company network. For many teams that is fine and simpler. But some companies have internal databases, package registries or services that must never be exposed to the public internet, special toolchains, or compliance rules that say source code must stay on their own servers.</p>
+    <p>Self-hosted environments solve this. Sessions still start from any Claude surface, but they execute on runners your platform team operates. A customer quoted in the article uses it so Claude can generate PRs, help fix CI issues and react to developer workflow events, with compute that scales with demand.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: hosted only</h3><ul><li>Sessions run outside your network.</li><li>Internal services must be reachable from outside to be used.</li><li>Each session starts without your internal compilers, SDKs or CLIs.</li></ul></div>
+      <div class="good"><h3>After: self-hosted runners</h3><ul><li>Sessions run inside your network.</li><li>They reach internal services, databases and registries directly.</li><li>Your image has every tool pre-installed; code and artifacts stay with you.</li></ul></div>
+    </div>
+    <p class="note">This is not for everyone. Anthropic strongly recommends the hosted offering for operational simplicity. Plan to staff engineers to own setup and maintenance.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: runners in your network</h2>
+    <ol class="steps">
+      <li>
+        <h3>Deploy runners</h3>
+        <p>A <b>runner</b> is a long-lived process on your infrastructure. It waits for sessions, picks them up and starts a Claude Code process for each one. You build the runner image, so you can pre-install compilers, SDKs and internal CLIs and every session starts ready to build.</p>
+      </li>
+      <li>
+        <h3>Choose fixed or on-demand</h3>
+        <ul>
+          <li><b>Fixed:</b> you keep a set number of runners running, and sessions are spread across them.</li>
+          <li><b>On-demand:</b> an orchestrator watches for queued sessions, starts runners as sessions arrive and stops them when work finishes, so capacity follows demand.</li>
+        </ul>
+      </li>
+      <li>
+        <h3>Each session gets its own checkout</h3>
+        <p>One runner can serve more than one session, but each session works in its own copy of the repo. So work stays separate between developers and accounts. Sessions from every supported surface go to the same environment: set it up once and it works wherever your team starts a session.</p>
+      </li>
+      <li>
+        <h3>Know what stays and what leaves</h3>
+        <p><b>Stays on your machines:</b> repository checkouts, build artifacts, secrets, and any file a session creates or changes.</p>
+        <p><b>Goes to Anthropic:</b> the conversation itself (prompts, responses and tool results, which can include code Claude reads) for inference. The session transcript is stored so you can continue the session from any surface.</p>
+      </li>
+      <li>
+        <h3>Check if you can use it</h3>
+        <p>Public beta, for organizations on Claude Team and Enterprise plans. It is off by default, and not available for organizations using ZDR (zero data retention). A platform, developer experience or developer productivity team should own setup, the runner image, runner updates and the orchestrator.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>Same Claude, your machines</h3><p>Sessions start anywhere but run on your runners, inside your network.</p></li>
+      <li><h3>Three reasons to self-host</h3><p>Network access, custom tooling, and compliance for code and artifacts.</p></li>
+      <li><h3>Not fully offline</h3><p>The conversation still goes to Anthropic for inference and the transcript is stored.</p></li>
+      <li><h3>You own the upkeep</h3><p>Image, updates and orchestrator are your team's job. Hosted is simpler.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: a CI fix on self-hosted runners</h2>
+    <p class="ex-intro">An example scenario built from the article's description of how one customer uses it.</p>
+    <div class="code"><span class="lbl">Example scenario</span><pre><code>1. A CI build fails. A developer starts a session from the web.
+2. An on-demand orchestrator sees the queued session and starts a runner.
+3. The runner starts Claude Code in a fresh checkout, inside the network.
+4. Claude uses the pre-installed internal CLI and the private package
+   registry to reproduce and fix the failure.
+5. Claude opens a PR. Code, artifacts and secrets never left the network;
+   the conversation went to Anthropic for inference.
+6. Work finishes; the orchestrator stops the runner.</code></pre></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Hosted, self-hosted or Remote Control?</h2>
+    <div class="scroll"><table>
+      <thead><tr><th></th><th>Hosted</th><th>Self-hosted environments</th><th>Remote Control</th></tr></thead>
+      <tbody>
+        <tr><td>Where sessions run</td><td>Anthropic-hosted infrastructure</td><td>Shared runners inside your network</td><td>A developer's own machine</td></tr>
+        <tr><td>Who maintains it</td><td>No infrastructure for you to run</td><td>Your platform team</td><td>The developer who ran <code>claude</code></td></tr>
+        <tr><td>Best for</td><td>Most teams</td><td>Strict network, tooling or compliance needs</td><td>Continuing your own session from a phone or browser</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">Remote Control sessions end when that machine stops running the session and are tied to the user who ran <code>claude</code>. Self-hosted sessions run on shared infrastructure and can be used by any user.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>List what your sessions would need inside your network (database, registry, internal CLI). If nothing, stay hosted.</li>
+        <li>If you just want to reach a session on your laptop from your phone, use Remote Control instead.</li>
+        <li>On a Team or Enterprise plan, read the self-hosted environments docs and estimate fixed vs on-demand capacity.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Self-hosted</dt><dd>Running software on machines you own or rent and manage yourself.</dd></div>
+        <div><dt>Runner</dt><dd>A long-lived process that picks up sessions and starts Claude Code for each.</dd></div>
+        <div><dt>Orchestrator</dt><dd>A process that starts and stops runners based on queued sessions.</dd></div>
+        <div><dt>Checkout</dt><dd>A working copy of the repository for one session.</dd></div>
+        <div><dt>ZDR</dt><dd>Zero data retention: an arrangement where data is not stored after processing.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="agent-observability-on-the-claude-platform.html"><small>Previous: note 67</small><b>Agent observability traces</b></a><a class="next" href="reducing-cost-and-improving-performance-with-claude-platform.html"><small>Next: note 69</small><b>Cutting Claude costs</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Warp's self-improving agents</title>
+<meta name="description" content="See how Warp uses a base skill and an improver skill to turn human feedback into reviewed agent upgrades.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/how-warp-builds-self-improving-agents-on-claude.html">
+<meta property="og:title" content="Warp's self-improving agents">
+<meta property="og:description" content="See how Warp uses a base skill and an improver skill to turn human feedback into reviewed agent upgrades.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/how-warp-builds-self-improving-agents-on-claude.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="how-warp-builds-self-improving-agents-on-claude">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 85 of 100, part 9: Lessons from real teams</span>
+  <span class="tag">Building agents</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>How Warp builds self-improving agents on Claude</h1>
+      <p class="lede">Warp's code review agent made noisy, unhelpful comments. The real cause was that <b>human feedback disappeared when each session ended</b>. Their fix is a simple pattern you can copy: a <b>base skill</b> that does the job and an <b>improver skill</b> that turns feedback into small edits, reviewed like normal code.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/how-warp-builds-self-improving-agents-on-claude">How Warp builds self-improving agents on Claude</a>, August 26, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>Base skill</b><span>The agent does the job, like reviewing a PR or triaging an issue.</span></li>
+        <li><b>Human feedback</b><span>A thumbs up, or better, a comment that says what and why.</span></li>
+        <li class="hot"><b>Improver skill</b><span>Runs on a schedule, reads the feedback and proposes one small edit.</span></li>
+        <li><b>Review and merge</b><span>A person approves the PR. The next run uses the better skill.</span></li>
+      </ol>
+      <figcaption>Feedback no longer vanishes: it becomes a reviewed change to a file the agent reads.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>Agents often handle the same task again and again. A first prompt that gets 80% right still creates a noisy, annoying experience for users. Warp (a developer platform used by 800K developers a month, with 10M Claude Code sessions run inside it) hit this with its internal code review agent: engineers complained about unhelpful comments and low-quality output.</p>
+    <p>The team first rewrote the prompt by hand after each failure, and improved context files like AGENTS.md. That helped but did not scale. Then they saw the real problem: when a person tells an agent "this was wrong", that lesson is gone when the session ends. So they built a loop where feedback <b>adds up over time</b> instead.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: feedback is lost</h3><ul><li>Engineers comment on bad reviews, then the session ends.</li><li>Someone rewrites the prompt by hand when they notice a pattern.</li><li>The same mistake comes back next week.</li></ul></div>
+      <div class="good"><h3>After: feedback compounds</h3><ul><li>Comments are collected where people already work.</li><li>An improver agent turns them into a small skill edit, as a PR.</li><li>After a human merges it, every future run knows the lesson.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: two skills with a human in between</h2>
+    <ol class="steps">
+      <li>
+        <h3>The base skill does the work</h3>
+        <p>A <b>skill</b> is a file that holds knowledge and instructions for an agent, so they do not have to live in the raw prompt. The agent looks it up while it works. The <b>base</b> (inner) skill holds the domain knowledge. For example, when a PR is opened, Warp's review agent uses the base skill and the code context to write its review.</p>
+        <figure class="draw"><div class="dw"><div class="lp h"><div class="fl h"><div class="n"><b>The agent does a task</b><span>With its base skill</span></div><div class="ar"></div><div class="n"><b>A person gives feedback</b><span>What was wrong, and why</span></div><div class="ar"></div><div class="n hot"><b>An improver agent suggests one small edit</b><span>To the base skill, as a pull request</span></div><div class="ar"></div><div class="n"><b>A person merges it</b></div></div><div class="bk"><em>The next task starts better</em></div></div></div><figcaption>One skill does the work, a second one improves the first. A person stays in the middle twice: for the feedback and for the merge.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/how-warp-builds-self-improving-agents-on-claude">original article on claude.com</a></cite></figcaption></figure>
+      </li>
+      <li>
+        <h3>Humans leave feedback, the more specific the better</h3>
+        <p>A thumbs up is a start, but it does not say why. Founder Zach Lloyd gives a better example: tell the agent that its new name for a variable was wrong, because your project has its own naming rule for that kind of global variable. That tells the agent how to do it right next time.</p>
+        <p>Make feedback effortless: collect it where people already are, like a comment on the PR or issue, with no extra form to submit. A few detailed comments from a senior engineer can be worth more than many quick ratings.</p>
+      </li>
+      <li>
+        <h3>The improver skill runs on a schedule</h3>
+        <p>The <b>improver</b> (outer) skill is an observer agent. It does not run per task; it runs on a schedule. It pulls the collected feedback, compares what the agent suggested with how humans reacted, and proposes a <b>small, focused edit</b> to the base skill.</p>
+      </li>
+      <li>
+        <h3>The edit goes through normal code review</h3>
+        <p>Because skills are plain files, agents are very good at editing them, and the edit can be reviewed, approved and merged like any code change. Once merged, the next run of the base skill inherits the improvement. The human review step keeps a person in control of what really changes.</p>
+        <p>Warp now runs this across its whole open-source repo, with separate spec-writing, review and triage agents, each with its own loop.</p>
+      </li>
+      <li>
+        <h3>Write skills that can improve well</h3>
+        <ul>
+          <li><b>Principles, not rules:</b> "Look for repeated code" works better than long naming rule lists. Write as if instructing a smart person.</li>
+          <li><b>Explain the why</b>, so the agent can reason instead of following rigid steps.</li>
+          <li><b>Keep skills small</b> and point to resource files and scripts (progressive disclosure).</li>
+          <li><b>Put extra care into the improver.</b> It is very reusable: the improver for a review agent is not that different from one for any other agent.</li>
+        </ul>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>Lost feedback is the real bug</h3><p>Prompt rewrites help a little. Capturing feedback so it compounds helps much more.</p></li>
+      <li><h3>Two skills, one loop</h3><p>The base skill does the job. The improver skill, on a schedule, edits the base skill.</p></li>
+      <li><h3>Skill edits are PRs</h3><p>Plain files mean every change is reviewable, approvable and easy to undo.</p></li>
+      <li><h3>Assume some feedback is wrong</h3><p>Let the agent sanity-check it, filter whose input counts, and keep a human at the review step.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: the issue triage agent learns a new label</h2>
+    <p class="ex-intro">Warp's open triage agent runs from a GitHub Action whenever someone files an issue. It checks complexity and feasibility, adds labels and suggests a direction for the fix. Here is one full turn of the loop, from the article.</p>
+    <ol class="steps">
+      <li><h3>1. A gap</h3><p>On a sample issue, the base skill did a solid job but missed the label <code>ready to spec</code> (it means a contributor can start writing product and technical specs).</p></li>
+      <li><h3>2. Feedback where the work happens</h3><p>A maintainer commented on the issue itself, explaining both what he expected and why.</p></li>
+      <li><h3>3. The scheduled improver</h3><p>An "update triage" agent in Oz (Warp's agent platform) logged in to GitHub, ran a Python script bundled with the skill to pull recent issues with feedback, summarized them into a JSON file and read it back.</p></li>
+      <li><h3>4. The smallest edit, as a PR</h3><p>It opened a PR to the base skill: apply <code>ready to spec</code> when an issue describes a real problem, even if the exact UI or UX shape is not defined yet. The PR description said which signals caused the change. A human reviewed and merged it.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Warp's answers to common questions</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Question</th><th>Warp's answer</th></tr></thead>
+      <tbody>
+        <tr><td>Skills or memory?</td><td>Skills are stable "how to do X", changed on purpose. Memory is written by the agent while it runs and never stops changing.</td></tr>
+        <tr><td>One improver per agent?</td><td>Meet in the middle: a shared base loop plus domain-specific parts. A hundred agents should share improvers.</td></tr>
+        <tr><td>What if feedback is wrong?</td><td>Assume it will be. Give the agent context to check it, filter whose input counts, keep a human in the loop.</td></tr>
+        <tr><td>Can you verify the output?</td><td>Build the verification harness first. If not, use golden outputs, and only expert feedback.</td></tr>
+        <tr><td>Is the whole system improving?</td><td>Track metrics people already watch (time to merge, contributor count, cost) and feed them to the improvers.</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>Pick one agent task you repeat, like PR review. Move its instructions into a small skill file, written as principles with reasons.</li>
+        <li>Ask reviewers to leave feedback as a comment on the PR or issue, saying what and why.</li>
+        <li>Once a week, ask Claude to read those comments and propose one small skill edit as a PR. Review it yourself.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Skill</dt><dd>A file with knowledge and instructions an agent can look up, instead of a giant prompt.</dd></div>
+        <div><dt>Base skill</dt><dd>The inner skill with the instructions for the job itself.</dd></div>
+        <div><dt>Improver skill</dt><dd>The outer, scheduled skill that reads feedback and edits the base skill.</dd></div>
+        <div><dt>Progressive disclosure</dt><dd>Keep the skill short and point to extra files that load only when needed.</dd></div>
+        <div><dt>Golden output</dt><dd>A known-correct answer you compare the agent's output against.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="agents-you-can-coach-how-asana-builds-human-agent-teams-with-claude.html"><small>Previous: note 84</small><b>Coaching agents at Asana</b></a><a class="next" href="how-cresta-turned-cx-expertise-into-an-agent-builder-on-the-claude-agent-sdk.html"><small>Next: note 86</small><b>Cresta&#x27;s agent builder</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

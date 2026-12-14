@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Claude Code mods</title>
+<meta name="description" content="Mods are small TypeScript functions that hook into Claude Code events to change its behavior and look.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/claude-code-mods.html">
+<meta property="og:title" content="Claude Code mods">
+<meta property="og:description" content="Mods are small TypeScript functions that hook into Claude Code events to change its behavior and look.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/claude-code-mods.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="claude-code-mods">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 28 of 100, part 3: Skills, plugins and MCP</span>
+  <span class="tag">Claude Code</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Customize Claude Code with mods</h1>
+      <p class="lede">Mods are <b>small TypeScript functions</b> that change how Claude Code works and looks. A mod can rewrite a prompt, block a tool call, add new UI, or <b>replace a built-in feature</b>. You can write one yourself or ask Claude Code to write it. Mods ship inside plugins and work in the CLI and the desktop app. They are <b>not sandboxed</b>, so install only mods you trust.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/claude-code-mods">Customize Claude Code with mods</a>, October 1, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>Claude Code emits an event</b><span>Calling a tool, asking for permission, drawing part of the screen.</span></li>
+        <li class="hot"><b>A mod hooks the event</b><span>It runs before, after, instead of, or around it.</span></li>
+        <li><b>Behavior or UI changes</b><span>Rewrite, block, approve, redact, or draw something new.</span></li>
+        <li><b>Ship it in a plugin</b><span>Install with <code>/plugin</code>. Share it in the Claude directory.</span></li>
+      </ol>
+      <figcaption>One function on one event is enough to change how Claude Code behaves for you.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>Developers wanted more control over Claude Code without waiting for Anthropic to ship a feature. <b>Hooks</b> gave some of that: scripts that run at certain moments, like before a tool call. But hooks cannot rewrite events, draw new UI, or replace features. Mods can do all three.</p>
+    <p>The goal is that Claude Code feels like yours. Some built-in features already ship as mods, so you can switch them off or swap in your own. Over time, Anthropic plans to move more features to mods, so you can cut Claude Code down to a small core and add back only what you want.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: hooks only</h3><ul><li>Run a script at certain moments.</li><li>Cannot rewrite the event itself.</li><li>Cannot add buttons, panes or new UI.</li><li>Built-in features are fixed.</li></ul></div>
+      <div class="good"><h3>After: mods</h3><ul><li>Run before, after, instead of, or around an event.</li><li>Rewrite prompts and tool calls, approve or deny permissions.</li><li>Edit or replace parts of the interface, add buttons and inputs.</li><li>Turn off or replace built-ins like <code>/diff</code>.</li></ul></div>
+    </div>
+    <p class="note">Mods run with the same access to your machine as Claude Code itself. They are not sandboxed. Install them only from sources you trust, like any code on your computer.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: events, mods and plugins</h2>
+    <ol class="steps">
+      <li>
+        <h3>Everything Claude Code does is an event</h3>
+        <p>Each time Claude Code does something, it emits an event: calling a tool, asking for permission, drawing part of the screen. A mod is a function that hooks into one event. It can run <b>before</b> the event, <b>after</b> it, <b>instead of</b> it, or <b>wrap</b> it (code both before and after).</p>
+      </li>
+      <li>
+        <h3>Change behavior with one function</h3>
+        <ul>
+          <li>Rewrite a prompt before it reaches the model.</li>
+          <li>Block, rewrite, or retry a tool call.</li>
+          <li>Approve or deny a permission request.</li>
+          <li>Redact secrets from tool output before Claude reads it.</li>
+        </ul>
+      </li>
+      <li>
+        <h3>Change what you see</h3>
+        <p>A mod can change how a part of the screen looks, for example a tool result or a question. It can also add its own buttons and fields, and a press on them can start something in another mod. A mod can target the terminal, the desktop app, or both.</p>
+      </li>
+      <li>
+        <h3>Stack mods from different authors</h3>
+        <p>Two or more mods can listen to the same event. Then loading order decides: the mod that loaded first gets the event <b>first</b> and sees the result <b>last</b>, like the outer layer of an onion. That is why a security or audit mod should load first.</p>
+      </li>
+      <li>
+        <h3>Teams get a safety default</h3>
+        <p>Mods ship in plugins, so existing plugin controls apply: admins can allow or block plugin marketplaces. On Team and Enterprise plans, and on any machine with managed settings, a built-in mod called <code>sec-default</code> ("security default") loads first. It stops user-installed mods from risky things, like overriding your permission deny rules. Admins can load their own mods first instead, and should add <code>sec-default</code> to their list to keep its limits.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>A mod = a function on an event</h3><p>Before, after, instead of, or wrapped around what Claude Code does.</p></li>
+      <li><h3>Claude can write mods</h3><p>Ask Claude Code for a mod. It writes the TypeScript, installs it, and hot reloads it in your session.</p></li>
+      <li><h3>Built-ins become optional</h3><p><code>/diff</code> is now a mod. Turn it off in <code>/plugin</code> or replace it.</p></li>
+      <li><h3>Load order matters</h3><p>The first mod loaded sees the event first and the result last.</p></li>
+      <li><h3>Trust before you install</h3><p>Mods are not sandboxed. Read the code of any mod you install.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: asking Claude Code for a mod</h2>
+    <p class="ex-intro">The article has no code. These prompts are my wording of its examples. Claude Code writes the TypeScript, installs the mod and hot reloads it.</p>
+    <div class="code"><span class="lbl">Example prompt: hide secrets</span><pre><code>Write a mod that redacts secrets from tool output
+before Claude reads it. Install it and reload it
+in this session.</code></pre></div>
+    <div class="code"><span class="lbl">Example prompt: a production safeguard</span><pre><code>Write a mod that asks me to confirm before any
+command touches production config.</code></pre></div>
+    <div class="code"><span class="lbl">Example prompt: CI/CD status pane</span><pre><code>Write a mod that shows my pipeline's status in a pane
+beside the conversation, and updates it as builds
+pass or fail.</code></pre></div>
+    <div class="code"><span class="lbl">Example scenario: audit logging for a team</span><pre><code>Load order:  1. audit mod   (loads first, records every call
+                             every other mod makes)
+             2. sec-default (keep it in the list)
+             3. user-installed mods</code></pre></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Hooks or mods?</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Can it...</th><th>Hooks</th><th>Mods</th></tr></thead>
+      <tbody>
+        <tr><td>Run code when Claude Code does something</td><td>Yes</td><td>Yes</td></tr>
+        <tr><td>Rewrite the event (prompt, tool call)</td><td>No</td><td>Yes</td></tr>
+        <tr><td>Draw new UI (panes, buttons, inputs)</td><td>No</td><td>Yes</td></tr>
+        <tr><td>Replace a built-in feature</td><td>No</td><td>Yes</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>Run <code>/plugin</code> in the CLI and look for plugins that include mods.</li>
+        <li>Ask Claude Code to write one small mod, like the secret-redaction one. Read the code before you keep it.</li>
+        <li>Read the getting started guide at claude.dev/blog/getting-started-with-claude-code-mods/ and the mods docs.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Event</dt><dd>A signal Claude Code sends each time it does something, like calling a tool.</dd></div>
+        <div><dt>Hook</dt><dd>An older way to run your own script at certain moments in Claude Code.</dd></div>
+        <div><dt>Plugin</dt><dd>A package of Claude Code extensions you install and share. Mods ship inside plugins.</dd></div>
+        <div><dt>Sandboxed</dt><dd>Locked in a safe space with limited access. Mods are not.</dd></div>
+        <div><dt>Hot reload</dt><dd>Load new code into a running session without restarting it.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="build-plugins-for-claude.html"><small>Previous: note 27</small><b>Build plugins for Claude</b></a><a class="next" href="building-agents-that-reach-production-systems-with-mcp.html"><small>Next: note 29</small><b>Agents and MCP in production</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

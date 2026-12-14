@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Equipping agents with Skills</title>
+<meta name="description" content="Learn why one general agent plus Skills beats many specialized agents, what goes in SKILL.md, and how skills load in steps.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/building-agents-with-skills-equipping-agents-for-specialized-work.html">
+<meta property="og:title" content="Equipping agents with Skills">
+<meta property="og:description" content="Learn why one general agent plus Skills beats many specialized agents, what goes in SKILL.md, and how skills load in steps.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/building-agents-with-skills-equipping-agents-for-specialized-work.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="building-agents-with-skills-equipping-agents-for-specialized-work">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 24 of 100, part 3: Skills, plugins and MCP</span>
+  <span class="tag">Skills, plugins &amp; MCP</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Building agents with Agent Skills: equipping agents for specialized work</h1>
+      <p class="lede">Agents are smart, but they often lack <b>the expertise of your field and your team</b>. Anthropic stopped building a separate agent for each domain. Instead it builds one general agent that works through code, and gives it <b>Skills</b>: folders of instructions, scripts and files, built around a <code>SKILL.md</code> file, that the agent <b>loads only when a task needs them</b>.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/building-agents-with-skills-equipping-agents-for-specialized-work">Building agents with Agent Skills: Equipping agents for specialized work</a>, January 22, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>Agent loop</b><span>Reasons and decides what to do next.</span></li>
+        <li><b>Agent runtime</b><span>Runs code and uses a filesystem.</span></li>
+        <li><b>MCP servers</b><span>Connect the agent to outside tools and data.</span></li>
+        <li class="hot"><b>Skills library</b><span>Gives domain expertise and step-by-step know-how.</span></li>
+      </ol>
+      <figcaption>The loop reasons, the runtime executes, MCP connects, and skills guide.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>Anthropic used to think agents in different fields would look very different: a coding agent, a research agent, a finance agent, a marketing agent, each with its own tools and setup. But as models improved, code became a <b>general interface</b> for almost any digital work. Claude Code is a coding agent, but it is also a general agent that happens to work through code.</p>
+    <p>Being smart is not the same as being an expert. Who should file your taxes: a math genius working from first principles, or a tax professional who has filed thousands of returns? Most people pick the professional, because of experience, not intelligence. Agents are like the genius: they miss context, cannot easily absorb your team's knowledge, and do not learn from repeated tasks. Skills fill that gap.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: one agent per domain</h3><p>A coding agent, a research agent, a finance agent and a marketing agent, each with its own tools and scaffolding to build and maintain. Each agent is clever, but none knows how your team does the work.</p></div>
+      <div class="good"><h3>After: one general agent plus skills</h3><p>One agent works through code, with bash and a filesystem. Expertise lives in skill folders you can keep in Git or Google Drive and share. To add a new ability, you add a folder. Product managers and analysts can write skills too.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: from many agents to one agent with skills</h2>
+    <ol class="steps">
+      <li>
+        <h3>Code becomes the interface</h3>
+        <p>To make a financial report, Claude Code can call APIs for research, store data in files, analyze it with Python and write up the insights. All of it happens through code, so the setup is just bash and a filesystem.</p>
+        <figure class="draw"><div class="dw"><div class="pr c2"><div class="pa"><p class="ph">Before: one agent for each field</p><div class="bx dash"><div class="bt"><b>Four loops to build and look after</b></div><div class="bi c2"><div class="n"><b>Coding agent</b></div><div class="n"><b>Research agent</b></div><div class="n"><b>Finance agent</b></div><div class="n"><b>Marketing agent</b></div></div></div></div><div class="pa good"><p class="ph">Today: one general agent</p><div class="fan k4"><div class="n hot"><b>One coding agent</b></div><div class="ks"><div class="k"><div class="n"><b>Documents</b></div></div><div class="k"><div class="n"><b>Spreadsheets</b></div></div><div class="k"><div class="n"><b>Slides</b></div></div><div class="k"><div class="n"><b>Email</b></div></div></div></div></div></div></div><figcaption>Code turned out to be a way to do almost any digital work. So one agent that writes code can replace many special ones.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/building-agents-with-skills-equipping-agents-for-specialized-work">original article on claude.com</a></cite></figcaption></figure>
+        
+      </li>
+      <li>
+        <h3>A skill is a folder with one required file</h3>
+        <p>Every skill has a <code>SKILL.md</code> file: YAML frontmatter (a small header block) with a <b>name</b> and a <b>description</b>, then Markdown instructions. The rules:</p>
+        <ul>
+          <li><b>Name:</b> at most 64 characters, only lowercase letters, numbers and hyphens. No XML tags, and not the words "Anthropic" or "Claude".</li>
+          <li><b>Description:</b> not empty, at most 1,024 characters, no XML tags. Write what the skill does <b>and when to use it</b>. The agent compares your request with this text to pick a skill.</li>
+        </ul>
+        <p>Optional folders: <code>scripts/</code> for code, <code>references/</code> for docs loaded on demand, and <code>assets/</code> for templates.</p>
+      </li>
+      <li>
+        <h3>Skills load in three levels (progressive disclosure)</h3>
+        <p>At startup the agent sees only each skill's name and description, about 100 tokens per skill. If a task matches, it reads the full <code>SKILL.md</code>, under 5k tokens. Reference files and scripts load only when needed, and a script returns only its output. So an agent can carry <b>hundreds of skills</b> without filling its context window.</p>
+      </li>
+      <li>
+        <h3>Scripts work as tools</h3>
+        <p>Traditional tools can have poor instructions, the model often cannot change them, and their descriptions sit in context all the time. Code explains itself, can be edited, and stays out of context until used. Anthropic kept seeing Claude write the same script to apply brand styling to slides, so it asked Claude to save that script in a skill as a tool for itself (see the example below).</p>
+      </li>
+      <li>
+        <h3>Put the layers together</h3>
+        <p>Skills and MCP do different jobs. MCP servers <b>connect</b> the agent to tools and data. Skills give the <b>know-how</b> to use those connections well. For example, a competitive analysis skill can combine web search, internal databases via MCP, Slack history and Notion pages into one report.</p>
+        <figure class="draw"><div class="dw"><div class="fl h"><div class="bx"><div class="bt"><b>MCP servers</b><span>Reach tools and data</span></div><div class="bi c1"><div class="n"><b>Server A</b></div><div class="n"><b>Server B</b></div><div class="n"><b>Server C</b></div></div></div><div class="ar"></div><div class="n hot"><b>The agent loop</b></div><div class="ar"></div><div class="bx"><div class="bt"><b>Skills, in folders</b><span>Know how to do the work</span></div><div class="bi c1"><div class="n"><b>Skill 1</b></div><div class="n"><b>Skill 2</b></div><div class="n"><b>Skill 3</b></div></div></div></div></div><figcaption>Three parts you can change one at a time: what the agent can reach, the agent itself, and what it knows.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/building-agents-with-skills-equipping-agents-for-specialized-work">original article on claude.com</a></cite></figcaption></figure>
+        <p>Adding one skill can change a lot. The frontend design skill gives guidance on typography, color and animation, and loads only when Claude builds web interfaces.</p>
+      </li>
+      <li>
+        <h3>Create and install your own</h3>
+        <p>Pick a task you repeat. Write <code>SKILL.md</code> following the rules above. Add the scripts and reference files it points to. Install it: in Claude Code, put the folder in <code>~/.claude/skills/</code> (personal) or <code>.claude/skills/</code> (project); in claude.ai, upload it as a zip; on the API, upload it through the Skills API. Test on real tasks, and fix the description if it does not trigger. The skill-creator skill can guide you, and non-developers build a first skill with it in under 30 minutes.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>Build skills, not new agents</h3><p>One general agent that works through code, plus skills, replaces a pile of domain agents.</p></li>
+      <li><h3>Smart is not expert</h3><p>Skills give the agent the experience of a professional: your workflows, rules and scripts.</p></li>
+      <li><h3>The description is the trigger</h3><p>Say what the skill does and when to use it, in at most 1,024 characters.</p></li>
+      <li><h3>Cheap until used</h3><p>About 100 tokens per skill at startup, under 5k when triggered, files only on demand.</p></li>
+      <li><h3>It is an open standard</h3><p>Over 70 agent platforms support it. In Claude: claude.ai, Claude Code, the API and Managed Agents.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: a brand style skill with a script inside</h2>
+    <p class="ex-intro">These files come from the article. The script was one Claude kept rewriting, so it became part of the skill.</p>
+    <div class="code"><span class="lbl">Folder layout</span><pre><code>brand-style-guidelines/
+├── SKILL.md
+├── docs.md
+├── slide-decks.md
+└── apply_template.py</code></pre></div>
+    <div class="code"><span class="lbl">SKILL.md frontmatter: the only part loaded at startup</span><pre><code>---
+name: brand-style-guidelines
+description: Anthropic's official brand colors and typography…
+---</code></pre></div>
+    <div class="code"><span class="lbl">apply_template.py (start of the script)</span><pre><code>import sys
+from pptx import Presentation
+
+if len(sys.argv) != 2:
+    print("USAGE: apply_template.py &lt;pptx&gt;")
+    sys.exit(1)
+
+prs = Presentation(sys.argv[1])
+for slide in prs.slides:
+    ...</code></pre></div>
+    <div class="code"><span class="lbl">slide-decks.md points to the script</span><pre><code>## Anthropic Slide Decks
+- Intro/outro slides
+  - background color: `#141413`
+  - foreground color: oat
+- Section slides:
+  - background color: `#da7857`
+  - foreground color: `#141413`
+
+Use the `./apply_template.py` script to update a pptx file in-place.</code></pre></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Skills are growing, and how they compare</h2>
+    <div class="chart"><h3>Skills went from short templates to long multi-step pipelines</h3>
+      <div class="row"><span>Simple: status report writer</span><i style="--w:4%"></i><b>~100 lines</b></div>
+      <div class="row"><span>Intermediate: financial model builder</span><i style="--w:32%"></i><b>~800 lines</b></div>
+      <div class="row hl"><span>Complex: RNA sequencing pipeline</span><i style="--w:100%"></i><b>2,500+ lines</b></div>
+      <p class="cap">Redrawn from numbers in the article.</p></div>
+    <div class="scroll"><table>
+      <thead><tr><th>Option</th><th>What it provides</th><th>When it loads</th><th>Context cost</th><th>Trade-off</th></tr></thead>
+      <tbody>
+        <tr><td>Agent Skills</td><td>Procedural knowledge and scripts</td><td>On demand</td><td>About 100 tokens per skill until triggered</td><td>Needs a well-written description to trigger</td></tr>
+        <tr><td>MCP servers</td><td>Connections to external tools and data</td><td>When the agent calls them</td><td>Varies</td><td>Access, not know-how</td></tr>
+        <tr><td>Prompts</td><td>Instructions for one-off tasks</td><td>Every conversation they are in</td><td>Always in context</td><td>Same guidance repeated across conversations</td></tr>
+        <tr><td>Traditional tools</td><td>Fixed functions</td><td>Always available</td><td>Descriptions in context</td><td>The model cannot always change or extend them</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>Find a script Claude keeps rewriting for your app. Save it in a skill folder under <code>.claude/skills/</code> with a short <code>SKILL.md</code> that points to it.</li>
+        <li>Rewrite one skill description so it clearly says what it does and when to use it.</li>
+        <li>If you use an MCP server, add a skill that explains how your project should use it.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Frontmatter</dt><dd>The header block at the top of <code>SKILL.md</code>, between <code>---</code> lines, holding name and description.</dd></div>
+        <div><dt>Progressive disclosure</dt><dd>Show the agent a little first, and load more only when the task needs it.</dd></div>
+        <div><dt>Agent runtime</dt><dd>The place where the agent runs code and reads and writes files.</dd></div>
+        <div><dt>MCP server</dt><dd>A connector that gives an agent access to an outside tool or data source.</dd></div>
+        <div><dt>Open standard</dt><dd>A public format any company can use, so the same skill works on many platforms.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="complete-guide-to-building-skills-for-claude.html"><small>Previous: note 23</small><b>Building skills guide</b></a><a class="next" href="improving-frontend-design-through-skills.html"><small>Next: note 25</small><b>Frontend design with Skills</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

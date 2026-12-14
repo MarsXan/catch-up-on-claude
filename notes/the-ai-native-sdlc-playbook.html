@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI-native SDLC playbook</title>
+<meta name="description" content="See how to redesign plan, build, test, deploy and maintain around agents, with files, hooks and human approval gates.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/the-ai-native-sdlc-playbook.html">
+<meta property="og:title" content="AI-native SDLC playbook">
+<meta property="og:description" content="See how to redesign plan, build, test, deploy and maintain around agents, with files, hooks and human approval gates.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/the-ai-native-sdlc-playbook.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="the-ai-native-sdlc-playbook">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 81 of 100, part 9: Lessons from real teams</span>
+  <span class="tag">Teams &amp; case studies</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>The AI-native SDLC playbook</h1>
+      <p class="lede">Claude Code now writes code in hours, but planning, review and release still run at human speed. This playbook redesigns all six stages of the software lifecycle so that <b>each stage commits a file the next stage reads</b>, checks run as code, and <b>humans approve at the gates</b> instead of doing every step.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/the-ai-native-sdlc-playbook">The AI-native SDLC playbook</a>, August 21, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>Plan and design</b><span>An idea becomes <code>intent.md</code>, then <code>spec.md</code>. A person approves.</span></li>
+        <li class="hot"><b>Build</b><span>Plan mode writes <code>plan.md</code>. CLAUDE.md, skills and hooks guide the code.</span></li>
+        <li><b>Test</b><span>Claude checks its own work. Evals guard the setup.</span></li>
+        <li><b>Deploy</b><span>Agents review PRs. Hooks stop the agent at the production gate.</span></li>
+        <li><b>Maintain</b><span>A breach in production writes a new <code>intent.md</code>. The loop restarts.</span></li>
+      </ol>
+      <figcaption>The chain of committed files moves the work forward and is also the audit trail.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>The SDLC (software development lifecycle) is the path from idea to running software: plan, design, build, test, deploy, maintain. Traditionally each stage has its own owner, and work moves between them through documents, tickets and sign-offs. That process was designed for a world where writing code was the slow, expensive part.</p>
+    <p>Now agents write code fast, so three things happen. The bottleneck moves to the human-speed steps before and after build. Controls like reading every line by hand cannot keep up. And exceptions still wait for weekly committees. The playbook, from Anthropic's Applied AI team, rebuilds the process around agents while keeping humans in charge of judgment.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: a line of handoffs</h3><ul><li>Ideas wait for backlog entries, story points and refinement meetings.</li><li>Humans review every line; quality depends on the reviewer's load.</li><li>Maintenance is reactive: a 3 a.m. alert can be missed.</li></ul></div>
+      <div class="good"><h3>After: a loop of files</h3><ul><li>The person with the idea writes <code>intent.md</code> with Claude in hours.</li><li>Every PR gets the same agent review passes; humans judge intent and risk.</li><li>A script detects problems and Claude writes the next <code>intent.md</code>.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: the six stages as a loop</h2>
+    <ol class="steps">
+      <li>
+        <h3>Every stage leaves a file in git</h3>
+        <p>Each stage ends by committing an <b>artifact</b> (a file) and the next stage starts by reading it: <code>intent.md</code>, <code>spec.md</code>, <code>plan.md</code>, the diff and its tests, the PR with review findings, the incident record. Markdown works early because a product owner and an agent can both read it. The commits record who asked, what the agent made and who approved.</p>
+        <figure class="draw"><div class="dw"><div class="pr c2"><div class="pa"><p class="ph">Before agents</p><div class="wi"><div class="wb"><div style="--w:8" class="n"><b>Plan</b></div><div style="--w:10" class="n"><b>Design</b></div><div style="--w:44" class="n hot"><b>Build</b></div><div style="--w:14" class="n"><b>Test</b></div><div style="--w:10" class="n"><b>Deploy</b></div><div style="--w:14" class="n"><b>Maintain</b></div></div></div></div><div class="pa good"><p class="ph">With agents</p><div class="wi"><div class="wb"><div style="--w:8" class="n"><b>Plan</b></div><div style="--w:10" class="n"><b>Design</b></div><div style="--w:2" class="n hot"><b>Build</b></div><div style="--w:14" class="n"><b>Test</b></div><div style="--w:10" class="n"><b>Deploy</b></div><div style="--w:14" class="n"><b>Maintain</b></div><div style="--w:42" class="n off"><b>Time you win back</b></div></div></div></div></div></div><figcaption>Only one block got shorter. The others still run at human speed, so they are your next bottleneck. The sizes are a sketch.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/the-ai-native-sdlc-playbook">original article on claude.com</a></cite></figcaption></figure>
+        <figure class="draw"><div class="dw"><div class="pr c2"><div class="pa"><p class="ph">The old line</p><div class="fl"><div class="n"><b>Plan</b></div><div class="ar"></div><div class="n"><b>Design</b></div><div class="ar"></div><div class="n"><b>Build</b></div><div class="ar"></div><div class="n"><b>Test</b></div><div class="ar"></div><div class="n"><b>Deploy</b></div><div class="ar"></div><div class="n"><b>Maintain</b></div></div></div><div class="pa good"><p class="ph">The new loop</p><div class="lp"><div class="fl"><div class="n"><b>Plan, design</b></div><div class="ar"></div><div class="n"><b>Build, test</b></div><div class="ar"></div><div class="n"><b>Deploy, maintain</b></div><div class="ar"></div><div class="n hot"><b>People direct and decide</b></div></div><div class="bk"><em>Small rounds, many each day</em></div></div></div></div></div><figcaption>In the old line, a mistake found late means a new release. In the new loop, Claude helps at every stage and a new round costs little.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/the-ai-native-sdlc-playbook">original article on claude.com</a></cite></figcaption></figure>
+      </li>
+      <li>
+        <h3>Plan and design: intent.md, then spec.md</h3>
+        <p>The person with the idea brainstorms with Claude (in claude.ai or Cowork) and saves the result as <code>intent.md</code>: problem, outcome, affected users, constraints, open questions. The product owner corrects and approves it. Goal: from weeks of refinement to hours.</p>
+        <p>Claude then turns the accepted intent into <code>spec.md</code>, guided by the company's skills for brand, security, compliance and UX, and <b>flags concerns</b> where policies conflict. The product owner reviews the spec but does not write it.</p>
+      </li>
+      <li>
+        <h3>Build: plan first, knowledge in files</h3>
+        <ul>
+          <li><b>Plan mode:</b> Claude reads the code without editing, writes a plan with files, order and tests. You question it, then commit it as <code>plan.md</code>.</li>
+          <li><b>CLAUDE.md:</b> run <code>/init</code>, cut it to under a page. Rule: when Claude makes a mistake twice, the fix goes in.</li>
+          <li><b>Skills advise, hooks enforce:</b> a skill makes Claude likely to follow a policy; a hook (a script that runs on every matching action) makes breaking it close to impossible.</li>
+          <li><b>Parallel sessions:</b> <code>claude --worktree feature-auth</code> in one terminal, <code>claude --worktree fix-rate-limit</code> in another. Start with two or three.</li>
+        </ul>
+      </li>
+      <li>
+        <h3>Test: Claude checks its own work</h3>
+        <p>Give every session a way to verify: one command for tests, one for the build, a screenshot for UI. For a bug, ask Claude to write the failing test first, commit it, then fix the code with a hook that blocks edits to test files. Then the passing test is real proof.</p>
+        <p><b>Continuous evals</b> test the setup itself: collect 20 to 50 real tasks with accepted results and run them in CI whenever <code>CLAUDE.md</code>, skills or hooks change.</p>
+      </li>
+      <li>
+        <h3>Deploy: agents review, hooks gate</h3>
+        <p>Every PR gets the same review passes (bugs, security, compliance with <code>spec.md</code> and <code>plan.md</code>), written in a <code>REVIEW.md</code>. The agent that wrote the code cannot approve it; a code owner still must. Hooks can <b>allow, ask or block</b>, so a production deploy waits for a named release manager.</p>
+        <p>In CI, <code>claude -p</code> handles judgment steps like triaging a failed build. Deploy and rollback become MCP tools, scoped per environment. Rule: <b>the agent acts up to the production gate and never past it</b>.</p>
+      </li>
+      <li>
+        <h3>Maintain: the loop closes itself</h3>
+        <p>A deterministic script (no model) watches one metric, like CI failure rate. At 1σ (one standard deviation from normal) it logs, at 2σ Claude diagnoses read-only, at 3σ Claude may open a PR or run a pre-approved runbook. Claude writes its finding as a new <code>intent.md</code>. Weekly security scans and Claude Tag in Slack feed the same loop.</p>
+        <p class="seen"><b>In the article's picture:</b> Claude Tag as first responder. It compares errors to the deploy diff, finds the cause, and asks before acting. A human says "Go". Claude rolls back, confirms the error rate is normal, and writes the post-mortem to a lessons file for future incidents. <a href="https://claude.com/resources/articles/the-ai-native-sdlc-playbook">See it in the article</a></p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>Code is no longer the bottleneck</h3><p>Fix the slow human steps around build, not just the build.</p></li>
+      <li><h3>Files carry the work</h3><p>Each stage commits a file; the next reads it. Git history is your audit trail.</p></li>
+      <li><h3>Skills advise, hooks enforce</h3><p>Use a hook when a rule must hold every time.</p></li>
+      <li><h3>Humans at the gates</h3><p>People approve intent, specs, merges and production. Agents do the work in between.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: three files from the playbook</h2>
+    <p class="ex-intro">Shortened from the article. The first starts the loop, the second guards production, the third restarts the loop from monitoring.</p>
+    <div class="code"><span class="lbl">intent/claims-status.md (Stage 1)</span><pre><code># Intent: claims status self-service
+## Problem
+Customers phone the contact center to ask where their claim is.
+## Proposed outcome
+Customers see claim status, next step and expected date in the portal.
+## Constraints
+No new PII in the portal session. Existing authentication only.</code></pre></div>
+    <div class="code"><span class="lbl">.claude/hooks/production-gate.sh (Stage 5)</span><pre><code>#!/bin/bash
+# Stops a production deploy that nobody approved
+cmd=$(jq -er '.tool_input.command') || {
+  echo "Stop: the gate cannot read this command." &gt;&amp;2
+  exit 2
+}
+
+if [[ "$cmd" == *deploy*production* &amp;&amp; -z "$RELEASE_APPROVAL" ]]; then
+  echo "Stop: this release has no approval yet." &gt;&amp;2
+  exit 2   # 2 = block it, and Claude reads the message
+fi
+exit 0</code></pre></div>
+    <div class="code"><span class="lbl">bands.yaml (Stage 6)</span><pre><code>metric: ci_test_failure_rate
+baseline: rolling_30d
+rules: western_electric
+tiers:
+  1sigma: { action: log }
+  2sigma: { action: diagnose,
+            tools: "Read,Grep,Bash(gh run view *)" }
+  3sigma: { action: propose,
+            routes: [pull_request, runbook:rollback-deploy] }</code></pre></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Where to start</h2>
+    <figure class="draw"><div class="dw"><div class="ly"><div class="n hot"><b>Start anywhere</b><span>Write down the intent, <code>CLAUDE.md</code>, a feedback loop, hooks, plan mode</span></div><div class="n"><b>Then</b><span>Skills, subagents, evals</span></div><div class="n"><b>Then</b><span>Requirements and design, pull request review, CI/CD</span></div><div class="n"><b>Last</b><span>Close the loop: production feeds the next plan</span></div></div></div><figcaption>The plays build on each other. The first row needs nothing before it, the last one needs almost everything.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/the-ai-native-sdlc-playbook">original article on claude.com</a></cite></figcaption></figure>
+    <div class="scroll"><table>
+      <thead><tr><th>Stage</th><th>Traditional</th><th>AI-native</th></tr></thead>
+      <tbody>
+        <tr><td>Plan</td><td>Requirements by committee</td><td>Claude helps write <code>intent.md</code></td></tr>
+        <tr><td>Design</td><td>Analysts write, designers parse</td><td>One session, guided by skills</td></tr>
+        <tr><td>Build</td><td>Docs written after the code</td><td>Knowledge in <code>CLAUDE.md</code> and skills</td></tr>
+        <tr><td>Test</td><td>QA gates between stages</td><td>Continuous evals</td></tr>
+        <tr><td>Deploy</td><td>Humans review every line</td><td>Agent review; hooks as gates</td></tr>
+        <tr><td>Maintain</td><td>Humans watch production</td><td>Agents monitor; a breach becomes <code>intent.md</code></td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>Run <code>/init</code> in your repo, cut <code>CLAUDE.md</code> to one page, and add a "Verifying your work" block with your test and build commands.</li>
+        <li>Start your next feature in plan mode and save the approved plan as <code>plan.md</code>.</li>
+        <li>Add one <code>PreToolUse</code> hook that blocks a command you never want Claude to run alone, like a production deploy.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>SDLC</dt><dd>Software development lifecycle: plan, design, build, test, deploy, maintain.</dd></div>
+        <div><dt>Artifact</dt><dd>A file a stage commits, like <code>intent.md</code> or <code>plan.md</code>, for the next stage to read.</dd></div>
+        <div><dt>Hook</dt><dd>A script that runs before or after Claude acts and can allow, ask or block.</dd></div>
+        <div><dt>Eval</dt><dd>A test task with a known good result, used to check the agent's setup.</dd></div>
+        <div><dt>Control band (σ)</dt><dd>The normal range of a metric. 1σ, 2σ, 3σ mean further from normal.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="product-development-in-the-agentic-era.html"><small>Previous: note 80</small><b>Agentic product development</b></a><a class="next" href="running-an-ai-native-engineering-org.html"><small>Next: note 82</small><b>AI-native engineering teams</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

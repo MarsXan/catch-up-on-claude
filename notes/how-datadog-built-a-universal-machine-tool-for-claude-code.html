@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Datadog's Temper kernel</title>
+<meta name="description" content="See how Datadog has agents write verified specifications instead of code, and why verification is the real bottleneck.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/how-datadog-built-a-universal-machine-tool-for-claude-code.html">
+<meta property="og:title" content="Datadog's Temper kernel">
+<meta property="og:description" content="See how Datadog has agents write verified specifications instead of code, and why verification is the real bottleneck.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/how-datadog-built-a-universal-machine-tool-for-claude-code.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="how-datadog-built-a-universal-machine-tool-for-claude-code">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 92 of 100, part 9: Lessons from real teams</span>
+  <span class="tag">Teams &amp; case studies</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>How Datadog built a "universal machine tool" for Claude Code</h1>
+      <p class="lede">Agents can now write code faster than any team can review it. Datadog's answer is Temper: the agent writes a <b>specification</b> (a precise description of what the system must do) instead of application code, and a deterministic kernel <b>proves it and runs it</b>. The lesson for any developer: <b>the bottleneck is verification</b>, not code generation.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/how-datadog-built-a-universal-machine-tool-for-claude-code">How Datadog built a "universal machine tool" for Claude Code</a>, July 21, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>Agent writes a spec</b><span>It describes states, data and permissions, not the final code.</span></li>
+        <li class="hot"><b>Kernel verifies</b><span>The spec must pass four independent layers of checks.</span></li>
+        <li><b>Kernel runs it</b><span>The same spec that was proved is the thing that runs.</span></li>
+        <li><b>Humans stay in control</b><span>Each piece is small enough to understand.</span></li>
+      </ol>
+      <figcaption>Because the spec is both proved and executed, what was verified cannot drift from what is running.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>At Datadog every engineer writes production code with AI tools, and at least two thirds of that work goes through Claude Code. They used it for bug fixes, big refactors (a custom protobuf parser in three days) and whole new systems (replacing MongoDB with Postgres). But the bigger the work, the harder it was to <b>check</b> that it was right.</p>
+    <p>Sesh Nalla, VP of engineering, says engineers are no longer writing the code; they are <b>shaping the work</b>: what the agent sees, which tools it has, what success means, and how failure is detected. With long agent sessions (sometimes days), each agent also invents its own tools, glue code and conventions. Humans then have to connect that work to tools built for humans.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: agents write code directly</h3><ul><li>Each agent invents disconnected tools for every local need.</li><li>Control logic is hidden across routes, database rules, services and jobs.</li><li>Helix was built in a few days, but getting it to production took much longer, because people still had to coordinate the shipping.</li></ul></div>
+      <div class="good"><h3>After: agents write specs for Temper</h3><ul><li>The agent produces precise descriptions; the kernel checks and runs them.</li><li>The state machine is explicit data the agent can read and change.</li><li>On a small spec, all four verification layers run in well under a second, and changes hot-reload without CI.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: from hand-built systems to a verified kernel</h2>
+    <ol class="steps">
+      <li>
+        <h3>The bottleneck kept moving</h3>
+        <p>Datadog reached Temper through three projects. Each one showed the next bottleneck:</p>
+        <ul>
+          <li><b>Courier</b> (2024), a queuing system, built by hand in one year. The hard part was making the parts' interactions testable.</li>
+          <li><b>BitsEvolve</b> (September 2025): several models generate code variants, and benchmarks, tests and production data decide which survive. Its limit was the feedback loop.</li>
+          <li><b>Helix</b>, a Kafka-comparable streaming service. Claude Code built most of it in a few days with one human steering, and it could be 2x to 5x cheaper. But shipping to production still needed humans.</li>
+        </ul>
+      </li>
+      <li>
+        <h3>Agents write specifications, not code</h3>
+        <p>A <b>machine tool</b> in a factory (a jig, a gauge, a CNC mill) makes precise, repeatable parts from a specification. Temper is the same idea for software: the smallest kernel agents need to build things safely and precisely.</p>
+        <figure class="draw"><div class="dw"><div class="st"><div class="fl h"><div class="n"><b>People give the direction</b></div><div class="ar"></div><div class="n"><b>Development agents</b></div><div class="ar"></div><div class="n hot"><b>Temper</b></div><div class="ar"></div><div class="n"><b>The product</b></div></div><p class="li">A second group of agents runs the product in operation. It also works only through Temper.</p></div></div><figcaption>The agents do not invent a new tool each time. They write exact descriptions, and Temper turns them into the product.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/how-datadog-built-a-universal-machine-tool-for-claude-code">original article on claude.com</a></cite></figcaption></figure>
+      </li>
+      <li>
+        <h3>Each capability has three contracts</h3>
+        <ul>
+          <li><b>Behavior:</b> the states, the transitions, the preconditions, and the safety properties that must always hold.</li>
+          <li><b>Data contract:</b> the entity types, their properties and actions, in a machine-readable form so an agent can find the full API without docs.</li>
+          <li><b>Authorization:</b> default-deny. A denied action is saved as a pending decision that a human can approve and load into the policy engine.</li>
+        </ul>
+      </li>
+      <li>
+        <h3>Every spec passes four layers of checks</h3>
+        <p>Symbolic reasoning proves the rules make sense. Exhaustive state exploration visits every reachable state. Deterministic simulation runs the real code path with injected faults (drops, delays, reordering, crashes), so a failure repeats exactly with the same seed. Randomized property testing runs about a thousand random action sequences and shrinks any failure to the smallest example.</p>
+      </li>
+      <li>
+        <h3>Temper runs the "dark factory"</h3>
+        <p>A <b>dark factory</b> is a software process where agents keep working with no humans on the factory floor. For Helix, Temper is the control plane for managed agents (sessions, roles, work queues), the layer where agents build small apps to connect Git, CI and deployment, and the control API around Helix itself.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>Assume verification is the bottleneck</h3><p>Agents already produce code faster than people can review. Invest in checking, not in more output.</p></li>
+      <li><h3>Proof outside the model</h3><p>Compilation and proof happen in a deterministic kernel, the way you hand Rust code to the Rust compiler.</p></li>
+      <li><h3>Make the state machine explicit</h3><p>Pull control logic out of routes, services and jobs into a transition table that is data.</p></li>
+      <li><h3>Keep each piece small</h3><p>If a human cannot hold an artifact in their head, you are back where you started.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: make your app's state machine explicit</h2>
+    <p class="ex-intro">You do not need Temper to use the main idea. This prompt asks Claude to pull hidden control logic into one table, following Datadog's advice.</p>
+    <div class="code"><span class="lbl">Example prompt</span><pre><code>Find every place in this codebase that changes the status of an
+order (routes, service methods, background jobs, database constraints).
+Write one transition table: every state, every allowed transition,
+the precondition for each, and the safety rules that must always hold.
+List any transition that happens in code but is not in the table.
+Do not change any code yet.</code></pre></div>
+    <div class="code"><span class="lbl">Datadog's four questions, from the article</span><pre><code>1. Is your real bottleneck generation or verification?
+2. What should the agent actually emit?
+3. Is your control logic explicit, or scattered across the codebase?
+4. Can a human hold each artifact in their head to comprehend?</code></pre></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>The four verification layers</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Layer</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td>Symbolic reasoning</td><td>Proves each guard can be satisfied and each invariant holds after every step</td></tr>
+        <tr><td>Exhaustive state exploration</td><td>Visits every reachable state</td></tr>
+        <tr><td>Deterministic simulation</td><td>Runs the real code path with injected faults; the same seed repeats the same failure</td></tr>
+        <tr><td>Randomized property testing</td><td>About a thousand random action sequences; any failure is shrunk to a minimal counterexample</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>Pick one important object in your app (an order, a subscription) and ask Claude to write its full state machine as a table.</li>
+        <li>For every new feature Claude builds, ask yourself: how will I verify this? Add that check before asking for more code.</li>
+        <li>Keep each generated file or module small enough that you can explain it in a few sentences.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Specification (spec)</dt><dd>A precise description of what a system must do, written as data instead of code.</dd></div>
+        <div><dt>Kernel</dt><dd>A small core program. Temper's kernel checks specs and runs them.</dd></div>
+        <div><dt>State machine</dt><dd>The list of states something can be in and the allowed moves between them.</dd></div>
+        <div><dt>Invariant</dt><dd>A rule that must always be true, in every state the system can reach.</dd></div>
+        <div><dt>Dark factory</dt><dd>A software process where agents keep working with no humans watching live.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="how-to-prepare-for-ai-driven-code-modernization-projects.html"><small>Previous: note 91</small><b>Preparing for code modernization</b></a><a class="next" href="working-at-the-frontier-rakuten.html"><small>Next: note 93</small><b>Rakuten&#x27;s overnight agents</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

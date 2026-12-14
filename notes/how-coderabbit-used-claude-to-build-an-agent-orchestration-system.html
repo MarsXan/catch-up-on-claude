@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plan before you code</title>
+<meta name="description" content="CodeRabbit added a Claude-powered planning step before code generation. Learn how it works and how to copy the idea.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/how-coderabbit-used-claude-to-build-an-agent-orchestration-system.html">
+<meta property="og:title" content="Plan before you code">
+<meta property="og:description" content="CodeRabbit added a Claude-powered planning step before code generation. Learn how it works and how to copy the idea.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/how-coderabbit-used-claude-to-build-an-agent-orchestration-system.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="how-coderabbit-used-claude-to-build-an-agent-orchestration-system">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 57 of 100, part 6: Many agents at once</span>
+  <span class="tag">Teams &amp; case studies</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>How CodeRabbit used Claude to build an agent orchestration system</h1>
+      <p class="lede">CodeRabbit is an AI code review platform that reviews 2 million pull requests a week for 15,000+ customers. It kept seeing AI code that compiles and passes tests but <b>does not do what the team meant</b>. Its fix: a Claude-powered planning layer that runs <b>before any code is written</b>. The idea you can copy: plan quality decides output quality.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/how-coderabbit-used-claude-to-build-an-agent-orchestration-system">How CodeRabbit used Claude to build an agent orchestration system</a>, May 27, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>Request</b><span>A coding request arrives, full of unspoken assumptions.</span></li>
+        <li class="hot"><b>Plan</b><span>Several Claude models surface assumptions and write a structured plan.</span></li>
+        <li><b>Team review</b><span>People check and agree on the plan before coding starts.</span></li>
+        <li><b>Claude Code</b><span>It turns the plan into a detailed implementation plan, then code.</span></li>
+      </ol>
+      <figcaption>The cheaper code gets, the more a wrong direction costs, so check the plan first.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>AI coding tools made the path from idea to working prototype very short. But when CodeRabbit studied AI-generated pull requests across its customers, the most common failure was code that <b>compiled and passed tests, yet did not solve the problem</b> it was built for.</p>
+    <p>David Loker, VP of AI at CodeRabbit, found the cause before the model even starts. Experienced developers carry a lot of knowledge in their heads. They assume the AI knows it too, so they skip requirements that feel obvious. The agent then fills the gaps with whatever seems plausible, which often is not what the developer meant. And if you find the problem late, after building more on top, fixing it is very expensive.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: the missing login page</h3><p>On a side project, Loker spent hours with a coding agent until his memory system ran. When he asked how to use it, the agent said: pass in a user token. <b>There was no login page.</b> He had said the system needed users, but never said users need a way to sign in.</p></div>
+      <div class="good"><h3>After: assumptions found up front</h3><p>A planning step lists what must be explicit, such as "users need a way to sign in", and the team reviews the plan. The gap is caught <b>before any code exists</b>, not hours later.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: a planning layer in front of the coding agent</h2>
+    <ol class="steps">
+      <li>
+        <h3>Analyze the request and surface assumptions</h3>
+        <p>The planning system coordinates <b>several Claude models</b> to study the requirements and point out hidden assumptions. It then writes a structured execution plan: what should be built, and which constraints it must meet.</p>
+        <p>Loker is clear that this does not replace Claude Code's Plan Mode. It is a higher-level step that runs before Claude Code, to point it "in a really narrow and right direction".</p>
+      </li>
+      <li>
+        <h3>Turn the plan into a shared document the team reviews</h3>
+        <p>The output is a collaborative <b>PRD</b> (product requirements document), checked by people across the team before work starts. Claude Code then uses it to make a fine-grained implementation plan. The PRD also records what was decided and why, which helps avoid rework, check later that the result matches the intent, and onboard new engineers.</p>
+      </li>
+      <li>
+        <h3>Give each model the job that fits</h3>
+        <p>To save cost and time, CodeRabbit matches model size to task difficulty. <b>Opus</b> drives the orchestration loop and the big-picture thinking. <b>Sonnet</b> turns that into ordered planning steps. <b>Haiku</b> does narrow jobs like context distillation (shrinking information to the key parts) and targeted tool use.</p>
+        <p>"If Haiku does as well as Sonnet on a given task, we use Haiku," Loker says. "We don't guess."</p>
+      </li>
+      <li>
+        <h3>Build an eval harness for plan quality</h3>
+        <p>CodeRabbit had tests for code review, but nothing to score plans. They started with hand-tuned examples and manual checks, then built a library of <b>LLM judges</b> (models that score one quality of a plan). Because plans lead to code, they also measured whether the code worked, whether it added extra scope, and how many tokens it used. Running the same task <b>with and without planning</b> showed the value of the planning step itself.</p>
+      </li>
+      <li>
+        <h3>Find the right level of detail</h3>
+        <p>Plans that were too detailed went stale as soon as the codebase changed. Plans that were too high-level let the agent fill in assumptions again. The eval harness let the team test different levels until they found one that worked.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>The gap is in your head</h3><p>What feels obvious to you is unknown to the agent. Write it down.</p></li>
+      <li><h3>The plan is a quality gate</h3><p>Decisions that used to appear in code review now happen in planning, where they are cheap to change.</p></li>
+      <li><h3>Smallest model that works</h3><p>Let tests, not guesses, decide where Opus, Sonnet or Haiku is needed.</p></li>
+      <li><h3>Measure planning itself</h3><p>Compare results with and without a plan to see what it is worth.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: ask Claude to attack your plan first</h2>
+    <p class="ex-intro">These prompts turn CodeRabbit's best-practice questions into words you can paste before starting a feature.</p>
+    <div class="code"><span class="lbl">Example prompt: find hidden assumptions</span><pre><code>Here is my plan for the new feature. What is missing?
+Which parts are implicit assumptions instead of explicit
+specifications?</code></pre></div>
+    <div class="code"><span class="lbl">Example prompt: find forgotten cases</span><pre><code>Which workflows or edge cases might I have forgotten?
+How will I know the result matches what I meant before
+I release it?</code></pre></div>
+    <div class="code"><span class="lbl">Example scenario: Loker's memory system, with a plan</span><pre><code>Goal:         a memory system with users
+Made explicit: users must be able to sign in (login page)
+Check before coding: how does a new user get a token?
+Saved as:     plan file kept next to the code, reused later</code></pre></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>CodeRabbit's best-practice questions</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Ask yourself</th><th>What CodeRabbit does</th></tr></thead>
+      <tbody>
+        <tr><td>What outcome do you want, and how will you measure it?</td><td>Be explicit, both in the specification to the AI and in defining what you want in the MPP (maximum possible product).</td></tr>
+        <tr><td>What assumptions are still implicit?</td><td>Ask Claude what is missing, and which parts are assumptions instead of specifications.</td></tr>
+        <tr><td>Which workflows or edge cases are easy to forget?</td><td>Ask Claude to find cases you did not consider.</td></tr>
+        <tr><td>How will you know the output matches intent before rollout?</td><td>Keep a record of work: planning artifacts that are saved and reused.</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>Before your next feature, write the outcome and how you will measure it. Then ask Claude "what is missing?"</li>
+        <li>Ask Claude for forgotten edge cases and workflows before any code is written.</li>
+        <li>Save your plans in a folder in the repo. Check finished work against them.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Orchestration layer</dt><dd>A system that coordinates several models or agents before the main work starts.</dd></div>
+        <div><dt>PRD</dt><dd>Product requirements document: what to build and what limits it must meet.</dd></div>
+        <div><dt>Eval harness</dt><dd>A test setup that scores outputs, such as how good a plan is.</dd></div>
+        <div><dt>LLM judge</dt><dd>A model that scores one quality of another model's output.</dd></div>
+        <div><dt>Context distillation</dt><dd>Shrinking a large amount of information down to the parts a task needs.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="agent-view-in-claude-code.html"><small>Previous: note 56</small><b>Claude Code agent view</b></a><a class="next" href="how-block-orchestrates-claude-fable-across-thousands-of-pull-requests.html"><small>Next: note 58</small><b>Block&#x27;s Fable migrations</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

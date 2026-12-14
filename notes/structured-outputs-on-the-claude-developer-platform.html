@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Structured outputs for Claude</title>
+<meta name="description" content="Learn how structured outputs make Claude&#x27;s answers always match your JSON schema or tool definition, so you can drop retry code.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/structured-outputs-on-the-claude-developer-platform.html">
+<meta property="og:title" content="Structured outputs for Claude">
+<meta property="og:description" content="Learn how structured outputs make Claude&#x27;s answers always match your JSON schema or tool definition, so you can drop retry code.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/structured-outputs-on-the-claude-developer-platform.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="structured-outputs-on-the-claude-developer-platform">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 5 of 100, part 1: Models, prompts and context</span>
+  <span class="tag">Claude Platform &amp; API</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Structured outputs on the Claude Developer Platform</h1>
+      <p class="lede">When your code reads Claude's answer, the answer must have the right shape: the right fields, with the right types. Structured outputs make Claude's response <b>always match the JSON schema or tool definition you give it</b>. You stop getting parsing errors and failed tool calls, and you can <b>delete most of your retry code</b>.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/structured-outputs-on-the-claude-developer-platform">Structured outputs on the Claude Developer Platform</a>, November 14, 2025.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>You define the shape</b><span>Send a JSON schema, or write your tool definitions.</span></li>
+        <li><b>Claude answers</b><span>The response is made to fit that exact shape.</span></li>
+        <li class="hot"><b>Your code just works</b><span>No schema parsing errors and no failed tool calls.</span></li>
+        <li><b>You remove the safety net</b><span>Fewer retries, no failover logic, simpler error handling.</span></li>
+      </ol>
+      <figcaption>The format check moves from your code into the API, with no impact on model performance.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>Many apps do not show Claude's answer to a person. They pass it to code: a database, another agent, or an outside API. Code is strict. If one field is missing, has the wrong name, or has the wrong type, the parser fails. The article says that in production, <b>a single error in data formatting can cause cascading failures</b>: one bad answer breaks the next step, and that breaks the step after it.</p>
+    <p>So developers built a safety net around every call: check the answer, retry when it is wrong, and add "failover" code for when retries also fail. Structured outputs move this guarantee into the API itself. The response always matches the structure you define, so the safety net is mostly not needed any more.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: you guard every answer</h3><ul><li>Ask for JSON in the prompt and hope it fits.</li><li>Parse it, validate it, catch the errors.</li><li>Retry calls that came back in the wrong shape.</li><li>Write failover logic for when retries fail too.</li></ul></div>
+      <div class="good"><h3>After: the API guarantees the shape</h3><ul><li>Send your schema or tool definitions once.</li><li>Every response conforms to them.</li><li>Parse once and use the data.</li><li>Fewer retries and a simpler codebase.</li></ul></div>
+    </div>
+    <p class="note">Structured outputs are now generally available (GA) on the Claude Developer Platform and in Amazon Bedrock for Claude Sonnet 4.5, Opus 4.5 and Haiku 4.5. GA also adds support for more complex schemas (update from February 4, 2026).</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: from schema to reliable data</h2>
+    <ol class="steps">
+      <li>
+        <h3>Find the places where the shape really matters</h3>
+        <p>The article names three kinds of jobs where accuracy of the format is critical:</p>
+        <ul>
+          <li><b>Data extraction</b>, for example from images, when the systems after it need error-free, consistent formats.</li>
+          <li><b>Multi-agent systems</b>, where several agents pass work to each other and must "talk" in one stable format.</li>
+          <li><b>Complex search tools</b>, where many search fields must be filled in correctly and follow fixed patterns.</li>
+        </ul>
+      </li>
+      <li>
+        <h3>Way 1: give a JSON schema</h3>
+        <p>A JSON schema is a written description of your JSON: which fields exist, what type each one has, and which ones are required. You put your schema definition in the API request. Claude's answer then comes back as JSON that fits it.</p>
+        <p>Use this when you want data back, for example the fields of a receipt or an invoice.</p>
+      </li>
+      <li>
+        <h3>Way 2: use your tool definitions</h3>
+        <p>When Claude calls a tool, it fills in the tool's inputs. A "failed tool call" happens when those inputs do not match what the tool expects. With structured outputs, you define your tool specifications as usual, and Claude's output conforms to those definitions automatically.</p>
+        <p>Use this for agents that call functions, APIs or search tools.</p>
+      </li>
+      <li>
+        <h3>Remove the code you no longer need</h3>
+        <p>The article lists the result: reliable output, fewer retries, and a simplified codebase that no longer needs failover logic or complex error handling. The guarantee comes "without any impact to model performance", so you do not trade quality for format.</p>
+      </li>
+      <li>
+        <h3>Check which model and platform you use</h3>
+        <ul>
+          <li><b>November 14, 2025:</b> public beta on the Claude Developer Platform for Sonnet 4.5 and Opus 4.1.</li>
+          <li><b>December 4, 2025:</b> Haiku 4.5 added, on the Developer Platform and in Microsoft Foundry.</li>
+          <li><b>February 4, 2026:</b> GA on the Developer Platform and in Amazon Bedrock for Sonnet 4.5, Opus 4.5 and Haiku 4.5.</li>
+        </ul>
+        <p>The documentation lists the supported JSON schema types, implementation examples and best practices.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>One bad field can break a lot</h3><p>Code downstream is strict. A single formatting error can cascade through your whole pipeline.</p></li>
+      <li><h3>Two ways to use it</h3><p>JSON: put your schema in the request. Tools: define your tools, and Claude's calls follow those definitions.</p></li>
+      <li><h3>The guarantee is about shape</h3><p>Your fields and types always match the structure you defined, with no impact on model performance.</p></li>
+      <li><h3>Less defensive code</h3><p>Fewer retries, no failover logic, and simpler error handling.</p></li>
+      <li><h3>Agents need it most</h3><p>OpenRouter's COO says agents constantly take in and produce structured data, so this closes "a real gap" for developers.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: saving receipts from photos</h2>
+    <p class="ex-intro">The article has no code. This is an example scenario written for this note, to show the idea. Your app reads a photo of a receipt and saves three fields to a database. The database needs the same fields, with the same types, every time.</p>
+    <div class="code"><span class="lbl">Example schema (written for this note; see the docs for how to send it)</span><pre><code>{
+  "type": "object",
+  "properties": {
+    "vendor":   { "type": "string" },
+    "total":    { "type": "number" },
+    "currency": { "type": "string" }
+  },
+  "required": ["vendor", "total", "currency"]
+}</code></pre></div>
+    <div class="code"><span class="lbl">Example scenario: an answer that breaks your parser (no guarantee)</span><pre><code>{ "vendor": "Cafe Roma", "total": "12,50 EUR" }</code></pre></div>
+    <div class="code"><span class="lbl">Example scenario: an answer that matches the schema (with structured outputs)</span><pre><code>{ "vendor": "Cafe Roma", "total": 12.5, "currency": "EUR" }</code></pre></div>
+    <p>In the first answer, <code>currency</code> is missing and <code>total</code> is text, not a number. Your insert fails, so you would need retry code. With structured outputs the second shape is guaranteed, so you parse once and save.</p>
+    <p><b>Customer spotlight:</b> OpenRouter gives more than 4 million developers access to all major AI models through one interface. Its COO, Chris Clark, says that with structured outputs "agent workflows run reliably, every time", and teams can focus on their customers instead of debugging tool calls.</p>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>JSON schema or tools?</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Way</th><th>What you send</th><th>What you get back</th><th>Good for</th></tr></thead>
+      <tbody>
+        <tr><td>JSON</td><td>Your schema definition, in the API request</td><td>A JSON answer that fits the schema</td><td>Data extraction, for example from images</td></tr>
+        <tr><td>Tools</td><td>Your tool specifications</td><td>Tool calls whose inputs follow the definitions</td><td>Agents, multi-agent systems, search tools with many fields</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>Find one place in your app where you parse Claude's JSON and retry on errors. Write down the schema you really need.</li>
+        <li>Read the structured outputs docs for supported schema types, then test your schema on one extraction task.</li>
+        <li>If your app runs several agents or tools, give the data they pass around one fixed schema.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Structured outputs</dt><dd>A feature that makes Claude's responses always match your JSON schema or tool definition.</dd></div>
+        <div><dt>JSON schema</dt><dd>A description of your JSON: field names, their types, and which fields are required.</dd></div>
+        <div><dt>Tool definition</dt><dd>The description of a tool Claude can call, including the inputs it expects.</dd></div>
+        <div><dt>Failover logic</dt><dd>Backup code that runs when the normal path fails, such as retries or a fallback answer.</dd></div>
+        <div><dt>Public beta / GA</dt><dd>Beta: open to try but still changing. GA (generally available): finished and ready for production.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="prompt-caching.html"><small>Previous: note 4</small><b>Prompt caching basics</b></a><a class="next" href="context-management.html"><small>Next: note 6</small><b>Context editing and memory</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

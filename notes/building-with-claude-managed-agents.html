@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Why Managed Agents</title>
+<meta name="description" content="Why production agents need hosting, safe credentials and saved sessions, and how Claude Managed Agents provides them.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/building-with-claude-managed-agents.html">
+<meta property="og:title" content="Why Managed Agents">
+<meta property="og:description" content="Why production agents need hosting, safe credentials and saved sessions, and how Claude Managed Agents provides them.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/building-with-claude-managed-agents.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="building-with-claude-managed-agents">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 60 of 100, part 7: Running agents in production</span>
+  <span class="tag">Claude Platform &amp; API</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>The evolution of agentic surfaces: building with Claude Managed Agents</h1>
+      <p class="lede">A good prompt is not enough to put an agent into production. It also needs <b>a safe place to run code</b>, access to your data, saved history and servers that grow with usage. Claude Managed Agents is a set of APIs where Anthropic runs the agent loop and this infrastructure for you, so teams go <b>from prototype to launch in days rather than months</b>.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/building-with-claude-managed-agents">The evolution of agentic surfaces: building with Claude Managed Agents</a>, June 10, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>Messages API (2023)</b><span>Tokens in, tokens out. You build the loop and everything around it.</span></li>
+        <li><b>Claude Agent SDK</b><span>Claude Code's tuned loop, ready for your own agents. You still host it.</span></li>
+        <li class="hot"><b>Claude Managed Agents</b><span>Anthropic runs the loop, sandbox, credentials and sessions.</span></li>
+        <li><b>New model ships</b><span>You switch to it, rerun your evals and ship, without touching the architecture.</span></li>
+      </ol>
+      <figcaption>Each step hands one more layer of plumbing to Anthropic, so your time goes to context and domain expertise.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>Anthropic's Applied AI team sees the same pattern again and again: <b>infrastructure is what separates a prototype from a production agent</b>. Teams spend many development cycles on six problems: hosting and scaling, saving session history, giving the agent a workspace (filesystem), isolating the code it runs, handling credentials safely, and seeing what the agent did (observability).</p>
+    <p>There is also a hidden cost: the harness (the code around the model) must change as models change. On Claude Sonnet 4.5, agents rushed to finish near the end of their context ("context anxiety"), so Anthropic added context resets. On Claude Opus 4.5 the problem was gone, and the resets were just overhead. Managed Agents keeps the harness in step with each new model for you.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: one container holds everything</h3><ul><li>The container must start before Claude can think.</li><li>Code Claude writes sits next to your credentials.</li><li>If the container dies, the whole run dies.</li><li>You re-tune your own loop for every model.</li></ul></div>
+      <div class="good"><h3>After: brain and hands are separate</h3><ul><li>Claude starts reasoning while the sandbox starts.</li><li>Credentials stay in a vault, outside the sandbox.</li><li>The session log lets you resume and replay any run.</li><li>The harness is updated alongside the model.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: from a simple API to a managed runtime</h2>
+    <ol class="steps">
+      <li>
+        <h3>Messages API, then the Agent SDK</h3>
+        <p>With the Messages API, one request gets one model turn. To build an agent, you wrote your own loop: ask the model, run the tool, send back the result, repeat.</p>
+        <figure class="draw"><div class="dw"><div class="tb c4"><table><thead><tr><th>Part</th><th>Messages API</th><th>Agent SDK</th><th class="hl">Managed Agents</th></tr></thead><tbody><tr><th>Model</th><td>Anthropic</td><td>Anthropic</td><td class="hl">Anthropic</td></tr><tr><th>Agent loop</th><td>You</td><td>Comes with the SDK</td><td class="hl">Anthropic</td></tr><tr><th>Tools and files</th><td>You</td><td>Come with the SDK</td><td class="hl">Anthropic</td></tr><tr><th>Credentials</th><td>You</td><td>You</td><td class="hl">Anthropic</td></tr><tr><th>Hosting and sandbox</th><td>You</td><td>You</td><td class="hl">Anthropic</td></tr><tr><th>Your product</th><td>You</td><td>You</td><td class="hl">You</td></tr></tbody></table></div></div><figcaption>Who builds and runs what, in three ways to make an agent. Each step to the right moves more work away from you.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/building-with-claude-managed-agents">original article on claude.com</a></cite></figcaption></figure>
+        <p>The Claude Agent SDK gives you the same harness that runs Claude Code, already tuned for Claude, with a real filesystem, saved session state and OpenTelemetry export.</p>
+        
+      </li>
+      <li>
+        <h3>Managed Agents splits the brain from the hands</h3>
+        <p>The harness that calls Claude (the brain) runs apart from the sandbox where code runs (the hands). A <b>session</b>, an append-only log of every model call, tool call and result, connects them.</p>
+        
+        <p>Result: Claude starts thinking at once, and sessions that never use a tool skip the container. In Anthropic's tests, time to first token fell about <b>60% in the median case and over 90% in the slowest cases</b>.</p>
+      </li>
+      <li>
+        <h3>Three resources: agent, environment, session</h3>
+        <p>An <b>agent</b> is a configuration: model, prompt, tools and guardrails. An <b>environment</b> is where it runs: the sandbox container, network rules and pre-installed packages, in Anthropic's cloud or on your own. Each run is a <b>session</b> with its own isolated sandbox. Define the agent and environment once, then run many sessions.</p>
+        <figure class="draw"><div class="dw"><div class="fl h"><div class="bx"><div class="bt"><b>You define once</b></div><div class="bi c1"><div class="n"><b>Agent</b><span>Model, prompt, tools</span></div><div class="n"><b>Environment</b><span>Where it runs</span></div></div></div><div class="ar"><em>start</em></div><div class="bx key"><div class="bt"><b>Session, one for each run</b><span>A saved list of events</span></div><div class="bi c1"><div class="n"><b>User message</b></div><div class="n"><b>Model call</b></div><div class="n"><b>Tool call</b></div><div class="n"><b>Tool result</b></div></div></div></div></div><figcaption>A session is a list that only grows. You can stop, read it, continue it later, or send a message in the middle of a run.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/building-with-claude-managed-agents">original article on claude.com</a></cite></figcaption></figure>
+      </li>
+      <li>
+        <h3>Credentials stay in vaults</h3>
+        <p>If generated code sits next to a token, a prompt injection could trick the model into reading and leaking it. With Managed Agents, tokens for MCP servers, CLIs and GitHub live in a <b>vault</b>. A proxy fetches and decrypts them only when needed. Vaults use envelope encryption, and reading a secret requires a signed request token.</p>
+        <figure class="draw"><div class="dw"><div class="fl h"><div class="bx"><div class="bt"><b>Anthropic runs</b></div><div class="bi c1"><div class="n"><b>The agent loop</b></div></div></div><div class="ar"><em>tool calls</em></div><div class="bx key"><div class="bt"><b>In your boundary</b></div><div class="bi c1"><div class="n"><b>Tools run here</b></div></div></div></div></div><figcaption>Keys live in a third place: a vault outside both boxes. They go, encrypted, only to the place where the tool runs. Claude never sees them.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/building-with-claude-managed-agents">original article on claude.com</a></cite></figcaption></figure>
+      </li>
+      <li>
+        <h3>Sessions give you history, debugging and memory</h3>
+        <p>The event log lives outside the agent process. You get live updates, can resume any session later with no database of your own, and idle containers are checkpointed. The Console shows a visual timeline for debugging. <b>Dreaming</b> reads these logs on a schedule and curates memories, so agents learn from repeated mistakes.</p>
+        <p class="seen"><b>In the article's picture:</b> the built-in observability console. Every event (model request, thinking, tool calls, results) has a timestamp. Click one to read its raw payload on the right. <a href="https://claude.com/resources/articles/building-with-claude-managed-agents">See it in the article</a></p>
+      </li>
+      <li>
+        <h3>Run in Anthropic's cloud or in yours</h3>
+        <p>By default, Anthropic hosts both the loop and the tool sandbox. Because the hands are separate, they can also live in your own private cloud (VPC) with <b>self-hosted sandboxes</b>, so code, files and network traffic never leave your environment. <b>MCP tunnels</b> let Claude reach MCP servers inside your private network.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>Infrastructure is the hard part</h3><p>Hosting, sessions, isolation, credentials and observability decide if an agent can ship.</p></li>
+      <li><h3>Brain apart from hands</h3><p>Separating the loop from the sandbox gives speed, safety and runs that survive crashes.</p></li>
+      <li><h3>Define once, run many</h3><p>One agent plus one environment can power many isolated sessions.</p></li>
+      <li><h3>Secrets never enter the sandbox</h3><p>Vaults and a proxy hand out credentials only when a tool needs them.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: create your first managed agent</h2>
+    <p class="ex-intro">The article shows two starting points: the Console quickstart at platform.claude.com, and a built-in Claude Code skill that interviews you.</p>
+    <p class="seen"><b>In the article's picture:</b> step 1 of 4. Describe your agent in plain words on the left, or pick a template on the right, such as "Support agent" or "Incident commander". <a href="https://claude.com/resources/articles/building-with-claude-managed-agents">See it in the article</a></p>
+    <p class="seen"><b>In the article's picture:</b> a few steps later the agent is created, the environment configured and a session is live. The left side shows the API calls; the right side streams events as they happen. <a href="https://claude.com/resources/articles/building-with-claude-managed-agents">See it in the article</a></p>
+    <div class="code"><span class="lbl">In Claude Code: an interview-driven setup</span><pre><code>/claude-api managed-agents-onboard</code></pre></div>
+    <p class="seen"><b>In the article's picture:</b> the skill explains the flow, agent (once) then session (every run), and asks its first question: build what you know, or see common patterns first. <a href="https://claude.com/resources/articles/building-with-claude-managed-agents">See it in the article</a></p>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>The numbers in the article</h2>
+    <div class="chart"><h3>Managed Agents cut the wait for the first token</h3>
+      <div class="row"><span>Median case (p50)</span><i style="--w:67%"></i><b>cut about 60%</b></div>
+      <div class="row hl"><span>Slowest cases (p95)</span><i style="--w:100%"></i><b>cut over 90%</b></div>
+      <p class="cap">Redrawn from numbers in the article.</p></div>
+    <div class="scroll"><table>
+      <thead><tr><th>Customer</th><th>What they built</th><th>Result</th></tr></thead>
+      <tbody>
+        <tr><td>Notion</td><td>Custom Agents that take tasks from a board and return code, decks and sites</td><td>About 12 hours of work down to 20 minutes (early prototype)</td></tr>
+        <tr><td>Rakuten</td><td>Specialist agents for product, sales, marketing and finance</td><td>Each live within about a week</td></tr>
+        <tr><td>Sentry</td><td>A Claude agent that writes the patch and opens the PR after its Seer debugger</td><td>Built in weeks by one engineer</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>List which of the six production problems your app's AI feature solves by hand today. Those are what a managed runtime would replace.</li>
+        <li>Run <code>/claude-api managed-agents-onboard</code> in Claude Code and answer its questions for one small agent.</li>
+        <li>If your agent uses API keys, plan to keep them in a vault instead of the code's environment.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Harness</dt><dd>The code around the model: the loop, tool running and context handling.</dd></div>
+        <div><dt>Sandbox</dt><dd>An isolated container where the agent's code runs safely.</dd></div>
+        <div><dt>Session</dt><dd>One run of an agent, saved as a log of events you can resume.</dd></div>
+        <div><dt>Vault</dt><dd>A secure store for credentials, kept outside the sandbox.</dd></div>
+        <div><dt>Time to first token</dt><dd>How long the user waits before the first word of the answer appears.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="claude-managed-agents.html"><small>Previous: note 59</small><b>Claude Managed Agents</b></a><a class="next" href="claude-managed-agents-memory.html"><small>Next: note 61</small><b>Memory for Managed Agents</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

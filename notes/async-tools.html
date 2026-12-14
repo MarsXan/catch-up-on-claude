@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Async tools for agents</title>
+<meta name="description" content="Learn how async tools let Claude keep working on other tasks while a slow tool, like a test run, finishes.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/async-tools.html">
+<meta property="og:title" content="Async tools for agents">
+<meta property="og:description" content="Learn how async tools let Claude keep working on other tasks while a slow tool, like a test run, finishes.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/async-tools.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="async-tools">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 48 of 100, part 5: Building your own agents</span>
+  <span class="tag">Building agents</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Keep agents working while they wait for tools</h1>
+      <p class="lede">Async tools are a new feature in the Messages API and Claude Managed Agents. Until now, Claude stopped and waited for every tool result. Now your app can tell Claude <b>"this result will come later"</b>, and Claude <b>moves on to other work</b> while a slow job, like a build or a test run, finishes. If your agent calls slow tools, this can cut a lot of idle time.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/async-tools">Keep agents working while they wait for tools</a>, December 9, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>Claude calls a slow tool</b><span>For example, a test suite that takes 20 minutes.</span></li>
+        <li class="hot"><b>Your app says "result later"</b><span>Claude does not have to sit and wait.</span></li>
+        <li><b>Claude does other work</b><span>It writes the release notes while the tests run.</span></li>
+        <li><b>Your app sends the result</b><span>Claude reads it and looks into any failures.</span></li>
+      </ol>
+      <figcaption>Waiting for one tool no longer holds up the rest of the task.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>An agent gets real work done through <b>tools</b>. A tool call is when Claude asks your application to do something, like run the tests or search some documents, and send back the result. Some tools answer in a second. Others take many minutes.</p>
+    <p>Without async tools, Claude waits for the result of <b>every</b> tool call before it continues. So one slow tool blocks the whole task, even the parts that do not need its result. With async tools, waiting for one tool no longer holds up the rest of the task. Async tools are now generally available (open to everyone, not a beta) in the Messages API, and they also work in Claude Managed Agents, which is in public beta.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: one slow tool blocks everything</h3><p>You ask Claude to run a 20-minute test suite and to write unrelated release notes. Claude starts the tests and waits. The release notes only start after the test results arrive, even though they do not depend on them.</p></div>
+      <div class="good"><h3>After: Claude works while the tool runs</h3><p>Your app tells Claude the tests are still running. Claude writes the release notes now. When the tests finish, your app sends the results, and Claude looks into any failures.</p></div>
+    </div>
+    <p class="note">Async tools only help when Claude has other work to do while the tool runs. If the next step needs the tool's result, Claude still has to wait for it.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works, step by step</h2>
+    <ol class="steps">
+      <li>
+        <h3>Claude calls a tool as usual</h3>
+        <p>Nothing changes in how you describe your tools. You can keep your existing tool definitions. Claude decides to call, for example, your test tool.</p>
+      </li>
+      <li>
+        <h3>Your app chooses: result now or result later</h3>
+        <p>You decide <b>call by call</b>. A fast tool can return its result right away, as before. For a slow one, your application tells Claude that the result is coming later.</p>
+      </li>
+      <li>
+        <h3>Claude moves on to other work</h3>
+        <p>Claude does not sit idle. It picks up another part of the task, like writing the release notes while the 20-minute test suite runs.</p>
+      </li>
+      <li>
+        <h3>Your app sends the result when it is ready</h3>
+        <p>When the slow job finishes, your application sends the result to Claude. Claude then continues with it: for test results, it can look into any failures.</p>
+      </li>
+      <li>
+        <h3>In Managed Agents: turn it on per session</h3>
+        <p>In Claude Managed Agents, you turn on async tools when you create a session. Then Claude <b>and its subagents</b> keep working while their tools run. Claude can also answer your messages in the meantime, so you can still talk to it during a long job.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>Waiting is no longer all-or-nothing</h3><p>One slow tool used to pause the whole task. Now only the work that needs that result waits.</p></li>
+      <li><h3>Your app is in control</h3><p>You keep your tool definitions and choose, for each call, whether to send the result now or later.</p></li>
+      <li><h3>Good fits are slow jobs</h3><p>Running tests, analyzing large datasets and searching across many documents, as long as there is other work to do meanwhile.</p></li>
+      <li><h3>Needs a recent model</h3><p>Async tools work on Claude Opus 4.8 and newer models.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: tests and release notes at the same time</h2>
+    <p class="ex-intro">This is the article's own example, written out as a prompt and a timeline so you can see who does what.</p>
+    <div class="code"><span class="lbl">Example prompt</span><pre><code>Run the full test suite (it takes about 20 minutes).
+Also write the release notes for this version.</code></pre></div>
+    <div class="code"><span class="lbl">Example scenario: what happens with async tools</span><pre><code>Claude:   calls the test tool
+Your app: "The tests are still running. The result will come later."
+Claude:   starts writing the release notes
+          ... about 20 minutes pass ...
+Your app: sends the test results
+Claude:   reads the results and looks into any failing tests</code></pre></div>
+    <p>Without async tools, the same task runs one thing after the other: first the full test run, then the writing. With async tools, both happen at once.</p>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Where you can use async tools</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Where you run Claude</th><th>Messages API</th><th>Claude Managed Agents</th></tr></thead>
+      <tbody>
+        <tr><td>Claude Platform</td><td>Yes</td><td>Yes</td></tr>
+        <tr><td>Claude Platform on AWS</td><td>Yes</td><td>Yes</td></tr>
+        <tr><td>Claude Models on Google Cloud (Anthropic managed)</td><td>Yes</td><td>Yes</td></tr>
+        <tr><td>Amazon Bedrock</td><td>Yes</td><td>No</td></tr>
+        <tr><td>Claude Models on Google Cloud (Google managed)</td><td>Yes</td><td>No</td></tr>
+        <tr><td>Microsoft Foundry</td><td>Yes</td><td>No</td></tr>
+      </tbody>
+    </table></div>
+    <p>All of these need Claude Opus 4.8 or a newer model. The setup steps are in the async tools documentation on platform.claude.com.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>List the slow tools in your app's agent: tests, builds, big data queries, document search. Note how long each one takes.</li>
+        <li>Check that you use Claude Opus 4.8 or newer, then read the async tools documentation.</li>
+        <li>Pick one slow tool, send its result later, and give Claude a second, unrelated task to do while it runs.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Tool call</dt><dd>Claude asks your app to run something, like a test suite, and give back the result.</dd></div>
+        <div><dt>Async</dt><dd>Short for asynchronous: the result comes later, and you do not stop and wait for it.</dd></div>
+        <div><dt>Messages API</dt><dd>The main API you call to send messages to Claude and get answers back.</dd></div>
+        <div><dt>Claude Managed Agents</dt><dd>A hosted way to run agents, with sessions and subagents. It is in public beta.</dd></div>
+        <div><dt>Subagent</dt><dd>A helper agent that the main agent starts to do part of the work.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="building-agents-when-to-fold-subagents-into-your-main-agent-loop.html"><small>Previous: note 47</small><b>When to fold subagents</b></a><a class="next" href="computer-use-skills-api-files-api.html"><small>Next: note 49</small><b>Production agent tools</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

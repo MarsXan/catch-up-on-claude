@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Claude Code for startups</title>
+<meta name="description" content="Learn five operating rules fast-growing startups use to ship with Claude Code, with real examples and tools to try.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/claude-code-guide-for-startups.html">
+<meta property="og:title" content="Claude Code for startups">
+<meta property="og:description" content="Learn five operating rules fast-growing startups use to ship with Claude Code, with real examples and tools to try.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/claude-code-guide-for-startups.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="claude-code-guide-for-startups">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 78 of 100, part 9: Lessons from real teams</span>
+  <span class="tag">Teams &amp; case studies</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>The Claude Code guide for startups</h1>
+      <p class="lede">Anthropic interviewed more than a dozen fast-growing startups (Clay, ClickHouse, Heidi, Commure, Omni and others) about how they build with Claude Code. They are <b>shipping like companies ten times their size</b>, and they follow <b>five simple operating rules</b> that a small team can copy.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/claude-code-guide-for-startups">The Claude Code guide for startups</a>, August 20, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>1. Everyone ships</b><span>The person who understands the problem builds the first version.</span></li>
+        <li><b>2. Automate the tedium</b><span>Agents own the mechanical 80%. Engineers keep the judgment calls.</span></li>
+        <li class="hot"><b>3. Trust, but verify</b><span>You cannot automate what you cannot check.</span></li>
+        <li><b>4. Build for rebuilding</b><span>Models change fast, so little is permanent.</span></li>
+        <li><b>5. Prototype, dogfood, productionize</b><span>Build an agent for yourself first, then ship it.</span></li>
+      </ol>
+      <figcaption>Automation only works when each step has a check, so rule 3 holds the others up.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>The startups in this guide report 30% more features shipped, 2 to 3 times the engineering productivity, 100% of bug triage automated, and over 6,000 PRs a week. They did not get there by just giving engineers a faster code writer. They changed <b>who</b> builds, <b>what</b> agents own, and <b>how</b> work is checked.</p>
+    <p>For a solo developer or small team, the lesson is the same: you do not have the headcount of a big competitor, so let agents take the repeated work, write down what must never change, and keep a fast way to check every result.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: the "broken telephone"</h3><p>At Heidi, an idea went from the person who had it, to a PM, to a designer, to an engineer. The idea lost its meaning on the way, and it took weeks.</p></div>
+      <div class="good"><h3>After: the idea owner ships</h3><p>The person who understands the problem opens a PR with Claude Code, and brings in designers and engineers only for the parts that need their expertise.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: the five rules in practice</h2>
+    <ol class="steps">
+      <li>
+        <h3>Everyone ships</h3>
+        <p>Claude Code lets non-engineers build working features. At Crosby, lawyers build, "because they are the users". Roles still exist (marketers still market), but going from idea to working prototype is open to everyone. Good teams make this systematic: Clay reviews prototypes each quarter for the roadmap, Omni has a Slack channel for prototypes, and at Heidi anyone can draft product components using the design system as a reference, while shared skills keep the pieces consistent.</p>
+        <p>"Claude can't understand what it can't see." Connect it to your team's tools with <b>MCP</b> (a standard for plugging tools and data into Claude), or with a CLI like <code>gh</code> or <code>psql</code>, which can use fewer tokens.</p>
+        <p class="seen"><b>In the article's picture:</b> the connector directory in Claude Code desktop. Green checks show connected tools. A good signal to add one: you keep copying and pasting from that tool into Claude. <a href="https://claude.com/resources/articles/claude-code-guide-for-startups">See it in the article</a></p>
+      </li>
+      <li>
+        <h3>Automate the tedium</h3>
+        <p>Agents take the mechanical 80% so engineers focus on judgment. At Emergent, a new hire sets up their whole dev environment by pointing Claude at one markdown file. At ClickHouse, two agents that fix flaky tests and find missing test coverage are now the #2 and #3 contributors to the repo. Commure ran a 13-ticket project with subagents in parallel, each owning a ticket and its PR.</p>
+        <figure class="draw"><div class="dw"><div class="tb c2"><table><thead><tr><th>Mark</th><th>What it means</th></tr></thead><tbody><tr><th>Important</th><td>A bug. Fix it before you merge.</td></tr><tr><th>Nit</th><td>Small. Fix it if you like.</td></tr><tr><th>Pre-existing</th><td>A bug that was there before this change.</td></tr></tbody></table></div></div><figcaption>Code Review gives every finding one of three marks. To let Claude fix one, mention it in a comment under the finding.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/claude-code-guide-for-startups">original article on claude.com</a></cite></figcaption></figure>
+        <p class="seen"><b>In the article's picture:</b> Claude Tag as Anthropic's on-call first responder for CI/CD. It checks GitHub and Datadog and posts its progress as a to-do list in the thread. <a href="https://claude.com/resources/articles/claude-code-guide-for-startups">See it in the article</a></p>
+        <figure class="draw"><div class="dw"><div class="tb c3"><table><thead><tr><th>Pattern</th><th>How it works</th><th>Good for</th></tr></thead><tbody><tr><th>Classify and act</th><td>Sort first, then send to the right agent</td><td>Mixed requests</td></tr><tr><th>Fan out and join</th><td>Many agents, one summary</td><td>Lots of data</td></tr><tr><th>Adversarial check</th><td>One agent attacks another's work</td><td>Reviews</td></tr><tr><th>Generate and filter</th><td>Many ideas, keep the best</td><td>Names, designs</td></tr><tr><th>Tournament</th><td>Results compete in pairs</td><td>Hard choices</td></tr><tr><th>Loop until done</th><td>Repeat until a check passes</td><td>Flaky tests</td></tr></tbody></table></div></div><figcaption>Six ways to arrange many subagents. The last column is our own example for each one.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/claude-code-guide-for-startups">original article on claude.com</a></cite></figcaption></figure>
+      </li>
+      <li>
+        <h3>Trust, but verify</h3>
+        <p>You cannot automate a process without a reliable way to check the result. Zingage first gave Claude full autonomy; it shipped plausible code that slowly drifted from their architecture. So they wrote down every invariant, 567 lines of "how this team thinks". Put such rules in <code>CLAUDE.md</code> at the repo root, which Claude reads every session.</p>
+        <p>Cainex (medical billing codes) runs a loop: auditors comment on the agent's codes and reasoning, Claude Code reads every correction, edits the instructions that caused the mistake, and back-tests on a golden set (verified question and answer pairs) before anything ships. Their rule: <b>"fix the principle, not the example."</b> Hooks add hard gates that run every time, whatever the model decides.</p>
+        <figure class="draw"><div class="dw"><div class="fl h"><div class="n"><b><code>/goal</code></b><span>Your condition</span></div><div class="ar"></div><div class="lp h"><div class="fl h"><div class="n"><b>Claude works</b></div><div class="ar"></div><div class="n"><b>Claude tries to stop</b></div><div class="ar"></div><div class="n hot"><b>A second model checks</b></div></div><div class="bk"><em>Not met</em></div></div><div class="ar"></div><div class="n"><b>Done</b></div></div></div><figcaption>Flaky tests fit well here: the condition is easy to check, and the work is boring.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/claude-code-guide-for-startups">original article on claude.com</a></cite></figcaption></figure>
+      </li>
+      <li>
+        <h3>Build for rebuilding</h3>
+        <p>Models keep improving, so these teams throw away old work without guilt. Clay builds a thing four times; the fourth is right. At Commure, cleanup that never won priority now takes one skill prompt and a review. Start big rewrites in <b>plan mode</b> (Shift+Tab), so Claude proposes the approach before writing code.</p>
+        <figure class="draw"><div class="dw"><div class="fan k2"><div class="n"><b><code>acme-web</code></b><span>One repository, on main</span></div><div class="ks"><div class="k"><div class="n"><b>Folder 2</b><span>On a feature branch</span></div></div><div class="k"><div class="n"><b>Folder 3</b><span>On a hotfix branch</span></div></div></div></div></div><figcaption>Git worktrees: one history, three folders. Each Claude session gets its own folder, so they do not step on each other.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/claude-code-guide-for-startups">original article on claude.com</a></cite></figcaption></figure>
+      </li>
+      <li>
+        <h3>Prototype, dogfood, productionize</h3>
+        <p>Build an internal agent with Claude Code, use it yourself (dogfood), and if it works, ship it to customers with the Claude API, Agent SDK or Managed Agents. Using Claude Code also teaches product ideas: Omni kept its product simple with files instead of a RAG pipeline, after seeing how Claude Code works.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>Connect Claude to your tools</h3><p>MCP or a CLI. It cannot use what it cannot see.</p></li>
+      <li><h3>Agents take repeated work</h3><p>Reviews, triage, flaky tests, cleanup. You keep the judgment calls.</p></li>
+      <li><h3>Write down what cannot change</h3><p>Invariants in <code>CLAUDE.md</code>, hard rules in hooks, a golden set for checks.</p></li>
+      <li><h3>Fix the principle, not the example</h3><p>When an agent errs, change the instruction that caused it, then re-test.</p></li>
+      <li><h3>Rebuilding is cheap now</h3><p>Plan mode plus worktrees let you try v2 next to v1.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: prompts the startups use</h2>
+    <p class="ex-intro">These lines are quoted in the article. Use them inside Claude Code.</p>
+    <div class="code"><span class="lbl">Commure: cleanup that never got prioritized</span><pre><code>for every feature flag already released to everyone, open a PR removing it and the associated code</code></pre></div>
+    <div class="code"><span class="lbl">Spread big work across subagents (Opus or Fable)</span><pre><code>fan out multiple subagents
+use a workflow</code></pre></div>
+    <div class="code"><span class="lbl">A goal loop with a clear stop condition</span><pre><code>/goal get the homepage Lighthouse score to 90 or above, stop after 5 tries</code></pre></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>The checklist from the guide</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Rule</th><th>Tool to try</th></tr></thead>
+      <tbody>
+        <tr><td>Everyone ships</td><td>MCP or CLI connections; a company plugin marketplace for skills; <code>CLAUDE.md</code> per folder</td></tr>
+        <tr><td>Automate the tedium</td><td>Code Review on a repo; Claude Tag for CI/CD on-call and bug triage; dynamic workflows</td></tr>
+        <tr><td>Trust, but verify</td><td>Invariants in root <code>CLAUDE.md</code>; loops; agent evals; hooks as hard gates</td></tr>
+        <tr><td>Build for rebuilding</td><td>Git worktrees; plan mode for rewrites</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>Write the five rules your app must never break into <code>CLAUDE.md</code>.</li>
+        <li>Connect one tool you copy from often, like your database or issue tracker, via MCP or its CLI.</li>
+        <li>Pick one chore (old feature flags, flaky tests) and give it to Claude with a clear stop condition.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>MCP</dt><dd>Model Context Protocol: an open standard that connects Claude to tools, databases and APIs.</dd></div>
+        <div><dt>Dogfooding</dt><dd>Using your own product inside your team before customers do.</dd></div>
+        <div><dt>Golden set</dt><dd>Verified questions and answers used to check an agent's accuracy.</dd></div>
+        <div><dt>Invariant</dt><dd>A rule that must always be true, whatever the change.</dd></div>
+        <div><dt>Git worktree</dt><dd>An extra folder of the same repo, checked out on its own branch.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="the-founders-playbook.html"><small>Previous: note 77</small><b>AI-native startup playbook</b></a><a class="next" href="how-a-non-technical-project-manager-built-and-shipped-a-stress-management-app-with-claude-code-in-six-weeks.html"><small>Next: note 79</small><b>Building Respiro with Claude</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

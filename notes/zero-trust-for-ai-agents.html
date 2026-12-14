@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zero Trust for agents</title>
+<meta name="description" content="Why autonomous agents need Zero Trust security, which threats matter, and what Anthropic&#x27;s three-tier framework covers.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/zero-trust-for-ai-agents.html">
+<meta property="og:title" content="Zero Trust for agents">
+<meta property="og:description" content="Why autonomous agents need Zero Trust security, which threats matter, and what Anthropic&#x27;s three-tier framework covers.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/zero-trust-for-ai-agents.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="zero-trust-for-ai-agents">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 72 of 100, part 8: Security</span>
+  <span class="tag">Security &amp; safety</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Zero Trust for AI agents</h1>
+      <p class="lede">Zero Trust is a security idea: <b>trust nothing, verify everything, and assume a breach has already happened</b>. Anthropic published a guide that reshapes this idea for autonomous AI agents. The reason: attackers using AI now move from a bug to a working attack <b>in hours, not months</b>, and agents act on their own with real permissions.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/zero-trust-for-ai-agents">Zero Trust for AI agents</a>, May 27, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>Identity</b><span>Each agent's identity is cryptographically rooted, so it can be proven.</span></li>
+        <li><b>Permissions</b><span>Access is scoped to each task, not given broadly.</span></li>
+        <li><b>Memory</b><span>What an agent remembers is protected against poisoning.</span></li>
+        <li class="hot"><b>Defense</b><span>Security operations run at the speed of autonomous attackers.</span></li>
+      </ol>
+      <figcaption>The same Zero Trust principles, rebuilt for software that chooses its own tools and steps.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>Frontier AI models are shrinking the time between a vulnerability (a security bug) and an exploit (a working attack) from months to hours. Defenders who use these models find and fix bugs faster. But attackers move faster too: they use the models directly, or wait for a defender's patch and reverse-engineer it into an attack. Models can already find serious bugs that tools and human reviewers missed for years.</p>
+    <p>For anyone running agents, this matters <b>twice</b>. First, the servers your agents run on face these faster attacks like everything else. Second, the agents themselves have autonomy: they interpret goals, pick tools and run multi-step jobs. Normal access controls <b>will not stop an agent from misusing permissions it legitimately has</b>. And monitoring must catch attacks that win by slow persistence, not by one break-in.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: security built for people and slow attacks</h3><ul><li>Months between a bug and an attack.</li><li>Access controls that cannot stop misuse of legitimate permissions.</li><li>Monitoring built to catch exploits, not slow persistence.</li></ul></div>
+      <div class="good"><h3>After: Zero Trust shaped for agents</h3><ul><li>Identities that can be proven with cryptography.</li><li>Permissions scoped to each task.</li><li>Memory protected against poisoning.</li><li>Defense that runs at attacker speed.</li></ul></div>
+    </div>
+    <p class="note">This article is a short summary of a longer guide. The details of each tier and phase are in the full guide, linked at the bottom of the original article.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: what the framework covers, step by step</h2>
+    <ol class="steps">
+      <li>
+        <h3>See what makes agents different</h3>
+        <p>The guide starts with four things that make agents riskier than normal software: <b>tool access</b> (they can run commands and call services), <b>autonomous decisions</b>, <b>context persistence</b> (they keep information between steps and sessions) and <b>multi-agent coordination</b> (agents passing work to other agents).</p>
+      </li>
+      <li>
+        <h3>Know the five main threats</h3>
+        <ul>
+          <li><b>Prompt injection:</b> hidden instructions in content the agent reads that try to take control of it.</li>
+          <li><b>Tool poisoning:</b> a tool the agent uses is tampered with, so using it leads the agent astray.</li>
+          <li><b>Identity and privilege abuse:</b> an agent's identity or rights are used for things they were not meant for.</li>
+          <li><b>Memory poisoning:</b> false information is planted in an agent's memory so it acts wrongly later.</li>
+          <li><b>Supply chain attacks:</b> something you depend on, like a package or plugin, is compromised.</li>
+        </ul>
+      </li>
+      <li>
+        <h3>Pick the tier that fits you</h3>
+        <p>The framework has three tiers: <b>Foundation, Advanced and Optimized</b>. Each matches an organization's maturity and how much risk it accepts. You start where you are and move up.</p>
+      </li>
+      <li>
+        <h3>Follow the eight-phase plan</h3>
+        <p>The guide gives an eight-phase implementation workflow. It covers agent <b>identity</b>, <b>access scoping</b>, <b>sandboxing</b> (running the agent in an isolated space), <b>input and output controls</b>, and <b>memory safeguards</b>.</p>
+      </li>
+      <li>
+        <h3>Run security operations at agent speed</h3>
+        <p>If attackers move in hours, defense must too. The guide explains <b>Agentic SOAR</b>: security operations (detect, decide, respond) run by agents, fast enough to face AI-accelerated attackers.</p>
+      </li>
+      <li>
+        <h3>Map it to compliance</h3>
+        <p>For regulated industries, the guide aligns the framework with rules in <b>healthcare, finance and government</b>.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>Assume breach</h3><p>Design every agent deployment as if an attacker is already inside.</p></li>
+      <li><h3>Legitimate access can still hurt</h3><p>The danger is often an agent misusing rights it really has.</p></li>
+      <li><h3>Scope per task</h3><p>Give each task only the permissions it needs, then take them back.</p></li>
+      <li><h3>Fundamentals first</h3><p>Strong basics mean AI-assisted scanning finds fewer bugs in the first place.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: applying the four principles to one agent</h2>
+    <p class="ex-intro">This checklist is our own example of the article's principles for a single coding agent. The article does not give this exact case.</p>
+    <div class="code"><span class="lbl">Example scenario: a bug-fixing agent for your app</span><pre><code>Task:        fix one bug in the API folder
+
+Identity:    the agent runs under its own identity,
+             not your personal account
+Permissions: only what this task needs; no production
+             database, no deploy rights
+Memory:      notes it saves are reviewed; nothing from
+             untrusted web pages is stored as fact
+Monitoring:  log every tool call; alert on repeated
+             attempts to reach things outside the task
+Assume breach: "If this agent were tricked right now,
+             what could it reach?" Keep that list short.</code></pre></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>List every tool, key and permission each of your agents has. Mark the ones a single task really needs.</li>
+        <li>Ask "if this agent were tricked right now, what could it reach?" and shrink the answer.</li>
+        <li>Read the full guide at claude.com/resources/guides/zero-trust-for-ai-agents for the tiers and the eight phases.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Zero Trust</dt><dd>Trust nothing, verify everything, assume a breach has already occurred.</dd></div>
+        <div><dt>Exploit</dt><dd>A working attack that uses a security bug.</dd></div>
+        <div><dt>Cryptographically rooted identity</dt><dd>An identity proven with keys and signatures, not just a name.</dd></div>
+        <div><dt>Sandboxing</dt><dd>Running an agent in an isolated space so mistakes cannot spread.</dd></div>
+        <div><dt>Agentic SOAR</dt><dd>Security orchestration and response run by agents, at machine speed.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="claude-opus-5-5-built-for-coding-sessions-that-use-more-context.html"><small>Previous: note 71</small><b>Opus 5.5 cache savings</b></a><a class="next" href="using-llms-to-secure-source-code.html"><small>Next: note 73</small><b>LLMs for code security</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

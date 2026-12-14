@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rakuten's overnight agents</title>
+<meta name="description" content="See how Rakuten hands long jobs to agents that check their own work, and how it balances cost and quality.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/working-at-the-frontier-rakuten.html">
+<meta property="og:title" content="Rakuten's overnight agents">
+<meta property="og:description" content="See how Rakuten hands long jobs to agents that check their own work, and how it balances cost and quality.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/working-at-the-frontier-rakuten.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="working-at-the-frontier-rakuten">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 93 of 100, part 9: Lessons from real teams</span>
+  <span class="tag">Teams &amp; case studies</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Working at the frontier: How Rakuten builds agents overnight with Claude Fable 5</h1>
+      <p class="lede">Rakuten runs Claude agents across product, sales, marketing and finance. Its AI lead, Yusuke Kaji, says long agent runs used to fail for one reason: <b>the agent did not check its own work</b>, so one early wrong turn could waste hours. Claude Fable 5 checks itself as it goes, so he can <b>hand over whole tasks overnight</b> and sleep.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/working-at-the-frontier-rakuten">Working at the frontier: How Rakuten builds agents overnight with Claude Fable 5</a>, July 20, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>Hand over a whole task</b><span>No more cutting the work into small, fixed chunks.</span></li>
+        <li class="hot"><b>Agent re-checks itself</b><span>It notices a wrong assumption before it acts on it.</span></li>
+        <li><b>Back to first principles</b><span>It checks each step against the original goal on its own.</span></li>
+        <li><b>Human decides</b><span>The person signs off on the decision, not every step.</span></li>
+      </ol>
+      <figcaption>When the agent corrects itself, the human's unit of work moves from the task to the decision.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>Rakuten has used Claude since March 2025: Claude Code for production software, and Claude Managed Agents for teams across the company. When Managed Agents arrived, Rakuten deployed agents in four business areas <b>inside a week</b>, connected to Slack, Microsoft Teams and its own task system. The limit on building agents is no longer "who can write code", but "who understands the business problem".</p>
+    <p>But agents running around the clock create a new limit: <b>human judgment</b>. Agents close issues roughly 10x faster, and the number of tasks keeps rising. Adding agents does not add judgment. So every time a person must step in to steer a run, the whole organization slows down. A model that corrects itself removes many of those moments.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before Fable 5: a gamble</h3><ul><li>Work had to be broken into well-defined chunks.</li><li>If the agent picked the wrong direction first, it spent a long time fixing the path, or never reached the goal.</li><li>On a five-hour or full-day job, a person had to check in to catch mistakes.</li></ul></div>
+      <div class="good"><h3>With Fable 5: hand it over</h3><ul><li>Kaji hands over a whole task and runs several at once.</li><li>The agent "understands its mistake before I point it out at 2 a.m. or 3 a.m."</li><li>People spend their time on the decisions only people should make.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: what lets an agent run all night</h2>
+    <ol class="steps">
+      <li>
+        <h3>Find the real failure: no self-verification</h3>
+        <p>Any model can take a wrong first step. "If they choose the right path in the first step, everything is fine," Kaji says. The problem with earlier models was that they did not check their own work during the run. An early wrong turn went unnoticed, grew over the run, and produced a poor result hours later.</p>
+      </li>
+      <li>
+        <h3>Look for three self-checking behaviors</h3>
+        <ul>
+          <li><b>It re-checks its own assumptions.</b> When the state of the task changes midway, it notices and fixes a wrong assumption before acting on it.</li>
+          <li><b>It returns to first principles at each step.</b> It compares its work with the original goal without being told. Kaji used to do this correction himself.</li>
+          <li><b>It matches the team's taste.</b> With little guidance, its choices on unclear calls match the team's. Kaji calls this <b>taste alignment</b>.</li>
+        </ul>
+      </li>
+      <li>
+        <h3>Delegate bigger units of work</h3>
+        <p>Because the model corrects itself mid-run, Kaji no longer splits work into chunks. He hands over a whole task and runs several in parallel. His sign-off moves from checking each task to approving the final <b>decision</b>.</p>
+      </li>
+      <li>
+        <h3>Give agents memory between runs</h3>
+        <p>"Our agents with memory remember what went wrong in past sessions and avoid repeating those mistakes." Each run starts a little smarter than the last one.</p>
+      </li>
+      <li>
+        <h3>Balance cost and quality per task</h3>
+        <p>Frontier capability has a frontier price. Rakuten measures two numbers: <b>task completion ratio</b> (how often the task is finished correctly) and <b>cost per task</b>. Fable 5 gets the work where extra capability changes the result; smaller models do the rest. Fable 5 helps the math because it uses fewer tokens, makes fewer wrong turns and needs less hand-holding.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>Early mistakes ruin long runs</h3><p>Without self-checks, one wrong first step can waste a five-hour or all-day run.</p></li>
+      <li><h3>Self-checking unlocks autonomy</h3><p>Re-checking assumptions and the original goal at each step is what makes overnight work safe to hand over.</p></li>
+      <li><h3>Human judgment is the new limit</h3><p>Agents move fast. Design the work so people only step in for real decisions.</p></li>
+      <li><h3>Measure completion and cost together</h3><p>Send the hardest work to the strongest model; let smaller models handle the rest.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: an overnight task that checks itself</h2>
+    <p class="ex-intro">A prompt that asks for the self-checking behaviors Rakuten values. The task is an example; the behaviors come from the article.</p>
+    <div class="code"><span class="lbl">Example prompt</span><pre><code>Goal: move all date handling in this app to one shared helper,
+with the existing tests passing.
+
+Work on your own until the goal is met. While you work:
+- Before each step, re-check your assumptions. If the state of
+  the code has changed, stop and correct them before acting.
+- After each step, compare the result with the original goal,
+  not with your last step.
+- When a choice is unclear, pick what matches the patterns
+  already in this codebase, and note the choice.
+- At the end, write what went wrong and what you learned to
+  NOTES.md, so the next run avoids the same mistakes.</code></pre></div>
+    <div class="code"><span class="lbl">Example scenario: Rakuten's two numbers, for your own app</span><pre><code>For each kind of AI task, track:
+  task completion ratio  = tasks done correctly / tasks tried
+  cost per task          = total spend / tasks tried
+Send a task type to the bigger model only if its completion
+ratio is clearly better there.</code></pre></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>Pick one task you usually split into small prompts. Hand it over whole, with the self-check rules above, and see where it goes wrong.</li>
+        <li>Keep a notes file the agent updates after every run, so it remembers past mistakes.</li>
+        <li>For your app's AI features, track completion ratio and cost per task before choosing a model.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Self-verification</dt><dd>The agent checks its own work during the run, not only at the end.</dd></div>
+        <div><dt>First principles</dt><dd>Going back to the original goal and basic facts, instead of following the last step blindly.</dd></div>
+        <div><dt>Taste alignment</dt><dd>Kaji's term for when the model's choices on unclear calls match the team's.</dd></div>
+        <div><dt>Claude Managed Agents</dt><dd>Anthropic's hosted service for running agents with their own tools and environment.</dd></div>
+        <div><dt>Task completion ratio</dt><dd>The share of tasks the agent finishes correctly.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="how-datadog-built-a-universal-machine-tool-for-claude-code.html"><small>Previous: note 92</small><b>Datadog&#x27;s Temper kernel</b></a><a class="next" href="working-at-the-frontier-how-cognition-trusts-claude-fable-5-to-work-through-the-night.html"><small>Next: note 94</small><b>Cognition and overnight agents</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

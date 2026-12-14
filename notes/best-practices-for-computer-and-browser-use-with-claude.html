@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Computer use best practices</title>
+<meta name="description" content="Learn how to resize screenshots, order content, pick thinking effort, and stay safe when Claude controls a screen.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/best-practices-for-computer-and-browser-use-with-claude.html">
+<meta property="og:title" content="Computer use best practices">
+<meta property="og:description" content="Learn how to resize screenshots, order content, pick thinking effort, and stay safe when Claude controls a screen.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/best-practices-for-computer-and-browser-use-with-claude.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="best-practices-for-computer-and-browser-use-with-claude">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 50 of 100, part 5: Building your own agents</span>
+  <span class="tag">Claude Platform &amp; API</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Best practices for computer and browser use with Claude</h1>
+      <p class="lede">With computer use, Claude looks at a screenshot and answers with where to click or what to type. This long guide collects what makes that reliable in real products. The biggest win is simple: <b>shrink screenshots before you send them</b>. The rest covers how much thinking to pay for, <b>how to stay safe</b> on untrusted pages, and how to stop screenshots from eating your context.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/best-practices-for-computer-and-browser-use-with-claude">Best practices for computer and browser use with Claude</a>, May 13, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li class="hot"><b>Downscale</b><span>Fit screenshots inside the API limits, then scale clicks back.</span></li>
+        <li><b>Text first</b><span>Put the instruction before the image.</span></li>
+        <li><b>Tune effort</b><span>Medium for the 4.6 models, high for Opus 4.7.</span></li>
+        <li><b>Stay safe</b><span>Ask a human before actions you cannot undo.</span></li>
+        <li><b>Save context</b><span>Cache, prune old screenshots in batches, then compact.</span></li>
+      </ol>
+      <figcaption>Most click misses come from the screenshot you send, not from the model.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>The API has size limits for images. If your screenshot is bigger, the API shrinks it <b>silently</b> before the model sees it. The model then picks a click point on the small image, but your code expects a point on the big one. The click lands in the wrong place, and nothing after it works: forms stay empty, buttons stay unpressed.</p>
+    <p>Two more problems grow with long tasks. Each screenshot costs about 1,000 to 1,800 tokens, so a 200k context window can fill up in well under 100 screenshots. And every page the agent reads is untrusted: it can hide instructions that try to take over the agent.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: send the raw screen</h3><ul><li>A native 4K or Mac screenshot (Macs often capture at twice the screen size) goes straight to the API.</li><li>The image comes first, the instruction after.</li><li>A 16px checkbox on a 3840x2160 screen shrinks to about 5px. Clicks drift or miss.</li></ul></div>
+      <div class="good"><h3>After: prepare the screenshot</h3><ul><li>Resize to 1280x720 (or 1080p on Opus 4.7) and set the display size to match.</li><li>Scale every returned click back to the real screen.</li><li>Instruction first, then image, with zoom on for small targets.</li></ul></div>
+    </div>
+    <p class="note">These tips are for the Claude 4.6 family (Opus 4.6, Sonnet 4.6, Haiku 4.5) and Opus 4.7. They come from Anthropic's internal tests and may change with new models.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: from a good click to a long, safe session</h2>
+    <ol class="steps">
+      <li>
+        <h3>Downscale, then scale the click back</h3>
+        <p>Limits: the 4.6 family allows a long edge of <b>1568 px</b> and <b>1.15 megapixels</b>; Opus 4.7 allows 2576 px and 3.75 MP. Start with 1280x720: it uses about 80% of the 4.6 budget. On Opus 4.7, start with 1080p. Avoid native resolution, anything below 960x540, and 1920x1080 or more on the 4.6 family.</p>
+        <p>Claude answers in the coordinates of the image you sent. Multiply by <code>screen_w / display_w</code> (and the same for height) before you click. If <code>display_width_px</code> does not match the real image size, every click is offset.</p>
+      </li>
+      <li>
+        <h3>Put text first and help with small targets</h3>
+        <p>Place the text instruction before the image in the content array, so the model knows what to look for while it reads the screenshot. For tiny targets like checkboxes, turn on <code>enable_zoom</code>, make the targets bigger if you control the UI, or use keyboard steps. Some tricks did <b>not</b> help in tests: cutting the image into tiles, drawing a coordinate grid, or changing the resize algorithm.</p>
+        <p>Model choice: start with Sonnet 4.6 for the best mix of click accuracy, reasoning and cost. Pick Opus 4.7 for harder reasoning and high-resolution screens, and Haiku 4.5 when speed matters most.</p>
+      </li>
+      <li>
+        <h3>Choose the thinking effort</h3>
+        <p>With adaptive thinking, Claude decides how much to reason; you set an effort level (low, medium, high, xhigh on Opus 4.7, max). More effort means more tokens, cost and waiting. UI work is mostly about seeing and clicking, not deep logic, so more thinking does not always help.</p>
+        <figure class="draw"><div class="dw"><div class="pl yt xt" role="img" aria-label="OSWorld test, read from the article&#x27;s chart. Opus 4.7 rises from about 72.7 percent at low effort to 78 percent at max. Opus 4.6 ends at about 73.3 percent and Sonnet 4.6 at about 73.4 percent."><p class="py">Tasks solved on the first try</p><div class="pb"><u style="--y:0.0%"><em>66%</em></u><u style="--y:28.6%"><em>70%</em></u><u style="--y:57.1%"><em>74%</em></u><u style="--y:85.7%"><em>78%</em></u><s style="--x:8.7%">2</s><s style="--x:26.1%">4</s><s style="--x:43.5%">6</s><s style="--x:60.9%">8</s><s style="--x:78.3%">10</s><s style="--x:95.7%">12</s><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline class="hot" points="13.65,52.14 24.26,44.29 35.91,26.43 74.52,14.29"/><polyline class="" points="14.35,80.71 23.83,59.29 33.04,52.14 45.83,47.86"/><polyline class="" points="25.65,79.29 50.17,61.43 74.43,60.00 87.13,47.14"/></svg><i class="pt hot" style="--x:13.7%;--y:47.9%"><em class="t">low</em></i><i class="pt hot" style="--x:35.9%;--y:73.6%"><em class="t">high</em></i><i class="pt hot" style="--x:74.5%;--y:85.7%"><em class="t">Opus 4.7, max</em></i><i class="pt" style="--x:14.3%;--y:19.3%"><em class="l">low</em></i><i class="pt" style="--x:45.8%;--y:52.1%"><em class="br">Opus 4.6, max</em></i><i class="pt" style="--x:25.7%;--y:20.7%"><em class="b">low</em></i><i class="pt" style="--x:87.1%;--y:52.9%"><em class="tl">Sonnet 4.6, max</em></i></div><p class="px">Output tokens for each task, in thousands</p></div></div><figcaption>Four effort levels for three models on OSWorld, a computer use test. Opus 4.7 on low scores about as well as the other two on max. Values are read from the article's chart, so they are close, not exact. The scale starts at 66%.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/best-practices-for-computer-and-browser-use-with-claude">original article on claude.com</a></cite></figcaption></figure>
+        <p>For the 4.6 family, <b>medium</b> is the sweet spot: close to the best score at about half the tokens of high. <code>low</code> even uses fewer tokens than no thinking at all, because the model makes fewer mistakes and retries. The article does not recommend <code>max</code> for the 4.6 models.</p>
+        <p class="seen"><b>In the article's picture:</b> both lines rise fast from low to medium, then flatten. With several attempts (top line), medium already reaches the level of high. The grey "no thinking" dot scores lower than low and does not cost less. <a href="https://claude.com/resources/articles/best-practices-for-computer-and-browser-use-with-claude">See it in the article</a></p>
+      </li>
+      <li>
+        <h3>Defend against prompt injection</h3>
+        <p>Any screenshot or web page may hide text that tries to give the agent new orders. With the official <code>computer_20251124</code> tool, classifiers check every request automatically, add about zero latency and cost nothing. If you built your own screenshot and click tools, these classifiers do not run.</p>
+        <ul>
+          <li>Ask the user to confirm irreversible actions: submits, purchases, messages. The article calls this the single most effective defense.</li>
+          <li>Give the agent only the permissions it needs.</li>
+          <li>Log every action with its screenshot.</li>
+          <li>Tell the model in the system prompt that page text is not from the user.</li>
+        </ul>
+      </li>
+      <li>
+        <h3>Keep the context window under control</h3>
+        <p><b>Cache breakpoints:</b> the API allows four. Put one on the stable system prompt and tools, and three on the newest tool results, moved each turn. If the newest breaks, an older one still hits and you pay 10% of the input price instead of 100%.</p>
+        <p><b>Rolling buffer:</b> keep the last 3 screenshots and replace older ones with "[Image omitted]" in batches of 25, so the start of the conversation stays identical between prunes and the cache keeps working. <b>Compaction:</b> for long tasks, summarize the history (keeping the user's instructions word for word) around 150k input tokens.</p>
+      </li>
+      <li>
+        <h3>Experimental ideas</h3>
+        <p>Batch tools run several independent actions in one call. The advisor tool lets a cheaper executor model ask Opus for advice mid-task. "Teach Mode" records you doing a task once, then replays the screenshots as context so Claude can follow the same steps on a changed UI.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>Size first</h3><p>Downscale to fit the limits and scale clicks back. This one change beats almost any other fix.</p></li>
+      <li><h3>Instruction before image</h3><p>The model reads the screenshot better when it already knows the target.</p></li>
+      <li><h3>Medium or high, rarely max</h3><p>Medium for the 4.6 models, high for Opus 4.7, low for cheap high-volume work.</p></li>
+      <li><h3>The screen is untrusted</h3><p>Use the official tool, confirm risky actions with a human, and log everything.</p></li>
+      <li><h3>Prune in batches</h3><p>Dropping one old screenshot each turn breaks the cache every turn.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: a computer use call that clicks well</h2>
+    <p class="ex-intro">These snippets come from the article: send text before the image, use medium effort on a 4.6 model, and scale the answer back to your screen.</p>
+    <div class="code"><span class="lbl">Text instruction first, then the screenshot</span><pre><code>content = [
+    {"type": "text", "text": "Click on the Submit button"},
+    {"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": screenshot_b64}},
+]</code></pre></div>
+    <div class="code"><span class="lbl">Medium effort with adaptive thinking</span><pre><code>response = client.beta.messages.create(
+    model="claude-sonnet-4-6",
+    max_tokens=16000,
+    betas=["computer-use-2025-11-24"],
+    thinking={"type": "adaptive"},
+    output_config={"effort": "medium"},
+    messages=[...],
+    tools=[
+        {
+            "type": "computer_20251124",
+            "name": "computer",
+            "display_width_px": 1280,
+            "display_height_px": 720,
+        }
+    ],
+)</code></pre></div>
+    <div class="code"><span class="lbl">Scale the returned click back to the real screen</span><pre><code># Your screen is screen_w x screen_h
+# You sent a screenshot resized to display_w x display_h
+scale_x = screen_w / display_w
+scale_y = screen_h / display_h
+
+screen_x = int(api_returned_x * scale_x)
+screen_y = int(api_returned_y * scale_y)</code></pre></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Which thinking effort?</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Scenario</th><th>Claude 4.6 models</th><th>Opus 4.7</th></tr></thead>
+      <tbody>
+        <tr><td>Default for most use</td><td><code>medium</code></td><td><code>high</code></td></tr>
+        <tr><td>High volume, cost-sensitive</td><td><code>low</code></td><td><code>low</code></td></tr>
+        <tr><td>Simple, fastest</td><td>Thinking disabled</td><td>Try Sonnet 4.6</td></tr>
+        <tr><td>Hard, must work first time</td><td><code>high</code></td><td><code>max</code></td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>Resize every screenshot to 1280x720, set <code>display_width_px</code> and <code>display_height_px</code> to match, and scale clicks back.</li>
+        <li>Check your content order: text instruction first, screenshot second.</li>
+        <li>Add a "confirm with the user" step before submits, purchases or sending messages.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Computer use</dt><dd>Claude controls a screen by reading screenshots and returning clicks and keystrokes.</dd></div>
+        <div><dt>Prompt injection</dt><dd>Hidden or fake text on a page that tries to give the agent new orders.</dd></div>
+        <div><dt>Adaptive thinking</dt><dd>Claude decides how much to reason; you set the effort level.</dd></div>
+        <div><dt>Cache breakpoint</dt><dd>A marker that lets the API reuse an unchanged start of the conversation at a lower price.</dd></div>
+        <div><dt>Compaction</dt><dd>Summarizing old history so the context window has room again.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="computer-use-skills-api-files-api.html"><small>Previous: note 49</small><b>Production agent tools</b></a><a class="next" href="improved-web-search-with-dynamic-filtering.html"><small>Next: note 51</small><b>Web search dynamic filtering</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

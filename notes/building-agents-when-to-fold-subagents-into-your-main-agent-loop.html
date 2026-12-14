@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>When to fold subagents</title>
+<meta name="description" content="Learn when one main agent with skills and tools beats many subagents, and how to fold them in step by step.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/building-agents-when-to-fold-subagents-into-your-main-agent-loop.html">
+<meta property="og:title" content="When to fold subagents">
+<meta property="og:description" content="Learn when one main agent with skills and tools beats many subagents, and how to fold them in step by step.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/building-agents-when-to-fold-subagents-into-your-main-agent-loop.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="building-agents-when-to-fold-subagents-into-your-main-agent-loop">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 47 of 100, part 5: Building your own agents</span>
+  <span class="tag">Building agents</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Building agents: when to fold subagents into your main agent loop</h1>
+      <p class="lede">A subagent is a helper agent with its own context window, tools and instructions. Many agents use too many of them. Anthropic found that <b>one main agent with skills and tools</b> often gives better answers at lower cost and latency, if it loads details <b>only when needed</b>. Move <b>one subagent at a time</b> and let tests decide what stays.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/building-agents-when-to-fold-subagents-into-your-main-agent-loop">Building agents: When to fold subagents into your main agent loop</a>, October 22, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>Write an eval</b><span>A small end-to-end test set. Even 10 golden examples is enough to start.</span></li>
+        <li><b>Call subagents as tools</b><span>The main agent keeps the conversation. No rewrite needed yet.</span></li>
+        <li class="hot"><b>Fold one in</b><span>Its prompt becomes a skill, its API calls become MCP tools.</span></li>
+        <li><b>Compare and decide</b><span>Look at which tasks flipped. Keep the subagent only if the folded version scores worse.</span></li>
+      </ol>
+      <figcaption>Change one thing at a time, and let the eval, not opinion, decide what stays a subagent.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>Big companies often build one agent for many products. Each team builds its own agent, and a central team adds an <b>orchestrator</b> (a boss agent that routes work) on top. Details get lost in handoffs, hundreds of overlapping subagents appear with no owner, and every team adds a sentence to the system prompt. The article calls that the "Frankenprompt": conflicting rules and no consistent voice.</p>
+    <p>The design often just copies the org chart (Conway's law). But models got stronger: starting with Opus 4.5, one loop can manage far more than most teams expected. Much of the structure now does work the model no longer needs.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: many subagents</h3><ul><li>A dozen specialist subagents made an on-brand experience hard to keep, and added latency users could feel.</li><li>Each call hands back a short, lossy summary.</li><li>Every call is a nested model loop, so it is slower.</li></ul></div>
+      <div class="good"><h3>After: one agent loop</h3><ul><li>One clear system prompt, 4-5 thin data tools, firm output guardrails.</li><li>The agent sees every earlier step, so it connects them.</li><li>One customer measured a roughly 2x faster runtime with the single loop.</li></ul></div>
+    </div>
+    <p class="note">Subagents still have a place. Keep one when a single loop gets measurably worse from context bloat, when tasks must run in parallel with fresh context windows you can throw away, or when one agent picks the wrong tools or has conflicting instructions.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: from many subagents to one loop</h2>
+    <ol class="steps">
+      <li>
+        <h3>Load details only when needed</h3>
+        <p>The key technique is <b>progressive disclosure</b>. The agent first sees only short descriptions of its skills and tools, and loads the full skill, or the full tool definition (with tool search), only when it needs it. So one agent can do many tasks without one giant system prompt, which was the main reason teams used subagents.</p>
+        <p>Anthropic cut Claude Code's system prompt for advanced models by over 80%, partly this way.</p>
+      </li>
+      <li>
+        <h3>Aim for this single loop design</h3>
+        <ul>
+          <li>One model and one context window run a tool loop. The harness (the code around the model) sets limits: turn and cost budgets, write gates.</li>
+          <li>Each turn, the model sends a batch of tool calls. The harness runs them in parallel and returns raw results.</li>
+          <li>The model writes its plan on the first turn and changes it as results arrive.</li>
+          <li>Procedures move into skills. Hard limits, like approval gates, move into tools.</li>
+        </ul>
+        <figure class="draw"><div class="dw"><div class="pr c2"><div class="pa"><p class="ph">Five layers around the model</p><div class="fl"><div class="n"><b>Orchestrator</b></div><div class="ar"></div><div class="n"><b>Intent classifier</b></div><div class="ar"></div><div class="n"><b>Fixed pipeline of five steps</b></div><div class="ar"></div><div class="n"><b>User groups</b></div><div class="ar"></div><div class="n"><b>Branches with advice</b></div></div></div><div class="pa good"><p class="ph">One loop</p><div class="bx dash"><div class="bt"><b>Checks on the output</b></div><div class="bi c1"><div class="lp"><div class="fl"><div class="n hot"><b>Model with a clear system prompt</b></div><div class="ar"></div><div class="n"><b>4 or 5 simple data tools</b></div></div><div class="bk"><em>Uses what it found</em></div></div></div></div></div></div></div><figcaption>Many teams build five layers to guide the model. Today's models do this routing by themselves, so try one loop first.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/building-agents-when-to-fold-subagents-into-your-main-agent-loop">original article on claude.com</a></cite></figcaption></figure>
+      </li>
+      <li>
+        <h3>If you keep several agents, split by context</h3>
+        <p>Do not split agents by problem type (one writes, one tests, one reviews). Each handoff loses detail, like a "telephone game". Give a subagent work that needs little from the rest of the system and returns a short result, like an independent research path or black-box checking.</p>
+        <figure class="draw"><div class="dw"><div class="pr c2"><div class="pa"><p class="ph">Split by job</p><div class="fl"><div class="n"><b>Agent 1 writes the feature</b></div><div class="ar"><em>hands over</em></div><div class="n"><b>Agent 2 writes the tests</b></div><div class="ar"><em>hands over</em></div><div class="n"><b>Agent 3 reviews</b></div></div></div><div class="pa good"><p class="ph">Split by context</p><div class="fl"><div class="n hot"><b>Agent 1 writes the feature and its tests</b></div><div class="ar"></div><div class="n"><b>Agent 2 only runs the tests</b></div></div></div></div></div><figcaption>Every hand-over loses the reasons behind the code. Keep work together when it needs the same knowledge.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/building-agents-when-to-fold-subagents-into-your-main-agent-loop">original article on claude.com</a></cite></figcaption></figure>
+      </li>
+      <li>
+        <h3>Build task-completion evals first</h3>
+        <p>An <b>eval</b> is a test set that scores your agent. Start with one shared end-to-end set owned by a central team, plus small sets shipped with each skill. Grade the final answer against a rubric. Also check routing: did it pick the right subagent, or, after folding, load the right skill or tool?</p>
+      </li>
+      <li>
+        <h3>Reduce subagents in three ways</h3>
+        <p><b>Merge</b> specialists that chain on each other's output or touch the same data. <b>Call them as tools</b>, so the main agent keeps talking to the user. <b>Fold them in</b>: turn prompts into skills and API calls into MCP tools. Start with the most-used subagent.</p>
+        <figure class="draw"><div class="dw"><div class="fl h"><div class="n"><b>Merge</b><span>Join subagents that need the same context</span></div><div class="ar"></div><div class="n"><b>Call as a tool</b><span>The rest return a result, and the main agent keeps the talk</span></div><div class="ar"></div><div class="n hot"><b>Fold in</b><span>Their prompts become skills, their API calls become tools</span></div></div></div><figcaption>Three steps from many agents to one. You can stop after any of them.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/building-agents-when-to-fold-subagents-into-your-main-agent-loop">original article on claude.com</a></cite></figcaption></figure>
+      </li>
+      <li>
+        <h3>Compare which tasks flipped, not just the score</h3>
+        <p>On a sample support agent, folding one subagent in lowered latency but broke a passing task: the main agent used the order lookup tool and answered alone, without asking the shipping specialist for the delivery date. It broke in only one run out of two, so run each task more than once.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>Fewer subagents, not zero</h3><p>Keep them for context bloat, parallel work or tool confusion. Fold the rest in.</p></li>
+      <li><h3>Shared context beats summaries</h3><p>An agent that saw each step connects them better than one reading summaries.</p></li>
+      <li><h3>Group tools by user intent</h3><p>Not one tool per API. Past 30-50 tool definitions in the system prompt, tool choice tends to get worse.</p></li>
+      <li><h3>One small team owns quality</h3><p>Teams own skills and tools. A small central team owns the system prompt and vets everything new.</p></li>
+      <li><h3>Measure, change one thing, keep what holds up</h3><p>Architectures change as models improve. This rule does not.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: tools from the migration kit</h2>
+    <p class="ex-intro">Anthropic's migration kit (github.com/anthropics/single-agent-loop-kit) chains these Claude API skills into one guided workflow. It has a demo you can try on a mock system first.</p>
+    <div class="code"><span class="lbl">Claude API skills named in the article</span><pre><code>/claude-api build-eval      # first end-to-end eval, or small per-skill evals
+/claude-api prompt-audit    # flag rules written for older models, propose a diff
+/claude-api hillclimb       # improve skill and tool descriptions against an eval
+/claude-api cost-optimize   # find savings: caching, fewer tokens, effort, model</code></pre></div>
+    <div class="code"><span class="lbl">Example scenario: a rule moved into a tool</span><pre><code>Situation: tool Y needs the output of tool X.
+Move the rule into the tool: Y's tool checks for X's output.
+If it is missing, Y returns an instruction the model can act on.
+Permissions work the same way: each tool checks what this
+user may see or do, and returns a plain refusal the model
+can read. So one loop serves users with different access.</code></pre></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Where should each piece go?</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Piece of the old subagent</th><th>Goes into</th><th>Use it when</th></tr></thead>
+      <tbody>
+        <tr><td>Steps, rules, judgment calls</td><td>Skill</td><td>The agent needs to know how a team does its work</td></tr>
+        <tr><td>Actions, live data, fixed-shape results</td><td>MCP tool</td><td>The agent must act or read from a live system</td></tr>
+        <tr><td>Policies, metric definitions, product specs</td><td>Knowledge base (search tool or skill reference file)</td><td>The agent needs it only some of the time</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>Write 10 golden examples for your app's agent and grade its final answers against a simple rubric.</li>
+        <li>If you have subagents, fold the most-used one into a skill plus tools. Run each test twice and compare which tasks flipped.</li>
+        <li>Run <code>/claude-api prompt-audit</code> on your system prompt to find rules written for older models.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Subagent</dt><dd>A helper agent with its own context window, tools and instructions, run by a coordinator.</dd></div>
+        <div><dt>Progressive disclosure</dt><dd>Show short descriptions first. Load the full skill or tool only when needed.</dd></div>
+        <div><dt>Harness</dt><dd>The code around the model that runs tools and sets limits like budgets.</dd></div>
+        <div><dt>Eval</dt><dd>A test set that scores how well your agent does its tasks.</dd></div>
+        <div><dt>DRI</dt><dd>Directly responsible individual: the one person who owns a skill or tool.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="the-advisor-strategy.html"><small>Previous: note 46</small><b>The advisor strategy</b></a><a class="next" href="async-tools.html"><small>Next: note 48</small><b>Async tools for agents</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scaling CI for agents</title>
+<meta name="description" content="How Anthropic scaled test selection after CI jobs grew 25x, and why you should design for the exponential.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/agentic-coding-is-straining-ci-heres-how-we-scaled-test-impact-analysis-at-anthropic.html">
+<meta property="og:title" content="Scaling CI for agents">
+<meta property="og:description" content="How Anthropic scaled test selection after CI jobs grew 25x, and why you should design for the exponential.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/agentic-coding-is-straining-ci-heres-how-we-scaled-test-impact-analysis-at-anthropic.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="agentic-coding-is-straining-ci-heres-how-we-scaled-test-impact-analysis-at-anthropic">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 88 of 100, part 9: Lessons from real teams</span>
+  <span class="tag">Teams &amp; case studies</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Agentic coding is straining CI. Here's how we scaled test impact analysis at Anthropic</h1>
+      <p class="lede">At Anthropic, Claude writes 80% of the code, and CI jobs (the automatic builds and tests on each change) grew <b>25x in six months</b>. The service that picks which tests to run almost broke. Three quick patches bought less and less time, until a <b>full redesign</b> fixed it. The lesson: <b>plan for exponential growth</b>.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/agentic-coding-is-straining-ci-heres-how-we-scaled-test-impact-analysis-at-anthropic">Agentic coding is straining CI. Here's how we scaled test impact analysis at Anthropic</a>, September 14, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>Patch 1: bigger machine</b><span>Double the cores. Lasted 70 days.</span></li>
+        <li><b>Patch 2: sharding</b><span>One worker per package. Lasted 29 days.</span></li>
+        <li><b>Patch 3: daily restarts</b><span>Free the memory. Lasted less than a day.</span></li>
+        <li class="hot"><b>Redesign</b><span>Stateless workers and a shared journal. Stable since.</span></li>
+      </ol>
+      <figcaption>Each quick fix bought less time than the last, because the load grew exponentially.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>Anthropic engineers now ship 8x as much code per quarter as in 2021-2025. Claude writes 80% of it and helps review PRs. Tests grew 10x, and Claude prefers small PRs, so CI runs pile up, even at night and on weekends.</p>
+    <p>When writing and reviewing code get faster, the pressure moves to CI. If your team uses agents, the same will likely happen to you. The good news: the same agents make a full redesign much faster to build. This one took one engineer three weeks; a year ago it would have taken about a quarter.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: one process holds everything</h3><ul><li>One listener process keeps every test's history in memory.</li><li>To scale: bigger machine, then shards, then restarts.</li><li>A backlog built up most days and grew week over week.</li></ul></div>
+      <div class="good"><h3>After: stateless workers</h3><ul><li>Any listener worker handles any result and writes it to a journal outside the process.</li><li>To scale: add another listener.</li><li>After cutover and tuning, the backlog stayed flat.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: from overload to redesign</h2>
+    <ol class="steps">
+      <li>
+        <h3>The bottleneck moves downstream</h3>
+        <p>First, writing code was the slow step. With agents writing code, review became the slow step. Now agents help review too, so CI is the slow step.</p>
+        <figure class="draw"><div class="dw"><div class="tb c4"><table><thead><tr><th>Stage</th><th>Before agents</th><th>Agents write</th><th>Agents also review</th></tr></thead><tbody><tr><th>Build</th><td class="hl">Slowest</td><td>Fast</td><td>Fast</td></tr><tr><th>PR review</th><td>Fine</td><td class="hl">Slowest</td><td>Fast</td></tr><tr><th>CI</th><td>Fine</td><td>Fine</td><td class="hl">Slowest</td></tr></tbody></table></div></div><figcaption>Make one stage faster, and the next one becomes the narrow point. At Anthropic CI got 25 times the jobs in six months.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/agentic-coding-is-straining-ci-heres-how-we-scaled-test-impact-analysis-at-anthropic">original article on claude.com</a></cite></figcaption></figure>
+      </li>
+      <li>
+        <h3>How test selection works</h3>
+        <p>Running every test on every change gets slow, expensive and unreliable. Agents also work better with a specific, valid set of tests. So Anthropic uses <b>test impact analysis</b>: a service that picks which tests run on each change, based on past results and which packages changed. It has two parts:</p>
+        <ul>
+          <li>A <b>listener</b> records the test results from every CI run.</li>
+          <li>A <b>selector</b> reads that history and picks the tests for each new PR.</li>
+        </ul>
+        <p>If the listener falls behind, the selector uses old data. 20 minutes of lag can mean tens of thousands of missed test updates: a fixed test does not run, or a flaky test blocks merges. And the listener was one process (one writer kept each test's history in order), so it could not be split across machines.</p>
+      </li>
+      <li>
+        <h3>Three patches, each shorter</h3>
+        <p><b>Patch 1</b> (October): double the cores. <b>Patch 2</b> (February): the listener only needed one writer per <i>package</i>, so Claude wrote code to give each package its own shard and worker. <b>Patch 3</b> (March): the process hit its memory limit by mid-afternoon most weekdays, so they restarted it daily. Restarts made it fall further behind, and when the lag passed an hour, many results were lost.</p>
+        <figure class="draw"><div class="dw"><div class="bars"><h4>How long each quick fix lasted</h4><div class="row"><span>Patch 1</span><div><i style="--w:77.8%"></i><b>about 10 weeks</b></div></div><div class="row"><span>Patch 2</span><div><i style="--w:32.2%"></i><b>29 days</b></div></div><div class="row"><span>Daily restarts</span><div><i style="--w:0.9%"></i><b>less than 1 day</b></div></div></div></div><figcaption>The same kind of fix bought less time with every round. That was the sign to change the design.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/agentic-coding-is-straining-ci-heres-how-we-scaled-test-impact-analysis-at-anthropic">original article on claude.com</a></cite></figcaption></figure>
+        <p class="seen"><b>In the article's picture:</b> the listener's memory. Many spikes reach the dashed line, the memory limit. Marker 1: daily restarts begin. Marker 2: the last out-of-memory kill. <a href="https://claude.com/resources/articles/agentic-coding-is-straining-ci-heres-how-we-scaled-test-impact-analysis-at-anthropic">See it in the article</a></p>
+      </li>
+      <li>
+        <h3>Claude as the on-call partner</h3>
+        <p>The author kept a long-running session in an internal version of Claude Tag to watch the service. When listener lag passed 50,000 jobs, Claude pinged him and continued the conversation, with months of context. Claude often argued for an overhaul; the team usually chose another patch.</p>
+        <p class="seen"><b>In the article's picture:</b> the real conversation (with redactions). Claude ranks fixes from simplest to most correct: restart the pod now (buys about 14-20 hours), or evict cold shards as the real fix. The next afternoon, the same problem is back. <a href="https://claude.com/resources/articles/agentic-coding-is-straining-ci-heres-how-we-scaled-test-impact-analysis-at-anthropic">See it in the article</a></p>
+      </li>
+      <li>
+        <h3>The redesign: move the state out</h3>
+        <p>They took Claude's advice and gave the service an in-memory data store. Any listener worker processes any result, appends it to a <b>journal</b> in the store, and moves on, holding nothing in memory. It is <b>stateless</b>, so you can add workers. A small separate process rolls the journal into per-test history every few seconds, and the selector looks it up fast. It costs more to run, but it is easy to scale and to profile. Claude did most of the tuning (journal size, number of workers) on its own.</p>
+        <figure class="draw"><div class="dw"><div class="pr c2"><div class="pa"><p class="ph">Old design</p><div class="fl"><div class="n"><b>CI jobs finish</b></div><div class="ar"></div><div class="n off"><b>One listener</b><span>Holds every test's history in its memory</span></div><div class="ar"></div><div class="n"><b>Picks the tests to run</b></div></div></div><div class="pa good"><p class="ph">New design</p><div class="fl"><div class="n"><b>CI jobs finish</b></div><div class="ar"></div><div class="n"><b>Many listeners</b><span>Hold nothing</span></div><div class="ar"></div><div class="n hot"><b>A journal outside</b><span>Keeps every test's history</span></div><div class="ar"></div><div class="n"><b>Picks the tests to run</b></div></div></div></div></div><figcaption>With the old design you can only buy a bigger machine. With the new one you add one more listener.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/agentic-coding-is-straining-ci-heres-how-we-scaled-test-impact-analysis-at-anthropic">original article on claude.com</a></cite></figcaption></figure>
+        <p class="seen"><b>In the article's picture:</b> before the redesign, the backlog of unprocessed results spiked every day, up to about 2.5 million. The redesign shipped May 9 and was tuned by May 14. After that, the line is almost flat. <a href="https://claude.com/resources/articles/agentic-coding-is-straining-ci-heres-how-we-scaled-test-impact-analysis-at-anthropic">See it in the article</a></p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>Plan for the exponential</h3><p>Assume 25x load within two quarters. Design v0 for 10-20x the scale you see, if your budget allows.</p></li>
+      <li><h3>Patches buy less time now</h3><p>Bigger machines, sharding and restarts still work, but for a shorter time than a year ago.</p></li>
+      <li><h3>Redesigns are cheaper now</h3><p>With Claude writing code, a full overhaul took three weeks instead of about a quarter.</p></li>
+      <li><h3>Keep state out of the process</h3><p>Avoid single-instance critical services you cannot measure.</p></li>
+      <li><h3>Give Claude eyes and ears</h3><p>Instrument services so Claude can find and fix problems. Check that CI jobs in equal jobs out.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: the quick fix and the real fix</h2>
+    <p class="ex-intro">The first command is from the Claude conversation in the article. The prompt below it is my wording of the monitoring setup the author describes.</p>
+    <div class="code"><span class="lbl">Quick fix Claude suggested (buys about 14-20 hours)</span><pre><code>kubectl rollout restart deployment/[listener]</code></pre></div>
+    <div class="code"><span class="lbl">Example prompt: a long-running monitoring session</span><pre><code>Watch the test selection listener. If its lag goes over
+50,000 jobs, ping me and we continue from where we left off.
+Remember what we already tried. Rank fixes from simplest
+to most correct.</code></pre></div>
+    <div class="code"><span class="lbl">Example scenario: the new data flow</span><pre><code>CI job finishes -> result event on a queue
+any listener worker -> append result to the journal
+                       (in-memory store), keep nothing
+consumer (every few seconds) -> roll journal into per-test history
+selector -> look up history, pick tests for each PR
+Need more capacity? -> add a listener worker</code></pre></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>What grew at Anthropic</h2>
+    <div class="chart"><h3>CI jobs grew much faster than code or tests</h3>
+      <div class="row"><span>Code shipped per engineer per quarter</span><i style="--w:32%"></i><b>8x</b></div>
+      <div class="row"><span>Number of tests</span><i style="--w:40%"></i><b>10x</b></div>
+      <div class="row hl"><span>CI jobs (in six months)</span><i style="--w:100%"></i><b>25x</b></div>
+      <p class="cap">Redrawn from numbers in the article. Code is compared with 2021-2025; CI jobs grew over six months.</p></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>Count your CI runs per week for the last few months. Is the curve bending upward since you started using agents?</li>
+        <li>Find one service in your app that keeps all its state in one process, and note what would break at 25x load.</li>
+        <li>Add one simple metric Claude can read: jobs in versus jobs out.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>CI</dt><dd>Continuous integration: automatic builds and tests that run on every change.</dd></div>
+        <div><dt>Test impact analysis</dt><dd>Choosing which tests to run for a change, instead of running all of them.</dd></div>
+        <div><dt>Sharding</dt><dd>Splitting data or work into parts, each handled by its own worker.</dd></div>
+        <div><dt>Stateless</dt><dd>A process that keeps no data in memory between tasks, so you can run many copies.</dd></div>
+        <div><dt>Horizontal scaling</dt><dd>Handling more load by adding more machines or workers, not bigger ones.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="ai-ci-cd-on-call.html"><small>Previous: note 87</small><b>Claude on-call for CI</b></a><a class="next" href="our-prs-doubled-every-45-days.html"><small>Next: note 89</small><b>Scaling code review</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

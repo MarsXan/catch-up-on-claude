@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Connector dashboards</title>
+<meta name="description" content="A new dashboard shows how your connector performs across Claude products, and you can submit MCP servers to the directory in Claude.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/observability-for-developers-building-connectors.html">
+<meta property="og:title" content="Connector dashboards">
+<meta property="og:description" content="A new dashboard shows how your connector performs across Claude products, and you can submit MCP servers to the directory in Claude.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/observability-for-developers-building-connectors.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="observability-for-developers-building-connectors">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 33 of 100, part 3: Skills, plugins and MCP</span>
+  <span class="tag">Skills, plugins &amp; MCP</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Observability for developers building connectors</h1>
+      <p class="lede">A connector lets Claude use another app or service. Connectors are built as MCP servers. If you publish one in Claude's connector directory, you now get a <b>dashboard that shows how it performs</b> across Claude products. You can also <b>submit your server to the directory from inside Claude</b>.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/observability-for-developers-building-connectors">Observability for developers building connectors</a>, June 8, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>Build</b><span>Make an MCP server that offers tools to Claude.</span></li>
+        <li><b>Submit</b><span>Send it to the directory directly in Claude.</span></li>
+        <li><b>Publish</b><span>Join over 300 third-party connectors used by millions daily.</span></li>
+        <li class="hot"><b>Monitor</b><span>Watch adoption, errors, latency and usage by product.</span></li>
+      </ol>
+      <figcaption>Publishing is not the end: the dashboard tells you what to fix next.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>When you ship a connector, many people use it inside different Claude products: the Claude app, Claude Code, Cowork and more. When a user says "it is flaky", you need to know which tool fails, how often, and where. That kind of insight is called <b>observability</b>: seeing what your software does in real use.</p>
+    <p>With this update, published connectors in the directory get a dashboard with that view, built into Claude. Submitting a new server to the directory also moves into Claude itself. The dashboard is in public beta.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: publish and guess</h3><p>Your connector is live, but there is no built-in dashboard for it. A user reports a problem and you test each tool by hand, not knowing if it is errors, slow replies, or one product only.</p></div>
+      <div class="good"><h3>After: publish and measure</h3><p>The dashboard shows active users, tool calls, health score, error rates and latency, with a <b>per-tool error breakdown</b> and a split by Claude product. You fix the tool that fails most first.</p></div>
+    </div>
+    <p class="note">You need Admin or Owner access on a Team or Enterprise plan to see the dashboard. On Enterprise, Owners can delegate access with a custom role that has the Directory management or Libraries permission.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: from MCP server to measured connector</h2>
+    <ol class="steps">
+      <li>
+        <h3>Build your connector on MCP</h3>
+        <p>Connectors are built on the <b>Model Context Protocol (MCP)</b>, an open standard for giving AI models tools and data. Your MCP server offers tools; each time Claude uses one, that is a <b>tool call</b>.</p>
+      </li>
+      <li>
+        <h3>Submit it to the directory in Claude</h3>
+        <p>The directory lists over 300 third-party connectors, used by millions of people every day. You can now submit your MCP server directly in Claude, instead of through a separate process.</p>
+      </li>
+      <li>
+        <h3>Open the dashboard</h3>
+        <p>In Claude, go to <b>Organization settings, then Directory</b>. Each published connector has its own page with its review state, health and metrics.</p>
+      </li>
+      <li>
+        <h3>Read the three kinds of numbers</h3>
+        <ul>
+          <li><b>Adoption:</b> active users, total tool calls and your directory rank over time.</li>
+          <li><b>Errors and latency:</b> health score, error rates and latency (response time), with errors broken down per tool.</li>
+          <li><b>Usage by product:</b> tool calls compared across Claude, Claude Code, Cowork and more.</li>
+        </ul>
+        <p class="seen"><b>In the article's picture:</b> a sample page for "Acme MCP" (the data is illustrative). Top: review state and health. Middle: rank, active users, tool calls and error rate, with error names. Bottom: calls, error rate and latency for each Claude product. <a href="https://claude.com/resources/articles/observability-for-developers-building-connectors">See it in the article</a></p>
+      </li>
+      <li>
+        <h3>Fix what the numbers point to</h3>
+        <p>The per-tool error breakdown points to the failing tool. The product split shows where users really engage, so you know which product to test first.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>A dashboard for every published connector</h3><p>Adoption, health, errors and latency, across Claude products.</p></li>
+      <li><h3>Per-tool errors</h3><p>You see which tool fails, not just that something fails.</p></li>
+      <li><h3>Usage by product</h3><p>Compare Claude, Claude Code, Cowork and more to see where people use you.</p></li>
+      <li><h3>Submit in the app</h3><p>MCP servers can now be sent to the directory from inside Claude.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: reading the sample dashboard</h2>
+    <p class="ex-intro">The numbers below come from the article's illustrative screenshot. They show how to read the page, not real results.</p>
+    <div class="code"><span class="lbl">Example scenario: a weekly connector check</span><pre><code>Health:        Healthy, 2.1% disconnect rate (30 days)
+Active users:  482,913 in 30 days
+Error rate:    3.6% in 30 days
+               errors seen: UpstreamHttpError400, RemoteProtocolError
+
+By product (7 days)   Error rate   p50        p99
+Claude                4.0%         1,420 ms   9,204 ms
+Claude Code           5.9%         1,688 ms   6,022 ms
+Claude Cowork         4.5%         1,512 ms   11,360 ms
+
+What to do: Claude Code has the highest error rate (shown in red),
+so check the failing tool there first. Cowork has the slowest
+p99, so look at the slowest requests next.</code></pre></div>
+    <p>A <b>p50</b> latency means half of the calls were faster than this. A <b>p99</b> means 99 of 100 calls were faster, so it shows your worst cases.</p>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>If you have an MCP server, read the submission guide at claude.com/docs/connectors/building/submission.</li>
+        <li>Check your access: Admin or Owner on a Team or Enterprise plan, under Directory in Organization settings.</li>
+        <li>After you publish, check the per-tool error breakdown each week and fix the worst tool.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Connector</dt><dd>A link that lets Claude use another tool or service.</dd></div>
+        <div><dt>MCP</dt><dd>Model Context Protocol, the standard connectors are built on.</dd></div>
+        <div><dt>Observability</dt><dd>Being able to see what your software does in real use.</dd></div>
+        <div><dt>Latency</dt><dd>How long a call takes to answer.</dd></div>
+        <div><dt>Health score</dt><dd>A quick summary of whether your connector is working well.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="interactive-connectors-full-tool.html"><small>Previous: note 32</small><b>Interactive connectors in Claude</b></a><a class="next" href="getting-started-with-loops.html"><small>Next: note 34</small><b>Loop engineering basics</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

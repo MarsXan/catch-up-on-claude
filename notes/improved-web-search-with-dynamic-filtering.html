@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Web search dynamic filtering</title>
+<meta name="description" content="See how Claude writes code to filter web results before reading them, the benchmark gains, and the API request to use it.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/improved-web-search-with-dynamic-filtering.html">
+<meta property="og:title" content="Web search dynamic filtering">
+<meta property="og:description" content="See how Claude writes code to filter web results before reading them, the benchmark gains, and the API request to use it.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/improved-web-search-with-dynamic-filtering.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="improved-web-search-with-dynamic-filtering">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 51 of 100, part 5: Building your own agents</span>
+  <span class="tag">Claude Platform &amp; API</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Increase web search accuracy and efficiency with dynamic filtering</h1>
+      <p class="lede">New versions of Claude's web search and web fetch tools let Claude <b>write and run code to filter search results</b> before they enter its memory for the task. Less noise means better answers: on two benchmarks, accuracy rose <b>11% on average with 24% fewer input tokens</b>. It is on by default with the new tool versions.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/improved-web-search-with-dynamic-filtering">Increase web search accuracy and efficiency with dynamic filtering</a>, February 17, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>Search</b><span>Claude sends a query and gets results and web pages back.</span></li>
+        <li class="hot"><b>Filter with code</b><span>Claude writes and runs code that keeps only the relevant parts.</span></li>
+        <li><b>Load what matters</b><span>Only the filtered data enters the context window.</span></li>
+        <li><b>Answer</b><span>Claude reasons over clean data instead of raw HTML.</span></li>
+      </ol>
+      <figcaption>Filter first, think second: less noise in context gives better answers and uses fewer tokens.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>Web search uses a lot of tokens. With a basic search tool, an agent makes a query, pulls the results into its context window (the text it can see at once), fetches full HTML pages from several websites, and then reasons over all of it. Much of that text is menus, ads and unrelated paragraphs. This irrelevant text <b>makes the answer worse</b>, and you pay for every token of it.</p>
+    <p>Anthropic had already seen that letting Claude process data with code works well in other agent tasks. Now the same idea is built into web search and web fetch. If your app has an agent that researches things online, switching to the new tool versions can make it more accurate.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: read everything, then think</h3><p>Claude loads full search results and whole HTML pages into context, then tries to find the answer inside all that text. On BrowseComp, Sonnet 4.6 scored 33.3% and Opus 4.6 scored 45.3%.</p></div>
+      <div class="good"><h3>After: filter with code, then think</h3><p>Claude writes code to parse and filter the results, and only the useful parts reach its context. On BrowseComp, Sonnet 4.6 rose to 46.6% and Opus 4.6 to 61.6%. Across both benchmarks: +11% on average, 24% fewer input tokens.</p></div>
+    </div>
+    <p class="note">Fewer input tokens does not always mean a lower bill. The code Claude writes also costs tokens. Price-weighted tokens went down for Sonnet 4.6 but up for Opus 4.6. Test with your own queries.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: from noisy pages to a filtered answer</h2>
+    <ol class="steps">
+      <li>
+        <h3>The tools write code to post-process results</h3>
+        <p>When Claude uses the new web search and web fetch tools, it automatically writes and executes code on the query results. Instead of reasoning over full HTML files, it filters the results <b>before</b> loading them into context. It keeps what is relevant and drops the rest.</p>
+        <p>This is the same technique behind two existing API tools: <b>code execution</b> (a sandbox where Claude runs code) and <b>programmatic tool calling</b> (running several tool calls inside code, so in-between results stay out of context).</p>
+      </li>
+      <li>
+        <h3>Test 1, BrowseComp: find one hard answer</h3>
+        <p>BrowseComp checks if an agent can move through many websites to find one piece of information that is deliberately hard to find. The test used Sonnet 4.6 and Opus 4.6 with and without dynamic filtering, and no other tools.</p>
+        <figure class="draw"><div class="dw"><div class="tb c3"><table><thead><tr><th>With filtering</th><th>Sonnet 4.6</th><th>Opus 4.6</th></tr></thead><tbody><tr><th>BrowseComp: score</th><td>33.3% to 46.6%</td><td>45.3% to 61.6%</td></tr><tr><th>BrowseComp: input tokens</th><td>32.2% fewer</td><td>15.4% fewer</td></tr><tr><th>BrowseComp: total cost</th><td>3.2% less</td><td>5.9% more</td></tr><tr><th>DeepsearchQA: score</th><td>52.6% to 59.4%</td><td>69.8% to 77.3%</td></tr><tr><th>DeepsearchQA: input tokens</th><td>42.1% fewer</td><td>8.6% fewer</td></tr><tr><th>DeepsearchQA: total cost</th><td>14.9% less</td><td>18.6% more</td></tr></tbody></table></div></div><figcaption>Two web research tests, when Claude filters pages with code before it reads them. Answers got better for both models. The total cost fell for Sonnet but rose for Opus, because the filter code costs tokens too.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/improved-web-search-with-dynamic-filtering">original article on claude.com</a></cite></figcaption></figure>
+      </li>
+      <li>
+        <h3>Test 2, DeepsearchQA: find many answers</h3>
+        <p>DeepsearchQA gives research questions that have many correct answers, and the agent must find all of them. It tests careful, multi-step search planning. The score is <b>F1</b>, which balances precision (are the answers right?) and recall (did it find them all?). Sonnet 4.6 went from 52.6% to 59.4%, and Opus 4.6 from 69.8% to 77.3%.</p>
+        
+      </li>
+      <li>
+        <h3>Check the cost on your own queries</h3>
+        <p>Token costs depend on how much filtering code the model has to write. Because cost went down for Sonnet 4.6 but up for Opus 4.6, the article recommends testing the tool on a representative set of the web search queries your agent will really see in production.</p>
+      </li>
+      <li>
+        <h3>A real user: Quora's Poe</h3>
+        <p>Poe by Quora gives millions of users access to over 200 models. In its own tests against other top models, Opus 4.6 with dynamic filtering had "the highest accuracy". They describe it as behaving like a researcher: it writes Python to parse, filter and cross-reference results, instead of reasoning over raw HTML.</p>
+      </li>
+      <li>
+        <h3>Turn it on</h3>
+        <p>Dynamic filtering is <b>on by default</b> when you use the new tool versions, <code>web_search_20260209</code> and <code>web_fetch_20260209</code>, with Sonnet 4.6 or Opus 4.6 on the Claude API. For complex searches, like sifting through technical documentation or verifying citations, the article says to expect gains similar to the benchmark results.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>Raw web pages are noisy</h3><p>Irrelevant text in context lowers answer quality and wastes tokens.</p></li>
+      <li><h3>Code filters before Claude reads</h3><p>The new tools write and run code to keep only what is relevant.</p></li>
+      <li><h3>Better on both tests</h3><p>Average +11% performance and 24% fewer input tokens across BrowseComp and DeepsearchQA.</p></li>
+      <li><h3>Measure your own cost</h3><p>Cost fell for Sonnet 4.6 and rose for Opus 4.6. Test with real queries from your app.</p></li>
+      <li><h3>Five more tools are now generally available</h3><p>Code execution, memory, programmatic tool calling, tool search and tool use examples.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: the API request</h2>
+    <p class="ex-intro">This request comes from the article. Using the new tool types is enough; dynamic filtering is on by default.</p>
+    <div class="code"><span class="lbl">Request body from the article</span><pre><code>{
+  "model": "claude-opus-4-6",
+  "max_tokens": 4096,
+  "tools": [
+    {
+      "type": "web_search_20260209",
+      "name": "web_search"
+    },
+    {
+      "type": "web_fetch_20260209",
+      "name": "web_fetch"
+    }
+  ],
+  "messages": [
+    {
+      "role": "user",
+      "content": "Search for the current prices of AAPL and GOOGL, then calculate which has a better P/E ratio."
+    }
+  ]
+}</code></pre></div>
+    <h3>Also now generally available</h3>
+    <div class="scroll"><table>
+      <thead><tr><th>Tool</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td>Code execution</td><td>A sandbox where agents run code during a conversation to filter context, analyze data or calculate.</td></tr>
+        <tr><td>Memory</td><td>Stores and retrieves information across conversations in a persistent file directory.</td></tr>
+        <tr><td>Programmatic tool calling</td><td>Runs multi-tool workflows in code, keeping in-between results out of context.</td></tr>
+        <tr><td>Tool search</td><td>Finds tools in large libraries without loading every definition into context.</td></tr>
+        <tr><td>Tool use examples</td><td>Sample tool calls inside your tool definitions, to show usage and reduce parameter errors.</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>The numbers, before and after filtering</h2>
+    <div class="chart"><h3>Opus 4.6 with filtering scored highest on both benchmarks</h3>
+      <div class="row"><span>BrowseComp, Sonnet 4.6, without</span><i style="--w:43%"></i><b>33.3%</b></div>
+      <div class="row"><span>BrowseComp, Sonnet 4.6, with</span><i style="--w:60%"></i><b>46.6%</b></div>
+      <div class="row"><span>BrowseComp, Opus 4.6, without</span><i style="--w:59%"></i><b>45.3%</b></div>
+      <div class="row"><span>BrowseComp, Opus 4.6, with</span><i style="--w:80%"></i><b>61.6%</b></div>
+      <div class="row"><span>DeepsearchQA F1, Sonnet 4.6, without</span><i style="--w:68%"></i><b>52.6%</b></div>
+      <div class="row"><span>DeepsearchQA F1, Sonnet 4.6, with</span><i style="--w:77%"></i><b>59.4%</b></div>
+      <div class="row"><span>DeepsearchQA F1, Opus 4.6, without</span><i style="--w:90%"></i><b>69.8%</b></div>
+      <div class="row hl"><span>DeepsearchQA F1, Opus 4.6, with</span><i style="--w:100%"></i><b>77.3%</b></div>
+      <p class="cap">Redrawn from numbers in the article. The article's own charts show only the changes, not these totals.</p></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>If your app has a search agent, switch it to <code>web_search_20260209</code> and <code>web_fetch_20260209</code>.</li>
+        <li>Collect 10-20 real queries from your app and compare accuracy and cost before and after, per model.</li>
+        <li>If your agent loads big tool lists or big data, read about tool search and programmatic tool calling.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Dynamic filtering</dt><dd>Claude writes code to cut search results down before reading them.</dd></div>
+        <div><dt>Context window</dt><dd>The text Claude can see and use at one time, counted in tokens.</dd></div>
+        <div><dt>Input tokens</dt><dd>The tokens you send into the model, including search results it reads.</dd></div>
+        <div><dt>Price-weighted tokens</dt><dd>Token use adjusted for price, since different token types cost different amounts.</dd></div>
+        <div><dt>F1 score</dt><dd>One number that balances correct answers (precision) and complete answers (recall).</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="best-practices-for-computer-and-browser-use-with-claude.html"><small>Previous: note 50</small><b>Computer use best practices</b></a><a class="next" href="how-anthropics-engineers-turn-ideas-into-ai-agents.html"><small>Next: note 52</small><b>From agent idea to production</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Code Review is GA</title>
+<meta name="description" content="Code Review is out of preview for Team and Enterprise: about 3x faster, clearer findings, and a depth you choose per repository.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/code-review-is-now-generally-available.html">
+<meta property="og:title" content="Code Review is GA">
+<meta property="og:description" content="Code Review is out of preview for Team and Enterprise: about 3x faster, clearer findings, and a depth you choose per repository.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/code-review-is-now-generally-available.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="code-review-is-now-generally-available">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 40 of 100, part 4: Loops, review and shipping</span>
+  <span class="tag">Claude Code</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Code Review is now generally available</h1>
+      <p class="lede">Code Review is a Claude Code feature that reads your pull requests (PRs) and points out bugs before they reach production. It is now out of research preview for <b>Claude Team and Enterprise</b> plans. Most reviews now finish in <b>6-10 minutes</b>, about 3x faster than before, and admins can pick <b>how deep</b> each repository gets reviewed.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/code-review-is-now-generally-available">Code Review is now generally available</a>, October 15, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>Admin turns it on</b><span>Enable Code Review in the Claude Code settings.</span></li>
+        <li><b>Install the GitHub App</b><span>Then select the repositories to review.</span></li>
+        <li><b>Pick a depth</b><span>Quick, Standard (the default) or Deep, for each repository.</span></li>
+        <li class="hot"><b>Reviews run on new PRs</b><span>Developers do nothing. No configuration needed.</span></li>
+      </ol>
+      <figcaption>An admin sets it up once, and after that every new PR gets a review automatically.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>Coding agents help teams write code much faster. But every change still has to be reviewed before it is merged, and review did not get faster. So review became the bottleneck: the slow step that holds everything else up.</p>
+    <p>Code Review came out as a research preview (an early test version). Teams said it caught real issues before a human reviewer looked at the PR. But they wanted three things: reviews that were <b>quieter</b>, <b>sized to each change</b>, and <b>faster</b>. Anthropic also runs Code Review on its own PRs, so it could see where reviews slowed its own engineers down. The general availability (GA) release answers those requests.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: research preview</h3><ul><li>A review took about 20 minutes.</li><li>The same kind of review for every repository.</li><li>Teams asked for quieter reviews.</li></ul></div>
+      <div class="good"><h3>After: generally available</h3><ul><li>Most reviews finish in 6-10 minutes, about 3x faster.</li><li>Admins choose Quick, Standard or Deep for each repository.</li><li>Each finding is short: the problem, what triggers it, and the fix.</li></ul></div>
+    </div>
+    <p class="note">Credits: some Claude Enterprise customers get $10,000 or more to try Code Review. Claim it before January 15, 2027, and use it within 30 days. The article has the terms.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: what changed and how to start</h2>
+    <ol class="steps">
+      <li>
+        <h3>Speed: about 3x faster</h3>
+        <p>In the preview, a review took about 20 minutes. Now most reviews finish in 6-10 minutes. That matters because a PR often waits for its review before anyone can merge it.</p>
+      </li>
+      <li>
+        <h3>Quality: more of the bugs that matter, said briefly</h3>
+        <p>Code Review now catches more of the bugs that would otherwise reach production. Each finding states three things in a few sentences: <b>the problem</b>, <b>what triggers it</b>, and <b>the fix</b>. You read less and still know what to do.</p>
+      </li>
+      <li>
+        <h3>Flexibility: a depth for each repository</h3>
+        <p>Admins choose one of three levels per repository: <b>Quick</b>, <b>Standard</b> (the default) or <b>Deep</b>. Routine codebases get a quick pass. The most critical ones get a deep review. Anthropic says every level still gives a high-quality review.</p>
+      </li>
+      <li>
+        <h3>Setup: one admin task, then automatic</h3>
+        <ul>
+          <li><b>Admins:</b> enable Code Review in the Claude Code admin settings, install the GitHub App, and select the repositories to review.</li>
+          <li><b>Developers:</b> nothing to set up. Reviews run automatically on every new PR.</li>
+        </ul>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>Review is the new bottleneck</h3><p>Agents write code fast. Code Review speeds up the step that did not get faster.</p></li>
+      <li><h3>About 3x faster</h3><p>From about 20 minutes in preview to 6-10 minutes for most reviews.</p></li>
+      <li><h3>Short, useful findings</h3><p>Problem, trigger, fix. Fewer words, more of the bugs that matter.</p></li>
+      <li><h3>Depth per repository</h3><p>Quick for routine code, Deep for critical code, Standard by default.</p></li>
+      <li><h3>Team and Enterprise only</h3><p>It is for Claude Team and Enterprise plans, and an admin must turn it on.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: setting depth for each repository</h2>
+    <p class="ex-intro">A small company has a payments service, a docs website and a few other repos. The repo names and the finding below are made up to show the steps from the article.</p>
+    <div class="code"><span class="lbl">Example scenario: admin setup</span><pre><code>Admin:     enable Code Review in Claude Code settings
+           install the GitHub App, select the repos
+Per repo:  payments-api     -> Deep       (a bug here costs money)
+           docs-site        -> Quick      (routine changes)
+           everything else  -> Standard   (the default)
+Developer: open a PR as usual. The review runs automatically.</code></pre></div>
+    <div class="code"><span class="lbl">Example scenario: the shape of one finding</span><pre><code>Problem:  the refund total can go below zero.
+Trigger:  a refund request for more than the original amount.
+Fix:      check the amount against the original charge before
+          saving the refund.</code></pre></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>The speed change in one picture</h2>
+    <div class="chart"><h3>Most reviews now finish about 3x faster</h3>
+      <div class="row"><span>Research preview</span><i style="--w:100%"></i><b>~20 min</b></div>
+      <div class="row hl"><span>Generally available</span><i style="--w:50%"></i><b>6-10 min</b></div>
+      <p class="cap">Redrawn from numbers in the article. The second bar shows the upper end, 10 minutes.</p></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>Check your plan first. Code Review is for Claude Team and Enterprise plans.</li>
+        <li>If you are the admin, enable it, install the GitHub App, and start with one repository.</li>
+        <li>Put the repo where a bug costs the most on Deep. Leave the rest on Standard and compare.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Pull request (PR)</dt><dd>A request to merge your code changes. People review it first.</dd></div>
+        <div><dt>Bottleneck</dt><dd>The slowest step, which holds up all the others.</dd></div>
+        <div><dt>Research preview</dt><dd>An early version for testing, before the full release.</dd></div>
+        <div><dt>General availability (GA)</dt><dd>The feature is fully released to eligible plans.</dd></div>
+        <div><dt>GitHub App</dt><dd>An add-on you install in GitHub, so Code Review can run on the repositories you select.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="preview-review-and-merge-with-claude-code.html"><small>Previous: note 39</small><b>Preview, review, merge</b></a><a class="next" href="introducing-claude-ship.html"><small>Next: note 41</small><b>Claude Ship for pull requests</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

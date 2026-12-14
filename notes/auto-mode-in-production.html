@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Auto mode in production</title>
+<meta name="description" content="See how Nuro, Gusto and Garner Health use Claude Code auto mode for speed while keeping guardrails in place.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/auto-mode-in-production.html">
+<meta property="og:title" content="Auto mode in production">
+<meta property="og:description" content="See how Nuro, Gusto and Garner Health use Claude Code auto mode for speed while keeping guardrails in place.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/auto-mode-in-production.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="auto-mode-in-production">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 21 of 100, part 2: Claude Code every day</span>
+  <span class="tag">Claude Code</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Running auto mode in production</h1>
+      <p class="lede">Auto mode is now the <b>default</b> in Claude Code. Instead of asking you to approve every command, a <b>classifier</b> (a model that sorts actions into safe or risky) checks each action and blocks the risky ones. Three companies show how they use it every day and <b>where they still take manual control</b>.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/auto-mode-in-production">Running auto mode in production</a>, August 7, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>Set guardrails</b><span>Deny the most dangerous commands, like recursive deletes, in settings.</span></li>
+        <li class="hot"><b>Run in auto mode</b><span>The classifier judges each action inside those guardrails.</span></li>
+        <li><b>Tune it</b><span>For example, never auto-approve Slack messages or emails.</span></li>
+        <li><b>Step out when stakes are high</b><span>Go back to manual for production infrastructure.</span></li>
+      </ol>
+      <figcaption>Auto mode removes the clicking, but you still choose the limits and the moments to take control.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>Coding agents face a trade-off between speed and safety. If you approve every command, a human stays in control, but when sessions run for hours or several run in parallel, you become the bottleneck. If you skip permission checks completely ("bypass permissions"), it is fast, but that is how <b>prompt injection</b> (hidden instructions in a file or web page), scope drift and the odd deleted production resource get through.</p>
+    <p>Auto mode closes most of that gap. In Anthropic's internal tests, the classifier caught more dangerous actions than developers clicking through prompts by hand, and it held up under outside red-teaming (experts trying to break it). Because sessions pause less, Claude now works <b>9x longer between interruptions</b> than under the old default.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: prompts or no protection</h3><ul><li>Engineers "babysit" approval prompts all day.</li><li>Teams hand-curate lists of allowed commands; piped commands get rejected.</li><li>Work stops when the engineer goes home.</li></ul></div>
+      <div class="good"><h3>After: auto mode with guardrails</h3><ul><li>Routine actions run; risky ones are blocked with an explanation.</li><li>Cross-repo and unattended jobs run without stalls.</li><li>An agent started at 10 p.m. delivers three PRs by morning.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: auto mode at three companies</h2>
+    <ol class="steps">
+      <li>
+        <h3>The classifier checks each action</h3>
+        <p>Before Claude runs a command, the classifier looks at it. Routine actions go ahead. Actions that look harmful are blocked. It also checks that what Claude is doing still matches what you asked for, so it catches drift and prompt injection. At Gusto, about 10% of session transcripts since mid-May 2026 included an auto mode denial: proof it does real work without blocking normal tasks.</p>
+      </li>
+      <li>
+        <h3>Guardrails come first (Nuro)</h3>
+        <p>Before auto mode existed, a Nuro engineer, Kai Zhou, built his own version: a hook that sent each action to a small model, auto-approved the routine 90% and sent sensitive ones to Slack for a human. When auto mode shipped, he stopped. Nuro still uses skills and denies the most dangerous commands, like recursive deletes, in settings. The classifier decides inside those limits.</p>
+        <p>Kai now uses auto mode for 100% of his coding, often with three or four sessions in parallel.</p>
+      </li>
+      <li>
+        <h3>Long runs need a clear metric (Nuro)</h3>
+        <p>The biggest win is work that keeps running after people go home. Nuro runs research agents that improve the evaluation scores of its self-driving stack. Overnight, an agent studies false negatives from the test suite, drafts a proposal, runs experiments and iterates. This works for any task with a <b>measurable signal</b>, because the number tells the agent if it is improving. Another team uses it to shrink a binary's memory use.</p>
+      </li>
+      <li>
+        <h3>Fewer prompts, same control (Gusto)</h3>
+        <p>Martin Emde has started 2,425 sessions since December with auto mode as his daily driver. Cross-repo work no longer waits on folder approvals, and jobs like compiling daily notes from GitHub, Slack and Jira run alone. Chad Kunsman uses it for short 20-minute tasks. When it stopped him, "it was drifting from what I'd originally asked, and it checked in." Gusto also sends all MCP traffic through a governed proxy with tool guards and prompt inspection.</p>
+      </li>
+      <li>
+        <h3>A standard workflow for everyone (Garner Health)</h3>
+        <p>Garner gave Claude Code to all 550 employees. Its standard lifecycle runs as a plugin of skills: the agent picks up a task, explores context, commits context files, runs "antagonistic research" to test its own assumptions, then implements, asking a human only when it lacks context. One tuning change: auto mode must not approve actions that message other people, like Slack or email. Telemetry (usage data) gives the company confidence.</p>
+      </li>
+      <li>
+        <h3>Know when to step out</h3>
+        <p>Kai switches to interactive mode when Claude reviews a PR that affects other teams. Chad switches to "accept edits" and checks each tool call for Terraform, AWS and direct POST calls to live APIs. His rule: weigh the time saved against how bad a mistake could be. "Ultimately, you're still responsible for what happens."</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>Auto mode is the new default</h3><p>A classifier replaces most permission prompts and blocks risky actions.</p></li>
+      <li><h3>Layer your defenses</h3><p>Deny lists, skills and scoped MCP access first; the classifier on top.</p></li>
+      <li><h3>Measurable goals run overnight</h3><p>If a number shows progress, an agent can iterate alone for hours.</p></li>
+      <li><h3>Stay manual for high stakes</h3><p>Production infrastructure, messages to people, work that affects other teams.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: an overnight agent with a clear metric</h2>
+    <p class="ex-intro">A prompt in the style of Nuro's research agents, for a task where a number tells the agent if it is getting better. Start it in auto mode before you finish for the day.</p>
+    <div class="code"><span class="lbl">Example prompt</span><pre><code>Study the false negatives flagged by the evaluation suite.
+Draft a proposal for what causes them, run experiments,
+and keep iterating on the results. Open a PR for each change
+that improves the evaluation metric.</code></pre></div>
+    <div class="code"><span class="lbl">Example scenario: Garner Health's standard lifecycle</span><pre><code>1. Agent picks up a task
+2. Explores the context it can access
+3. Commits context files to the repository
+4. Runs "antagonistic research" to pressure-test its assumptions
+5. Implements, pausing for a human only when context is missing</code></pre></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Which mode for which work?</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Mode</th><th>How it behaves</th><th>Used by the teams for</th></tr></thead>
+      <tbody>
+        <tr><td>Permission prompts</td><td>You approve every command</td><td>The old default; slow for long or parallel sessions</td></tr>
+        <tr><td>Bypass permissions</td><td>No checks at all</td><td>Avoided: prompt injection and drift get through</td></tr>
+        <tr><td>Auto mode</td><td>Classifier allows routine actions, blocks risky ones</td><td>Daily coding, research, overnight agents, MCP tasks</td></tr>
+        <tr><td>Interactive / accept edits</td><td>You check each step yourself</td><td>PR reviews for other teams; Terraform, AWS, live APIs</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>Run your next refactor in auto mode, with your most dangerous commands denied in settings.</li>
+        <li>Pick one task with a clear number (bundle size, test pass rate) and let an agent iterate on it overnight.</li>
+        <li>Write down your own "step out" list: actions you always want to approve by hand.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Auto mode</dt><dd>A Claude Code mode where a classifier approves safe actions and blocks risky ones.</dd></div>
+        <div><dt>Classifier</dt><dd>A model that sorts each action into allowed or blocked.</dd></div>
+        <div><dt>Prompt injection</dt><dd>Hidden instructions in content the agent reads, trying to make it misbehave.</dd></div>
+        <div><dt>Scope drift</dt><dd>When an agent slowly moves away from the task you gave it.</dd></div>
+        <div><dt>Red-teaming</dt><dd>Experts attacking a system on purpose to find its weak spots.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="auto-mode.html"><small>Previous: note 20</small><b>Auto mode in Claude Code</b></a><a class="next" href="skills-explained.html"><small>Next: note 22</small><b>Skills, MCP, subagents compared</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

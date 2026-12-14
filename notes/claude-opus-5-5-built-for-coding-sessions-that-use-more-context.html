@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Opus 5.5 cache savings</title>
+<meta name="description" content="Why Opus 5.5 costs less in long, context-heavy coding sessions, and three habits that protect your cache savings.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/claude-opus-5-5-built-for-coding-sessions-that-use-more-context.html">
+<meta property="og:title" content="Opus 5.5 cache savings">
+<meta property="og:description" content="Why Opus 5.5 costs less in long, context-heavy coding sessions, and three habits that protect your cache savings.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/claude-opus-5-5-built-for-coding-sessions-that-use-more-context.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="claude-opus-5-5-built-for-coding-sessions-that-use-more-context">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 71 of 100, part 7: Running agents in production</span>
+  <span class="tag">Models &amp; prompting</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Coding sessions are longer and use more context. Claude Opus 5.5 is built with that in mind.</h1>
+      <p class="lede">Anthropic estimates Claude Opus 5.5 costs <b>about 40% less</b> than Opus 5 for typical work billed by token. The biggest savings come in <b>long, context-heavy sessions</b>, which is how most people now use Claude Code. The main reason: reading from the <b>cache</b> got much cheaper, and Claude Code now breaks the cache less often.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/claude-opus-5-5-built-for-coding-sessions-that-use-more-context">Coding sessions are longer and use more context. Claude Opus 5.5 is built with that in mind.</a>, September 24, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>Sessions grew</b><span>Context per request grew 2.6x in six months.</span></li>
+        <li class="hot"><b>Cache reads got cheap</b><span>60% cheaper on Opus 5.5. Most of a coding bill is re-read context.</span></li>
+        <li><b>Fewer cache misses</b><span>Claude Code features cut input that misses the cache by more than 50%.</span></li>
+        <li><b>Fewer turns</b><span>On hard, open-ended tasks, Opus 5.5 wastes fewer turns on wrong ideas.</span></li>
+      </ol>
+      <figcaption>The longer your sessions, the more of your bill is cached context, so the cache price matters most.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>Every time Claude takes a step, it reads the whole conversation again: your files, tool results and earlier messages. This is the <b>context</b>. Reading it costs tokens. To save money, the API keeps recent context in a <b>cache</b>, and reading cached tokens is much cheaper than reading new ones. A cache <b>miss</b> (context that must be read fresh) costs full price.</p>
+    <p>From March to September 2026, Claude Code sessions changed a lot. Claude works longer on each prompt, uses more tools and skills, and reads much more context. So the price of a cached read now drives most of the bill. Opus 5.5 and recent Claude Code changes target exactly this.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: Opus 5 and older Claude Code</h3><ul><li>Full price for input and output; cache reads cost more.</li><li>Changing effort level mid-session reset your cache.</li><li>A forked subagent paid again for the same context.</li><li>One-hour cache lifetime only for subscribers.</li></ul></div>
+      <div class="good"><h3>After: Opus 5.5 and today's Claude Code</h3><ul><li>Input and output 20% cheaper; cache reads 60% cheaper.</li><li>Change effort level without resetting the cache (Opus 5.5, Fable 5.1).</li><li>Forked subagents start from the parent's cache.</li><li>API key and cloud users can set a one-hour cache lifetime too.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: three reasons long sessions cost less</h2>
+    <ol class="steps">
+      <li>
+        <h3>First, see how sessions changed</h3>
+        <p>Anthropic looked at Claude Code use from March to September 2026. Prompts per session stayed steady, but each prompt does much more: Claude works 3.3x longer per prompt with more than 40% more model calls, and there are 68% fewer interruptions. Developers are about twice as likely to connect a tool server or use a skill. Context per request grew 2.6x, and the input-to-output token ratio went from 189:1 to 324:1.</p>
+        <figure class="draw"><div class="dw"><div class="tb c2"><table><thead><tr><th>Claude Code, March to September 2026</th><th class="hl">Change</th></tr></thead><tbody><tr><th>Time working on one prompt</th><td class="hl">3.3 times longer</td></tr><tr><th>Times you are interrupted</th><td class="hl">68% fewer</td></tr><tr><th>Context in each request</th><td class="hl">2.6 times more</td></tr><tr><th>Connecting a tool server or using a skill</th><td class="hl">About 2 times as likely</td></tr><tr><th>Pasting text into the chat</th><td class="hl">A third less likely</td></tr><tr><th>Tokens read for each token written</th><td class="hl">From 189 to 324</td></tr></tbody></table></div></div><figcaption>Look at the last row. Claude now reads 324 tokens for each one it writes, so the price of reading decides your bill.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/claude-opus-5-5-built-for-coding-sessions-that-use-more-context">original article on claude.com</a></cite></figcaption></figure>
+      </li>
+      <li>
+        <h3>Reason 1: cached tokens are cheap</h3>
+        <p>For token billing, Opus 5.5 cut input and output prices by 20% and the price of a cached read by 60%. Cache reads are the largest part of agentic and coding costs, so that second cut matters most. Because context keeps growing, the same price cut saves more today than it would have six months ago. Anthropic says a cached token on Opus 5.5 costs a fifth of competing models' price.</p>
+        <figure class="draw"><div class="dw"><div class="bars"><h4>Input, for a million tokens</h4><div class="row hl"><span>Opus 5.5</span><div><i style="--w:40.0%"></i><b>$4.00</b></div></div><div class="row"><span>GPT-6 Astra</span><div><i style="--w:100.0%"></i><b>$10.00</b></div></div><h4>Output, for a million tokens</h4><div class="row hl"><span>Opus 5.5</span><div><i style="--w:40.0%"></i><b>$20.00</b></div></div><div class="row"><span>GPT-6 Astra</span><div><i style="--w:100.0%"></i><b>$50.00</b></div></div><h4>Reading from the cache</h4><div class="row hl"><span>Opus 5.5</span><div><i style="--w:20.0%"></i><b>$0.20</b></div></div><div class="row"><span>GPT-6 Astra</span><div><i style="--w:100.0%"></i><b>$1.00</b></div></div></div></div><figcaption>Prices from the article, September 22, 2026. Each pair of bars has its own scale. In its five tests Opus 5.5 leads on three, like Terminal-Bench 4.0 (66.4% to 57.9%), and is behind on two, like AutomationBench (40.0% to 41.4%).<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/claude-opus-5-5-built-for-coding-sessions-that-use-more-context">original article on claude.com</a></cite></figcaption></figure>
+      </li>
+      <li>
+        <h3>Reason 2: Claude Code breaks the cache less</h3>
+        <p>You would expect more cache misses with longer sessions. The opposite happened: input that misses the cache fell by more than 50%. Small things, like refreshing a login, no longer break the cache. Bigger actions, like adding instructions mid-conversation or loading tools on demand, break it less too. These features help any model, not only Opus 5.5.</p>
+      </li>
+      <li>
+        <h3>Reason 3: fewer turns on hard tasks</h3>
+        <p>A turn you skip is even cheaper than a cached token. Zeta Labs saw fewer turns and tool calls per task than with Opus 5, at nearly half the cost, and twice as many of their hardest tasks completed. But on a simple, well-scoped task, both models need about the same turns, and the price cut is all you get. The gain is biggest on open-ended work, so measure it on your own codebase.</p>
+        <p>Opus 5.5 also writes output more than 30% faster than Opus 5. That does not save tokens, but you wait less on long runs.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>Your bill is mostly re-read context</h3><p>In long sessions, the cache read price matters more than the input or output price.</p></li>
+      <li><h3>Pick the model at the start</h3><p>Switching models midway hurts your cached reads.</p></li>
+      <li><h3>Compact before a break</h3><p>Compact before you step away, not after the break, when the cache may have run out.</p></li>
+      <li><h3>Long sessions: one-hour cache</h3><p>On an API key or cloud provider, set the one-hour cache lifetime.</p></li>
+      <li><h3>Check with /usage</h3><p>It shows how much of your usage is cached reads. Protect that number.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: a long session that keeps its cache</h2>
+    <p class="ex-intro">This scenario applies the article's three habits to a normal working day. Only <code>/usage</code> is a command named in the article.</p>
+    <div class="code"><span class="lbl">Example scenario: protecting cached reads</span><pre><code>09:00  Start Claude Code. Choose Opus 5.5 now, not later.
+       (API key or cloud provider? Set the one-hour cache lifetime.)
+09:05  Give the big, open-ended task: the refactor with many files.
+11:50  Going to lunch? Compact the conversation first.
+13:00  Continue. Need more or less thinking? Change the effort
+       level: on Opus 5.5 this no longer resets the cache.
+17:00  Run /usage and check how much of the day was cached reads.</code></pre></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>The price cuts in one picture</h2>
+    <div class="chart"><h3>The biggest cut is on cached reads, the largest part of coding costs</h3>
+      <div class="row"><span>Input tokens</span><i style="--w:33%"></i><b>-20%</b></div>
+      <div class="row"><span>Output tokens</span><i style="--w:33%"></i><b>-20%</b></div>
+      <div class="row hl"><span>Cached reads</span><i style="--w:100%"></i><b>-60%</b></div>
+      <p class="cap">Redrawn from numbers in the article: price cut on Opus 5.5 for token billing.</p></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>Run <code>/usage</code> in Claude Code and see what share of your usage is cached reads.</li>
+        <li>For one week, pick your model at the start of each session and do not switch.</li>
+        <li>Try Opus 5.5 on one open-ended task you know well and compare the cost with your usual model.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Token</dt><dd>A small piece of text. You pay per token read (input) and written (output).</dd></div>
+        <div><dt>Context</dt><dd>Everything Claude reads on each step: files, messages, tool results.</dd></div>
+        <div><dt>Cache read</dt><dd>Reading context saved from an earlier step. Much cheaper than fresh input.</dd></div>
+        <div><dt>Cache miss</dt><dd>Context that must be read fresh, at full price.</dd></div>
+        <div><dt>Compact</dt><dd>Shrink a long conversation into a shorter summary to keep working.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="a-guide-to-cost-visibility-and-control-in-claude.html"><small>Previous: note 70</small><b>Claude cost controls</b></a><a class="next" href="zero-trust-for-ai-agents.html"><small>Next: note 72</small><b>Zero Trust for agents</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

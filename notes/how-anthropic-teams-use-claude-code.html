@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How Anthropic uses Claude Code</title>
+<meta name="description" content="See how Anthropic teams use Claude Code for code understanding, tests, debugging, prototyping and automation, with real results.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/how-anthropic-teams-use-claude-code.html">
+<meta property="og:title" content="How Anthropic uses Claude Code">
+<meta property="og:description" content="See how Anthropic teams use Claude Code for code understanding, tests, debugging, prototyping and automation, with real results.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/how-anthropic-teams-use-claude-code.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="how-anthropic-teams-use-claude-code">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 9 of 100, part 2: Claude Code every day</span>
+  <span class="tag">Teams &amp; case studies</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>How Anthropic teams use Claude Code</h1>
+      <p class="lede">Anthropic asked its own employees how they use Claude Code at work. Some answers were expected: debugging and learning a codebase. Others were not: lawyers built phone tree systems and marketers generated hundreds of ads in minutes. The lesson: <b>anyone who can describe a problem can now build a solution</b>, and the best results come from treating Claude Code as <b>a thought partner, not just a code generator</b>.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/how-anthropic-teams-use-claude-code">How Anthropic teams use Claude Code</a>, July 24, 2025.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>Describe the problem</b><span>"This is the behavior I'm seeing", or an abstract goal.</span></li>
+        <li><b>Feed it context</b><span>Code, CLAUDE.md files, stack traces, screenshots, Figma files.</span></li>
+        <li class="hot"><b>Let it loop</b><span>Claude writes, runs tests and iterates on its own.</span></li>
+        <li><b>Review and refine</b><span>You check the proposed solution before it ships.</span></li>
+      </ol>
+      <figcaption>Across very different teams, the same pattern repeats: rich context in, autonomous work, human review at the end.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>The article shows that agentic coding does more than speed up normal development. It is <b>dissolving the line between technical and non-technical work</b>. Data scientists who do not know JavaScript built visualizations. The Legal team built its own tools without developers. Engineers fixed bugs in codebases they had never seen, without asking other teams for help.</p>
+    <p>For a solo developer, each story is a technique you can copy: how to give Claude context, when to let it run alone, and where to keep a human check. The numbers below are the teams' own reported results.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: manual and slow</h3><ul><li>Incident debugging: 10-15 minutes of manual code scanning.</li><li>Learning an ML function: about an hour of Google searching.</li><li>Ad variations: hours of copy and paste.</li><li>Security team: "design doc, janky code, refactor, give up on tests".</li></ul></div>
+      <div class="good"><h3>After: with Claude Code</h3><ul><li>Incidents resolve 3x as quickly.</li><li>10-20 minutes: an 80% cut in research time.</li><li>Hundreds of new ads in minutes; half a second per batch in Figma.</li><li>Pseudocode, then test-driven development: more reliable, testable code.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: six ways the teams use it</h2>
+    <ol class="steps">
+      <li>
+        <h3>Understand a codebase fast</h3>
+        <p>New data scientists on the Infrastructure team give Claude Code their whole codebase. Claude reads the <code>CLAUDE.md</code> files (project notes written for Claude), finds the relevant parts, explains data pipeline dependencies, and shows which sources feed which dashboards. This replaced their data catalog tools. Product Engineering calls Claude Code its "first stop": it tells them which files to look at before a bug fix or feature.</p>
+      </li>
+      <li>
+        <h3>Write tests and review code</h3>
+        <p>Product Design has Claude write full tests for new features, and automated pull request comments through GitHub Actions, so Claude fixes formatting and refactors test cases. Security Engineering now asks Claude for pseudocode first, then guides it through test-driven development (tests before code), checking in from time to time. The Inference team describes what to test, and Claude writes the tests in the codebase's own language, even an unfamiliar one like Rust.</p>
+      </li>
+      <li>
+        <h3>Debug under pressure</h3>
+        <p>During incidents, Security Engineering gives Claude stack traces and documentation to trace the control flow through the code: problems that took 10-15 minutes now resolve 3x as quickly. When Kubernetes clusters stopped scheduling pods, the Data Infrastructure team fed Claude dashboard screenshots. Claude guided them menu by menu through Google Cloud's UI to the cause (the pods had run out of IP addresses), then gave the exact commands to add a new IP pool. That saved 20 minutes during an outage.</p>
+      </li>
+      <li>
+        <h3>Prototype features in loops</h3>
+        <p>Product Design feeds Figma design files to Claude Code and sets up autonomous loops: Claude writes the feature, runs tests and keeps iterating; people review at the end. Claude even built Vim key bindings for itself with minimal human review. The team also uses Claude to map error states and logic flows <b>during design</b>, so edge cases are found before development, saving hours of debugging. Data scientists who are not fluent in TypeScript build whole React apps to visualize RL model performance, with one-shot prompts in a sandbox.</p>
+      </li>
+      <li>
+        <h3>Turn scattered knowledge into docs</h3>
+        <p>Through MCP and CLAUDE.md files, Claude Code pulls together knowledge from wikis, comments and people's heads. Inference team members without ML backgrounds ask Claude to explain model-specific functions. Security Engineering has Claude read several documentation sources and write short markdown runbooks and troubleshooting guides, which then become context for debugging real production issues.</p>
+      </li>
+      <li>
+        <h3>Automate the boring work</h3>
+        <p>Growth Marketing built a workflow that reads CSV files with hundreds of ads, finds the weak ones, and writes new versions within strict character limits, using <b>two specialized sub-agents</b>. They also built a Figma plugin that generates up to 100 ad variations by swapping headlines and descriptions. The Legal team built prototype "phone tree" systems to connect colleagues with the right lawyer.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>Context is the input that matters</h3><p>Stack traces, screenshots, docs, Figma files and CLAUDE.md files all helped Claude find answers fast.</p></li>
+      <li><h3>Let it loop, then review</h3><p>Give an abstract problem, let Claude write, test and iterate, then check the result.</p></li>
+      <li><h3>Plan before code</h3><p>Pseudocode and tests first gave the Security team more reliable code.</p></li>
+      <li><h3>Specialized sub-agents scale work</h3><p>Two focused sub-agents turned hours of ad writing into minutes.</p></li>
+      <li><h3>A thought partner, not a code generator</h3><p>The most successful teams explore ideas with Claude and share what they learn.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: prompts that copy the teams' methods</h2>
+    <p class="ex-intro">The first prompt is quoted from the article. The others are example prompts written for this note, each following one team's method.</p>
+    <div class="code"><span class="lbl">From the article (Product Engineering): fix a bug in unfamiliar code</span><pre><code>Can you fix this bug? This is the behavior I'm seeing: [describe what happens]</code></pre></div>
+    <div class="code"><span class="lbl">Example prompt: the Security team's test-first method</span><pre><code>Before writing any code, give me pseudocode for the password reset flow.
+Then write tests for it, then write the code to make the tests pass.
+Stop after each step so I can check it.</code></pre></div>
+    <div class="code"><span class="lbl">Example prompt: the incident method</span><pre><code>Here is the stack trace and our runbook. Trace the control flow through
+the codebase and tell me which file most likely causes this error.</code></pre></div>
+    <div class="code"><span class="lbl">Example prompt: the Product Design edge-case method</span><pre><code>Here is the design for the new checkout screen. Before we build it,
+list every error state, loading state and edge case this flow can hit.</code></pre></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>The results, team by team</h2>
+    <div class="chart"><h3>Inference team: research time for model functions fell by 80%</h3>
+      <div class="row"><span>Google searching</span><i style="--w:100%"></i><b>~60 min</b></div>
+      <div class="row hl"><span>Asking Claude</span><i style="--w:33%"></i><b>10-20 min</b></div>
+      <p class="cap">Bar uses the upper end (20 minutes). Redrawn from numbers in the article.</p></div>
+    <div class="scroll"><table>
+      <thead><tr><th>Team</th><th>What they did</th><th>Result</th></tr></thead>
+      <tbody>
+        <tr><td>Security Engineering</td><td>Stack traces and docs in, control flow traced</td><td>Incidents resolve 3x as quickly</td></tr>
+        <tr><td>Data Infrastructure</td><td>Dashboard screenshots in, step-by-step guidance out</td><td>20 minutes saved during an outage</td></tr>
+        <tr><td>Inference</td><td>Claude explains model-specific functions</td><td>1 hour down to 10-20 minutes</td></tr>
+        <tr><td>Growth Marketing</td><td>Two sub-agents rewrite weak ads from a CSV</td><td>Hundreds of ads in minutes, not hours</td></tr>
+        <tr><td>Growth Marketing</td><td>Figma plugin swaps headlines and descriptions</td><td>Up to 100 variations; half a second per batch</td></tr>
+        <tr><td>Product Design</td><td>Map error states during design</td><td>Hours of later debugging saved</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>Next time something breaks, paste the stack trace and say "This is the behavior I'm seeing" before you start reading code yourself.</li>
+        <li>Before building your next screen, ask Claude to list its error states and edge cases.</li>
+        <li>Write or update your <code>CLAUDE.md</code> so Claude understands your project from the first prompt.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>CLAUDE.md</dt><dd>A file in your project with notes and rules that Claude Code reads for context.</dd></div>
+        <div><dt>Stack trace</dt><dd>The list of function calls printed when a program crashes; it shows where the error happened.</dd></div>
+        <div><dt>Test-driven development</dt><dd>Writing the tests first, then writing code until the tests pass.</dd></div>
+        <div><dt>Sub-agent</dt><dd>A helper agent focused on one part of a job, working for a main agent.</dd></div>
+        <div><dt>Runbook</dt><dd>A short step-by-step guide for handling a known problem.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="using-claude-opus-5-5-as-your-daily-driver-for-knowledge-work.html"><small>Previous: note 8</small><b>Opus 5.5 as daily driver</b></a><a class="next" href="using-claude-md-files.html"><small>Next: note 10</small><b>Using CLAUDE.md files</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

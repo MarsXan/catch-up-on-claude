@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Using CLAUDE.md files</title>
+<meta name="description" content="Learn what to put in a CLAUDE.md file, how /init makes a starter, and how to keep Claude&#x27;s context fresh.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/using-claude-md-files.html">
+<meta property="og:title" content="Using CLAUDE.md files">
+<meta property="og:description" content="Learn what to put in a CLAUDE.md file, how /init makes a starter, and how to keep Claude&#x27;s context fresh.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/using-claude-md-files.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="using-claude-md-files">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 10 of 100, part 2: Claude Code every day</span>
+  <span class="tag">Claude Code</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Using CLAUDE.md files: customizing Claude Code for your codebase</h1>
+      <p class="lede">A <code>CLAUDE.md</code> file gives Claude <b>lasting context</b> about your project: its structure, commands, standards and workflows. It becomes part of Claude's system prompt, so <b>every conversation starts with it already loaded</b>. Start with <code>/init</code>, keep it short, and <b>grow it from real problems</b>.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/using-claude-md-files">Using CLAUDE.md files: Customizing Claude Code for your codebase</a>, November 25, 2025.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>Run /init</b><span>Claude reads your project and writes a starter file.</span></li>
+        <li><b>Review and trim</b><span>Fix mistakes, remove generic text, add your workflow rules.</span></li>
+        <li><b>Commit it</b><span>Put it in version control so your team gets it too.</span></li>
+        <li class="hot"><b>Grow it slowly</b><span>Add only what solves a problem you keep hitting.</span></li>
+      </ol>
+      <figcaption>The first file is only a start; the value comes from improving it as you work.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>Every coding agent has the same problem: how do you give it enough context about your architecture, conventions and workflows without repeating yourself? The problem grows with your codebase. How modules relate, the patterns of your domain, and your habits are not obvious from the code alone.</p>
+    <p>A <code>CLAUDE.md</code> file is like a config file that Claude reads into every conversation. It can hold bash commands, core utilities, code style, testing steps, repo conventions, setup notes and project-specific warnings. There is no required format. The advice: keep it <b>short and readable by humans</b>, and make every line solve a real problem you have met, not a problem you imagine.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: explain it every time</h3><p>At the start of each conversation you re-explain the same architecture decisions, testing rules and code style. Claude guesses where code lives, which commands to run, and how your team works. When it guesses wrong, you fix it by hand.</p></div>
+      <div class="good"><h3>After: Claude starts informed</h3><p>Your <code>CLAUDE.md</code> is part of the system prompt. Claude already knows the project map, the dev and test commands, your standards and your workflow. You spend your first message on the task, not on background.</p></div>
+    </div>
+    <p class="note">Never put API keys, credentials, database connection strings or details of security holes in <code>CLAUDE.md</code>, especially if you commit it. Treat it as documentation that could become public.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: writing a CLAUDE.md that helps</h2>
+    <ol class="steps">
+      <li>
+        <h3>Put it in the right place</h3>
+        <p>Put <code>CLAUDE.md</code> in your repository root to share it with your team, in parent directories for a monorepo (many projects in one repo), or in your home folder so it applies to all your projects.</p>
+      </li>
+      <li>
+        <h3>Start with /init, then make it yours</h3>
+        <p>Run <code>/init</code> inside a Claude Code session. Claude reads your package files, docs, config files and code structure, then writes a starter <code>CLAUDE.md</code> with build commands, test steps, key directories and the conventions it noticed. On a project that already has one, <code>/init</code> suggests improvements.</p>
+        <p>The result is a starting point. Review it for accuracy, add what Claude could not guess (branch naming, deploy process, review rules), delete generic advice, and commit it. While you work, press the <code>#</code> key to add an instruction you keep repeating.</p>
+      </li>
+      <li>
+        <h3>Give Claude a map</h3>
+        <p>Add a short project summary and a tree of key directories. Name your main dependencies, architecture patterns and any unusual choices, such as domain-driven design, microservices or a specific framework. Claude uses this map to decide where to look for code and where to make changes.</p>
+      </li>
+      <li>
+        <h3>Connect Claude to your tools</h3>
+        <p>Claude can use everything in your environment, but it does not know which custom scripts matter. List your tools with names, basic usage and when to use them. If a tool has a <code>--help</code> flag, say so, so Claude checks it.</p>
+        <p>Claude is also an MCP client: it connects to MCP servers that add abilities. Set them up in project settings, global config, or a checked-in <code>.mcp.json</code> file; <code>--mcp-debug</code> helps when tools do not appear. Then write rules for using them in <code>CLAUDE.md</code> (see the Slack example below).</p>
+      </li>
+      <li>
+        <h3>Define standard workflows</h3>
+        <p>When Claude jumps straight into code, it can miss requirements, pick the wrong design or break things, and you redo work. A good default workflow makes Claude answer four questions first: Is this a question that needs investigation first? Does it need a detailed plan? What information is missing? How will we test that it works?</p>
+        <p>You can name specific workflows too: explore-plan-code-commit for features, test-driven development for algorithms, visual iteration for UI. Add your test rules, commit message format and approval steps.</p>
+      </li>
+      <li>
+        <h3>Keep the session itself clean</h3>
+        <ul>
+          <li><b><code>/clear</code> between tasks.</b> Old file contents and command output fill the context window and distract Claude. <code>/clear</code> resets the history but keeps <code>CLAUDE.md</code>.</li>
+          <li><b>Subagents for separate phases.</b> After building a payment processor, say "use a sub-agent to perform a security review of that code". The reviewer gets fresh eyes, not your debugging history.</li>
+          <li><b>Custom commands for repeated prompts.</b> A markdown file in <code>.claude/commands/</code> becomes a slash command. <code>performance-optimization.md</code> becomes <code>/performance-optimization</code>. Use <code>$ARGUMENTS</code>, or <code>$1</code> and <code>$2</code>, to pass files or values.</li>
+        </ul>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>It loads every time</h3><p><code>CLAUDE.md</code> is part of the system prompt, so keep it concise. Move long details into separate markdown files and reference them.</p></li>
+      <li><h3>/init is a start, not the end</h3><p>Review, trim, add your real workflow, then commit.</p></li>
+      <li><h3>Map, tools, workflow</h3><p>Where code lives, which tools to use and how, and what to do before changing code.</p></li>
+      <li><h3>Fresh context for new work</h3><p><code>/clear</code> between tasks; a subagent for a phase that needs fresh eyes.</p></li>
+      <li><h3>No secrets</h3><p>No keys, credentials or connection strings. Treat the file as public.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: a small CLAUDE.md, a tool rule and a custom command</h2>
+    <p class="ex-intro">The first two are written for this note, the rest come from the article. The first is a full example file for a FastAPI project.</p>
+    <div class="code"><span class="lbl">A small CLAUDE.md for a shop API</span><pre><code># Shop API
+
+Simple code is better than clever code. Ask me before you change the structure.
+
+## What it is
+A FastAPI service for orders and customers. Postgres, SQLAlchemy.
+
+## Where things are
+- `app/routes/`: one file for each part of the API
+- `app/models/`: database tables
+- `tests/`: same folders as `app/`
+
+## Rules
+- Every function has type hints
+- Every new route has a test
+
+## Commands
+```bash
+make dev     # start the server
+make test    # run all tests
+```
+
+## Good to know
+Prices are whole cents, never decimals.</code></pre></div>
+    <div class="code"><span class="lbl">Create a starter file with /init</span><pre><code>cd your-project
+claude
+/init</code></pre></div>
+    <div class="code"><span class="lbl">Teach Claude how to use an MCP server</span><pre><code>### Slack MCP
+- Write only in #deploys
+- Use it when a deploy ends or a build breaks
+- Never use it for single pull requests</code></pre></div>
+    <div class="code"><span class="lbl">A workflow rule</span><pre><code>1) Before modifying code in the following locations: X, Y, Z
+	- Consider how it might affect A, B, C
+	- Construct an implementation plan
+	- Develop a test plan that will validate the following functions...</code></pre></div>
+    <div class="code"><span class="lbl">Ask Claude to write a custom command for you</span><pre><code>Create a custom slash command called /performance-optimization that analyzes code for database query issues, algorithm efficiency, memory management, and caching opportunities.</code></pre></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Which tool fixes which problem?</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Problem</th><th>Tool</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td>You explain the project in every chat</td><td><code>CLAUDE.md</code></td><td>Loads project context into every conversation</td></tr>
+        <tr><td>Writing the first file feels hard</td><td><code>/init</code></td><td>Reads your project and writes a starter file</td></tr>
+        <tr><td>You keep repeating one instruction</td><td><code>#</code> key</td><td>Adds that instruction to <code>CLAUDE.md</code></td></tr>
+        <tr><td>Old task details distract Claude</td><td><code>/clear</code></td><td>Resets history, keeps <code>CLAUDE.md</code></td></tr>
+        <tr><td>A new phase needs fresh eyes</td><td>Subagent</td><td>Works in its own, isolated context</td></tr>
+        <tr><td>You retype the same long prompt</td><td>Custom command</td><td>Saves the prompt in <code>.claude/commands/</code> as a slash command</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>Run <code>/init</code> in your app, then delete every line that is generic or wrong, and add your real dev and test commands.</li>
+        <li>Add a short "before changing code" workflow with the four questions, then commit the file.</li>
+        <li>Turn one prompt you type often into a custom command in <code>.claude/commands/</code>.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>System prompt</dt><dd>Instructions Claude receives before your first message, in every conversation.</dd></div>
+        <div><dt>Monorepo</dt><dd>One repository that holds several projects or packages.</dd></div>
+        <div><dt>MCP client</dt><dd>A program, like Claude Code, that connects to MCP servers to get extra tools and data.</dd></div>
+        <div><dt>Context window</dt><dd>Everything Claude can see in the current session; old, unrelated content makes it lose focus.</dd></div>
+        <div><dt>Slash command</dt><dd>A saved prompt you run by typing <code>/name</code>, stored as a markdown file.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="how-anthropic-teams-use-claude-code.html"><small>Previous: note 9</small><b>How Anthropic uses Claude Code</b></a><a class="next" href="onboarding-claude-code-like-a-new-developer-lessons-from-17-years-of-development.html"><small>Next: note 11</small><b>Onboarding Claude Code</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

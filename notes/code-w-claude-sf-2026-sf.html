@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Code w/ Claude SF</title>
+<meta name="description" content="A quick recap of doubled Claude Code limits and four new Managed Agents features: dreaming, orchestration, outcomes, and webhooks.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/code-w-claude-sf-2026-sf.html">
+<meta property="og:title" content="Code w/ Claude SF">
+<meta property="og:description" content="A quick recap of doubled Claude Code limits and four new Managed Agents features: dreaming, orchestration, outcomes, and webhooks.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/code-w-claude-sf-2026-sf.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="code-w-claude-sf-2026-sf">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 96 of 100, part 10: Events and extras</span>
+  <span class="tag">Claude Platform &amp; API</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Code w/ Claude SF 2026 recap: Building on the AI exponential</h1>
+      <p class="lede">Code w/ Claude is Anthropic's yearly developer conference. At the San Francisco event, Anthropic <b>doubled Claude Code rate limits</b>, raised Claude Opus API limits, and added <b>four new Managed Agents features</b> that help cloud agents learn, split work, check themselves and report back. The new limits are live, and the four features are open to all developers.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/code-w-claude-sf-2026-sf">Code w/ Claude SF 2026 recap: Building on the AI exponential</a>, May 12, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>Higher limits</b><span>Claude Code rate limits doubled; Claude Opus API limits went up.</span></li>
+        <li><b>Dreaming</b><span>Reviews past sessions and curates memory between runs.</span></li>
+        <li><b>Multiagent orchestration</b><span>A lead agent hands parts of a job to subagents working in parallel.</span></li>
+        <li class="hot"><b>Outcomes</b><span>A rubric and a separate grader send the agent back to revise.</span></li>
+        <li><b>Webhooks</b><span>Your app gets a message when the agent is done.</span></li>
+      </ol>
+      <figcaption>More room to run agents, plus tools that help them improve, split work and check their own results.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>The conference had two days of keynotes, talks and workshops, and the recordings are now on YouTube. Every session came back to one idea: the <b>distance between an idea and production software is getting shorter</b>. The article says the teams that gain most are the ones that design for the "AI exponential" (models getting much better, fast) instead of reacting to it.</p>
+    <p>The announcements target two practical limits. First, usage: when you build a lot with Claude Code or the Opus API, you can hit your limits. Second, cloud agents that run alone: they need to remember lessons, split big jobs, know when their work is good enough, and tell you when they finish. <b>Managed Agents</b> is the Claude Platform service for building and running such agents in the cloud.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: you watch and correct the agent</h3><ul><li>Lower Claude Code rate limits and Opus API limits.</li><li>Each run starts without lessons from earlier runs.</li><li>You read every result and say what is wrong.</li><li>You keep checking whether the job is finished.</li></ul></div>
+      <div class="good"><h3>After: the agent does more of the loop</h3><ul><li>Double the Claude Code rate limits, higher Opus API limits.</li><li>Dreaming turns past mistakes and preferences into memory.</li><li>A grader checks each result against your rubric and sends it back.</li><li>A webhook tells you when the work is done.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: what was announced</h2>
+    <ol class="steps">
+      <li>
+        <h3>More room to build</h3>
+        <p>Anthropic <b>doubled rate limits on Claude Code</b> (a rate limit is how much you can use the service in a given time) and raised API limits for Claude Opus. The goal is to let developers, startups and enterprises build more reliably at scale. Both changes are already live.</p>
+      </li>
+      <li>
+        <h3>Dreaming: agents learn between runs</h3>
+        <p>Dreaming is a <b>scheduled process</b> that reviews past agent sessions, finds patterns and cleans up the agent's memory. Recurring mistakes, shared workflows and team preferences are pulled into a more useful memory store, so the next run starts smarter than the last one.</p>
+      </li>
+      <li>
+        <h3>Multiagent orchestration: a lead agent and specialists</h3>
+        <p>A <b>lead agent</b> can hand parts of a job to specialist subagents that work in parallel. They work on a shared filesystem, and each has its own model, prompt and tools. You can trace the whole flow, step by step, in the Claude Console (the web dashboard for the Claude Platform).</p>
+      </li>
+      <li>
+        <h3>Outcomes: a rubric and a grader</h3>
+        <p>You write a <b>rubric</b>: a short list of what a good result must have. A separate grader checks each result in its own context window (its own working memory, apart from the agent). If the result misses the bar, the agent goes back and revises until it passes.</p>
+        <p>On Anthropic's internal benchmarks, outcomes raised task success by <b>up to 10 points</b> on the hardest problems.</p>
+      </li>
+      <li>
+        <h3>Webhooks: get told when it is done</h3>
+        <p>Once you have defined an outcome, you can let the agent run without watching it. A <b>webhook</b> (an automatic message sent to your app or server) tells you when the work is finished.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>Limits went up</h3><p>Claude Code rate limits are doubled and Opus API limits are higher. Both are live now.</p></li>
+      <li><h3>Memory that improves itself</h3><p>Dreaming reviews old sessions so the agent repeats fewer mistakes.</p></li>
+      <li><h3>Split big jobs</h3><p>A lead agent can delegate to parallel specialists, each with its own model, prompt and tools.</p></li>
+      <li><h3>Define "good" in writing</h3><p>Outcomes plus a grader gave up to 10 points more success on the hardest tasks.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: an agent that fixes its own drafts</h2>
+    <p class="ex-intro">The recap has no code. Here is how outcomes and webhooks could work together for a solo developer who wants a weekly report about their app.</p>
+    <div class="code"><span class="lbl">Example scenario (our own wording, not API code)</span><pre><code>1. Write a rubric: "has a short summary at the top,
+   every number names its source, lists open bugs".
+2. Set it as the outcome and start the agent.
+3. A separate grader checks each draft and sends it
+   back to revise until it meets the rubric.
+4. A webhook pings your server when the report is done.
+5. Over time, dreaming notices that you always ask for
+   the same chart and stores that preference in memory.</code></pre></div>
+    <p class="note">The talks also show how Asana, Cursor, GitHub, Replit and Vercel design production agents. The conference then moved to London (May 20-21) and Tokyo (June 5-6), with Day 1 sessions streamed live.</p>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>Write a short rubric for one repeated task in your app. Even without Managed Agents, it works as a checklist inside a prompt.</li>
+        <li>Read the Managed Agents overview in the docs and pick one feature that fits your project.</li>
+        <li>Watch one recorded talk from the SF playlist that matches your stack.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Rate limit</dt><dd>How much you can use a service in a given time.</dd></div>
+        <div><dt>Managed Agents</dt><dd>Cloud-hosted agents you build and run on the Claude Platform.</dd></div>
+        <div><dt>Rubric</dt><dd>A written list of what a good result must include.</dd></div>
+        <div><dt>Subagent</dt><dd>A helper agent that does one part of a bigger job and reports back.</dd></div>
+        <div><dt>Webhook</dt><dd>An automatic message sent to your app when something happens.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="working-at-the-frontier-cursor.html"><small>Previous: note 95</small><b>Cursor tests Fable 5</b></a><a class="next" href="code-w-claude-london-2026-rethinking-how-we-build.html"><small>Next: note 97</small><b>Code w/ Claude London</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

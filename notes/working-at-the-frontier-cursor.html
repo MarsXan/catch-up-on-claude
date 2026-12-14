@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cursor tests Fable 5</title>
+<meta name="description" content="Learn how Cursor tests models with messy real-world prompts, and why global reasoning helps on the hardest problems.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/working-at-the-frontier-cursor.html">
+<meta property="og:title" content="Cursor tests Fable 5">
+<meta property="og:description" content="Learn how Cursor tests models with messy real-world prompts, and why global reasoning helps on the hardest problems.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/working-at-the-frontier-cursor.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="working-at-the-frontier-cursor">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 95 of 100, part 9: Lessons from real teams</span>
+  <span class="tag">Teams &amp; case studies</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Working at the frontier: How Cursor knew Claude Fable 5 was ready for the hardest 1% of problems</h1>
+      <p class="lede">Cursor is an AI coding tool that supports every major model, so it needs a fair way to compare them. Its evals engineer, Nate Schmidt, found that public benchmarks no longer matched what developers felt, so the team built <b>its own test from messy, real prompts</b>. Claude Fable 5 set a new high score, and in practice it showed <b>global reasoning</b>: it plans for the whole mission, not just the next step.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/working-at-the-frontier-cursor">Working at the frontier: How Cursor knew Claude Fable 5 was ready for the hardest 1% of problems</a>, July 17, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>Messy prompts</b><span>Test with prompts like a stack trace and the word "fix".</span></li>
+        <li><b>Score understanding</b><span>Did the model get what the user really meant?</span></li>
+        <li><b>Read the traces</b><span>Check the reasoning, to be sure the model is not cheating.</span></li>
+        <li class="hot"><b>Global reasoning</b><span>The model plans the whole mission, not just the next move.</span></li>
+      </ol>
+      <figcaption>A good eval tests whether the model understands the problem, not only whether it finds an answer.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>Most public benchmarks give the model a clean, well-defined problem. Real users do not write like that. They paste an error and type "fix", or they blame the wrong file. Schmidt's team saw that public scores and real developer opinions had stopped lining up. So they built <b>CursorBench</b>, an internal eval that copies how engineers actually prompt.</p>
+    <p>For a developer, the lesson is twofold. First, test models on <b>your</b> kind of messy requests. Second, the strongest models change how much babysitting you need: Schmidt stopped repeating his goals, reminding the model of context and spelling out the solution.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: local reasoning</h3><ul><li>The developer repeats goals, reminds the model of context, and audits every result.</li><li>Moon test with Claude Opus: it ran for twelve to sixteen hours. It ran out of fuel, added more fuel, then the rocket was too heavy to leave the atmosphere. No landing.</li></ul></div>
+      <div class="good"><h3>After: global reasoning</h3><ul><li>The developer hands over a problem, from a big refactor to tricky edge cases.</li><li>Moon test with Claude Fable 5: it first flew a test mission to orbit to collect data, then used it for the next trip. A lander reached the moon in a couple of hours.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: how Cursor judges a new model</h2>
+    <ol class="steps">
+      <li>
+        <h3>Build an eval from messy, real prompts</h3>
+        <p>CursorBench tasks look like real use. One task is a pasted stack trace with the single word "fix": the model must guess the intent, find the root cause, and check its own fix. Another task tells the model the <b>wrong</b> module is broken, to see if it challenges the user or follows them into a dead end.</p>
+      </li>
+      <li>
+        <h3>Score understanding, then compare cost</h3>
+        <p>The right answer is only the minimum. The team scores whether the model understood what it was asked: infer the problem, fix it, validate the fix, and report back. Claude Fable 5 reached <b>72.9% at Max effort</b>, a new high.</p>
+        <p class="seen"><b>In the article's picture:</b> each line is one model at different effort levels; points to the left cost more per task. Fable 5 (top, yellow) scores higher than every other model at every point, and its top point is the 72.9% Max-effort result. Higher effort costs more, so you choose a point on the line. <a href="https://claude.com/resources/articles/working-at-the-frontier-cursor">See it in the article</a></p>
+      </li>
+      <li>
+        <h3>Read the traces when the score looks too good</h3>
+        <p>Fable 5 did so well on unclear tasks that the team became suspicious: "either the model's very smart, or the model is cheating." They read its reasoning on the hardest tasks. It kept finding wins no other model found, and it used fewer operations for the work it did.</p>
+      </li>
+      <li>
+        <h3>Run a long personal test</h3>
+        <p>Schmidt connected models to a programmable space-flight simulator with a one-line prompt: build a rocket and land it on the moon. Opus did <b>local reasoning</b>, thinking about what just happened and what comes next. Fable 5 did <b>global reasoning</b>: it planned a first orbit-only mission to gather data, then landed a few attempts later.</p>
+      </li>
+      <li>
+        <h3>Use the strongest model where the path is unknown</h3>
+        <p>Schmidt's rule is about the path. If you can already see the steps to your goal, a lighter model will do. If you do not even know where the goal is, "Fable is an excellent choice." The team pairs Fable 5 with faster, lighter models for routine work, and brings it in when capability is the limit. It also lets them start rewrites they had shelved for weeks.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>Public scores can mislead</h3><p>When benchmarks stop matching real feelings, build an eval from your own messy requests.</p></li>
+      <li><h3>Test understanding</h3><p>Include unclear prompts and wrong hints. A good model challenges a wrong assumption.</p></li>
+      <li><h3>Check the reasoning</h3><p>A surprisingly high score is a reason to read the traces, not to celebrate.</p></li>
+      <li><h3>Match model to uncertainty</h3><p>Known path: a lighter model is fine. Unknown destination: use the strongest model.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: CursorBench-style tests for your own app</h2>
+    <p class="ex-intro">The first two prompts copy the two eval tasks described in the article. The third is the teamwork habit Schmidt uses before touching shared code.</p>
+    <div class="code"><span class="lbl">Example prompt: the "just fix it" test</span><pre><code>[paste a real stack trace from your app]
+fix</code></pre></div>
+    <div class="code"><span class="lbl">Example prompt: the wrong-hint test</span><pre><code>The bug is in the payments module. Users get logged out
+after checkout. Fix it.
+(Pass: the model checks, finds the real cause elsewhere,
+and tells you your hint was wrong.)</code></pre></div>
+    <div class="code"><span class="lbl">Example prompt: check for conflicts before you start</span><pre><code>Before I change the shared code, read my teammate's recent
+commits and flag anything that conflicts with my plan.</code></pre></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>Save a few real bug reports or error messages from your app as a small eval. Give them to two models with only "fix" and compare.</li>
+        <li>Add one test with a wrong hint and see which model pushes back.</li>
+        <li>Use your strongest model for the task you have been putting off because you do not know where to start.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Eval</dt><dd>Your own set of test tasks for comparing models.</dd></div>
+        <div><dt>Benchmark</dt><dd>A public, fixed test used to compare models.</dd></div>
+        <div><dt>Trace</dt><dd>The record of what a model thought and did during a task.</dd></div>
+        <div><dt>Local vs global reasoning</dt><dd>Thinking only about the next step, versus planning for the whole goal.</dd></div>
+        <div><dt>p99 problem</dt><dd>The hardest 1% of problems.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="working-at-the-frontier-how-cognition-trusts-claude-fable-5-to-work-through-the-night.html"><small>Previous: note 94</small><b>Cognition and overnight agents</b></a><a class="next" href="code-w-claude-sf-2026-sf.html"><small>Next: note 96</small><b>Code w/ Claude SF</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

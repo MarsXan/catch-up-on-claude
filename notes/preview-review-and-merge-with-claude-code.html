@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Preview, review, merge</title>
+<meta name="description" content="See how Claude Code on desktop previews your app, reviews your diff, fixes CI failures, and can merge your PR.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/preview-review-and-merge-with-claude-code.html">
+<meta property="og:title" content="Preview, review, merge">
+<meta property="og:description" content="See how Claude Code on desktop previews your app, reviews your diff, fixes CI failures, and can merge your PR.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/preview-review-and-merge-with-claude-code.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="preview-review-and-merge-with-claude-code">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 39 of 100, part 4: Loops, review and shipping</span>
+  <span class="tag">Claude Code</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Bringing automated preview, review, and merge to Claude Code on desktop</h1>
+      <p class="lede">The Claude Code desktop app can now <b>run and preview your app</b>, <b>review your changes</b> before you push, and <b>watch your pull request</b> until CI passes and it is merged. The goal is less time on the boring work around code: switching windows, describing bugs, and waiting for checks.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/preview-review-and-merge-with-claude-code">Bringing automated preview, review, and merge to Claude Code on desktop</a>, February 20, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>Preview</b><span>Claude starts your dev server and looks at the running app itself.</span></li>
+        <li><b>Review</b><span>Press "Review code" and get comments on your diff, line by line.</span></li>
+        <li class="hot"><b>Monitor and merge</b><span>Claude tracks CI on your PR, fixes failures, and can merge it.</span></li>
+        <li><b>Pick up anywhere</b><span>Move the session between CLI, desktop, web and phone.</span></li>
+      </ol>
+      <figcaption>The whole path from writing code to a merged PR now happens in one app, and Claude does the waiting.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>Writing code is only part of the job. Around it there is a lot of small, repeated work. You open the app in a browser to see if the change looks right. If something is wrong, you explain it to Claude in words. Before pushing, you read your own diff. After opening a pull request (PR), you wait for CI (the automatic tests and builds) and fix whatever fails. Each step means switching tools and waiting.</p>
+    <p>This update moves those steps into the Claude Code desktop app and lets Claude handle many of them. You can open a PR, start a new task, and come back later to a PR that is fixed and ready, or already merged. The updates are available to all users.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: you carry everything between tools</h3><ul><li>You switch to a browser and describe what you see to Claude by hand.</li><li>Problems in your diff are found only after you push, by CI or a teammate.</li><li>You keep checking GitHub to see if CI passed, then fix failures yourself.</li><li>A session started in the terminal stays in the terminal.</li></ul></div>
+      <div class="good"><h3>After: Claude closes the loop</h3><ul><li>Claude previews the app, reads console logs and catches errors itself.</li><li>"Review code" puts comments on your local diff before anything leaves your machine.</li><li>Claude watches the PR, tries to fix CI failures, and can merge when checks pass.</li><li>Sessions move from CLI to desktop, to the web and to your phone.</li></ul></div>
+    </div>
+    <p class="note">PR monitoring, auto-fix and auto-merge work for code hosted on GitHub. Auto-merge is optional: turn it on only when you trust your checks.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: four steps from code to merged PR</h2>
+    <ol class="steps">
+      <li>
+        <h3>Write code and see it run</h3>
+        <p>Claude Code on desktop can start dev servers and show a preview of your running app inside the desktop window. Claude looks at the web UI, reads the console logs, catches errors and keeps iterating. You do not need to switch to a browser and describe the problem.</p>
+        <p>You can also select an element in the preview, like a button or a card, and give feedback about it directly to Claude.</p>
+      </li>
+      <li>
+        <h3>Review code before you push</h3>
+        <p>When the changes look right, press the new <b>Review code</b> button. Claude reads your local diff (the list of changed lines) and leaves comments right in the desktop diff view. It points out bugs, makes suggestions and flags possible issues, line by line.</p>
+        <p class="seen"><b>In the article's picture:</b> the diff view for two files, with the removed line in red and the new line in green. The "Review code" button at the top right asks Claude to read these changes and comment on them inline. <a href="https://claude.com/resources/articles/preview-review-and-merge-with-claude-code">See it in the article</a></p>
+        <p>It is a quick second pair of eyes. You can then ask Claude to address its own comments and change the code.</p>
+      </li>
+      <li>
+        <h3>Monitor the PR without leaving the app</h3>
+        <p>After you open a PR on GitHub, Claude Code tracks its status, including which CI checks pass and fail. It uses the GitHub CLI (GitHub's command-line tool) behind the scenes. Two switches control what happens next:</p>
+        <ul>
+          <li><b>Auto fix:</b> Claude tries to fix any CI failure it detects.</li>
+          <li><b>Auto merge:</b> Claude tries to merge the PR once all checks pass.</li>
+        </ul>
+        <p class="seen"><b>In the article's picture:</b> the CI menu for a branch. It counts checks in progress (12), passed (6), failed (0) and skipped (4). Below, "Auto fix" is switched on and "Auto merge" is off, so Claude will repair failures but you still merge yourself. <a href="https://claude.com/resources/articles/preview-review-and-merge-with-claude-code">See it in the article</a></p>
+        <p>This works in the background. You can open a PR, move on to a new task, and Claude keeps watching the first PR. By the time you switch back, it is ready to merge, or already merged.</p>
+      </li>
+      <li>
+        <h3>Pick up where you left off</h3>
+        <p>Sessions now move with you. If you started in the terminal (the CLI), run <code>/desktop</code> to bring the full session context into the desktop app. From the desktop app, the <b>Continue with Claude Code on the web</b> button moves a local session to the cloud. Then you can continue on the web or on your phone with the Claude mobile app.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>Claude sees your running app</h3><p>It starts the dev server, views the UI and reads console logs, so you stop describing bugs by hand.</p></li>
+      <li><h3>Review before you push</h3><p>"Review code" catches obvious issues locally, and Claude can fix its own comments.</p></li>
+      <li><h3>PRs can fix themselves</h3><p>With auto-fix on, Claude repairs CI failures while you work on something else.</p></li>
+      <li><h3>Merge is your choice</h3><p>Auto-merge is a separate switch. Keep it off until your tests are strong.</p></li>
+      <li><h3>Sessions travel</h3><p><code>/desktop</code> moves a CLI session to desktop; the web button moves it to the cloud and your phone.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: one task, from terminal to merged PR</h2>
+    <p class="ex-intro">An example scenario using only the features named in the article.</p>
+    <div class="code"><span class="lbl">Step 1, in the CLI: move the session to the desktop app</span><pre><code>/desktop</code></pre></div>
+    <div class="code"><span class="lbl">Example scenario: the rest of the day</span><pre><code>Desktop: Claude starts the dev server and previews the app.
+         You click the broken card in the preview and say what is wrong.
+         Claude reads the console error, fixes it, checks the preview again.
+Desktop: press "Review code". Claude comments on your diff.
+         "Please address your comments."
+GitHub:  open the PR. Turn on Auto fix (leave Auto merge off).
+         Start the next task. Claude watches CI in the background.
+Later:   a check failed, Claude fixed it, all checks pass. You merge.
+Evening: "Continue with Claude Code on the web", then check from your phone.</code></pre></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Which feature does which job?</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Feature</th><th>How you start it</th><th>What Claude does</th></tr></thead>
+      <tbody>
+        <tr><td>Preview</td><td>Ask Claude to run your app</td><td>Starts dev servers, views the UI, reads console logs, catches errors</td></tr>
+        <tr><td>Code review</td><td>"Review code" button</td><td>Comments inline on your local diff; can fix them on request</td></tr>
+        <tr><td>PR monitoring</td><td>Open a PR on GitHub</td><td>Tracks status and CI checks with the GitHub CLI</td></tr>
+        <tr><td>Auto fix</td><td>Switch in the CI menu</td><td>Tries to fix CI failures it detects</td></tr>
+        <tr><td>Auto merge</td><td>Switch in the CI menu</td><td>Tries to merge once all checks pass</td></tr>
+        <tr><td>Session handoff</td><td><code>/desktop</code>, or "Continue with Claude Code on the web"</td><td>Moves the full session to desktop, web or mobile</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>Update or download Claude Code on desktop, and let it preview your app with your normal dev server.</li>
+        <li>Before your next push, press "Review code" and ask Claude to fix the comments it agrees with.</li>
+        <li>On your next GitHub PR, turn on auto-fix only. Add auto-merge later, once you trust your checks.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Dev server</dt><dd>A local server that runs your app while you build it.</dd></div>
+        <div><dt>Diff</dt><dd>The list of lines you added, removed or changed.</dd></div>
+        <div><dt>Pull request (PR)</dt><dd>A request to merge your branch into the main code, where checks and reviews happen.</dd></div>
+        <div><dt>CI checks</dt><dd>Automatic tests and builds that run on every PR.</dd></div>
+        <div><dt>GitHub CLI</dt><dd>GitHub's command-line tool, which Claude uses to track PR status.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="a-field-guide-to-claude-fable-finding-your-unknowns.html"><small>Previous: note 38</small><b>Finding your unknowns</b></a><a class="next" href="code-review-is-now-generally-available.html"><small>Next: note 40</small><b>Code Review is GA</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

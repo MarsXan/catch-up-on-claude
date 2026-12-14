@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scaling code review</title>
+<meta name="description" content="Learn how Anthropic used risk classifiers, outcome data and a daily quality loop to review fewer changes by hand safely.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/our-prs-doubled-every-45-days.html">
+<meta property="og:title" content="Scaling code review">
+<meta property="og:description" content="Learn how Anthropic used risk classifiers, outcome data and a daily quality loop to review fewer changes by hand safely.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/our-prs-doubled-every-45-days.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="our-prs-doubled-every-45-days">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 89 of 100, part 9: Lessons from real teams</span>
+  <span class="tag">Teams &amp; case studies</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Our PRs doubled every 45 days. Here's how code review kept up.</h1>
+      <p class="lede">When Claude writes most of the code, people reviewing every pull request (PR) become the bottleneck. Anthropic's Claude Code and Claude apps teams fixed this by letting <b>data decide which changes need a human</b>. From June to October they landed more than 7 times as many changes, and the <b>revert rate fell by about two thirds</b>.</p>
+      <p class="src">Based on <a href="https://claude.dev/blog/our-prs-doubled-every-45-days/">Our PRs doubled every 45 days. Here's how code review kept up.</a>, December 8, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>Collect outcomes</b><span>Incidents, reverts, fix-forwards and user-reported issues from 12 months.</span></li>
+        <li><b>Make green mean something</b><span>Tune Code Review until it catches close to 80% of real incidents.</span></li>
+        <li class="hot"><b>Classify the risk</b><span>A classifier decides if a change needs two, one or zero humans.</span></li>
+        <li><b>Run the outer loop</b><span>Check quality data every day and re-tune the classifiers.</span></li>
+      </ol>
+      <figcaption>People review where the risk really is, and a daily check proves quality is holding.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>Earlier in 2026, the team opened PRs faster than people could review them. Merged changes per week grew more than 12x in 23 weeks; PRs were doubling about every 45 days. Teams reacted in two bad ways. Some "stamped" each other's PRs in Slack channels without real review. Others held the line and built up weeks of backlog.</p>
+    <p>This is not only Anthropic's problem. A Harvard study of 655 firms found that coding agents increased the number of PRs, but the time from submission to approval went <b>up</b>, even though 79% of those firms already used AI code review. The author's point: an AI reviewer alone is not enough. If a person must still approve every change, people are still the limit.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: a human approves everything</h3><ul><li>Rubber-stamp channels, or weeks of backlog.</li><li>The same PR re-approved after every push.</li><li>Many separate bots that nobody fully understood.</li><li>claude.ai web: 21 hours from first push to production.</li></ul></div>
+      <div class="good"><h3>After: humans where the risk is</h3><ul><li>96% of changes land with one human or fewer; about a third with none, where policy allows.</li><li>Re-approval only when the PR's intent or shape changes.</li><li>Reverts per 1,000 changes: 4.9 down to 1.6.</li><li>claude.ai web: 8 hours from first push to production.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: from "review everything" to risk-based review</h2>
+    <ol class="steps">
+      <li>
+        <h3>Make approval rules tunable</h3>
+        <p>The team built <b>Claude Approvals</b> (now in beta): a deterministic system that runs a set of checks on every change and decides who must approve it, a human, Code Review, or another signal. It is fine-grained: not just "this file is sensitive", but "which <b>kinds of changes</b> are allowed in this file", using classifiers that detect specific changes.</p>
+        <p>It also detects whether a PR's intent or shape changed enough to need re-approval. So you can approve, leave comments, and trust the PR to land without another look, as long as the follow-up stays within your comments and adds no risk or scope.</p>
+      </li>
+      <li>
+        <h3>Define "safe" by outcomes, not opinions</h3>
+        <p>Review comments were a bad signal: subjective, inconsistent and incomplete. Outcomes have one source of truth. The team collected 12 months of: incidents (traced to the change that caused them), popular public GitHub issues, every revert, every fix-forward, and for the CLI, every time a canary release failed to be promoted to stable. This became their <b>eval</b> set: a test of whether the pipeline catches the right things.</p>
+      </li>
+      <li>
+        <h3>Make a green review mean something</h3>
+        <p>They tuned Code Review on that data. By the end of September it caught <b>close to 80% of the real incidents</b> in the eval. They also cut review rounds from both sides: clearer coding standards help Claude get it right the first time, and the reviewer gives fewer, more useful comments. It skips drafts, comments on a pattern once instead of every instance, ignores nits and old issues, and in later rounds looks only at new changes.</p>
+      </li>
+      <li>
+        <h3>Let a classifier decide what needs a human</h3>
+        <p>Changes also get a security scan and risk classifiers. The first classifier was a complex decision tree (risky files, size, general risk). It found the risky changes, but its <b>precision</b> was poor: it flagged too many safe ones. What worked was simpler: <b>describe the system</b> (what the product is, where the risks are, where fixes are expensive) and ask the model whether a change needs more human input. They tested it on last year's PRs, with a held-out set, before turning it on.</p>
+        <ul>
+          <li><b>Lower risk, all signals green:</b> one human, usually the person who asked Claude to build it.</li>
+          <li><b>Higher risk:</b> two humans.</li>
+          <li><b>Always a person:</b> billing, user data, security, login, credentials, and paths required by regulation.</li>
+        </ul>
+        <p>When a change looked riskier than expected, they fixed the design. Example: a crash in the CLI startup path is costly because it happens before auto-update can fix it. So they shrank startup to the smallest set of pieces, making the rest of the code lower risk.</p>
+      </li>
+      <li>
+        <h3>Run an outer loop that checks quality every day</h3>
+        <p>Every day the team looks at reliability, incidents, bugs and reverts, and uses that data to update the classifiers. Eval baselines alert them when something goes wrong. This loop also built trust: at first, people still blocked their own changes until someone reviewed them, even when policy allowed zero approvals. Trust came from seeing the numbers hold.</p>
+      </li>
+      <li>
+        <h3>Let teams set their own rules, and automate the merge</h3>
+        <p>One policy for every product was too strict or too loose. Now a default policy covers most code, and teams override it per folder or product with nested policy files. Teams built custom classifiers for risk, architecture invariants, decisions that need a human, and "break glass" during incidents. Then <b>PR Steward</b> (beta) gets approved PRs ready to land: it fixes merge conflicts and failing tests, waits when main is broken, and never approves or merges anything itself.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>An AI reviewer is not enough</h3><p>If a person must approve every change, people stay the bottleneck.</p></li>
+      <li><h3>Measure outcomes</h3><p>Incidents, reverts and fix-forwards are facts. Review comments are opinions.</p></li>
+      <li><h3>Simple beat complex</h3><p>Describing the system and its risks to the model worked better than a multi-factor decision tree.</p></li>
+      <li><h3>Risky code is a design signal</h3><p>If too much code is high risk, isolate the risky part, like the startup path.</p></li>
+      <li><h3>Guard every part</h3><p>Trust no single piece. Test with evals, tune on history, and watch the results daily.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: risk-based review for your own repo</h2>
+    <p class="ex-intro">The first list is the article's outcome data set. The second is an example prompt written for this note, following the article's "describe the system" classifier idea for a solo developer.</p>
+    <div class="code"><span class="lbl">Outcome data the team collected (from the article)</span><pre><code>- Incidents that hurt users, traced to the change that caused them
+- Public issues that trended or got reactions from many users
+- Reverts (all of them)
+- Fix-forwards: changes that fixed a regression we introduced
+- App-specific signals, e.g. a canary that failed to promote to stable</code></pre></div>
+    <div class="code"><span class="lbl">Example prompt: a simple risk classifier</span><pre><code>You check pull requests for my app before merge.
+The product: a mobile app with a small backend.
+High risk (bugs are costly to fix): billing, user data, login and
+credentials, and the app startup path.
+Everything else is lower risk.
+
+For this change, answer HIGH or LOWER, and give one reason.
+HIGH means I review it line by line before merging.</code></pre></div>
+    <p>Then do what the team did: run the prompt on your last few months of PRs, and check whether it would have flagged the changes that caused your real bugs.</p>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>The results in numbers</h2>
+    <div class="chart"><h3>Reverts per 1,000 changes fell by about two thirds while volume grew 7x</h3>
+      <div class="row"><span>June 2026</span><i style="--w:100%"></i><b>4.9</b></div>
+      <div class="row hl"><span>October 2026</span><i style="--w:33%"></i><b>1.6</b></div>
+      <p class="cap">Merged reverts per 1,000 merged changes. Redrawn from numbers in the article.</p></div>
+    <div class="chart"><h3>claude.ai on the web: first push to production went from 21 to 8 hours</h3>
+      <div class="row"><span>First push to production, before</span><i style="--w:100%"></i><b>21 h</b></div>
+      <div class="row hl"><span>First push to production, now</span><i style="--w:38%"></i><b>8 h</b></div>
+      <div class="row"><span>Landing to production, before</span><i style="--w:52%"></i><b>11 h</b></div>
+      <div class="row"><span>Landing to production, now</span><i style="--w:19%"></i><b>4 h</b></div>
+      <div class="row"><span>Waiting for approval, before</span><i style="--w:24%"></i><b>5 h</b></div>
+      <div class="row"><span>Waiting for approval, now</span><i style="--w:10%"></i><b>2 h</b></div>
+      <p class="cap">Median times, about three months ago versus early November. Redrawn from numbers in the article.</p></div>
+    <div class="scroll"><table>
+      <thead><tr><th>API availability (last three months)</th><th>Before</th><th>After</th></tr></thead>
+      <tbody>
+        <tr><td>Claude chat API</td><td>99.76%</td><td>99.988%</td></tr>
+        <tr><td>Claude Code API</td><td>99.82%</td><td>99.985%</td></tr>
+      </tbody>
+    </table></div>
+    <p>Many teams worked on availability; the point is that landing far more changes did not get in the way.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>List your last bugs, reverts and hotfixes, and which part of the app caused each. That is your first risk map.</li>
+        <li>Write your high-risk areas (billing, user data, login, startup) into <code>CLAUDE.md</code> so Claude's reviews focus there.</li>
+        <li>Track one number weekly, such as reverts per 100 merges, to prove quality holds as you ship faster.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Revert / fix-forward</dt><dd>Revert: undo a bad change. Fix-forward: ship a new change that fixes the bug instead.</dd></div>
+        <div><dt>Canary release</dt><dd>A version given to a small group first; it is promoted to stable only if it behaves well.</dd></div>
+        <div><dt>Classifier</dt><dd>A check, often a model prompt, that sorts a change into a group, like high or lower risk.</dd></div>
+        <div><dt>Precision</dt><dd>Of the changes flagged as risky, how many really were. Low precision means many false alarms.</dd></div>
+        <div><dt>Eval</dt><dd>A fixed test set used to measure whether a system catches what it should.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="agentic-coding-is-straining-ci-heres-how-we-scaled-test-impact-analysis-at-anthropic.html"><small>Previous: note 88</small><b>Scaling CI for agents</b></a><a class="next" href="ai-code-migration.html"><small>Next: note 90</small><b>Large code migrations</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

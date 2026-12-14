@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Steering Claude Code</title>
+<meta name="description" content="Learn which of Claude Code&#x27;s seven instruction methods to use for each job, so rules load when needed and guardrails really hold.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/steering-claude-code-skills-hooks-rules-subagents-and-more.html">
+<meta property="og:title" content="Steering Claude Code">
+<meta property="og:description" content="Learn which of Claude Code&#x27;s seven instruction methods to use for each job, so rules load when needed and guardrails really hold.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/steering-claude-code-skills-hooks-rules-subagents-and-more.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="steering-claude-code-skills-hooks-rules-subagents-and-more">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 17 of 100, part 2: Claude Code every day</span>
+  <span class="tag">Claude Code</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Steering Claude Code: when to use CLAUDE.md, skills, hooks, and subagents</h1>
+      <p class="lede">Claude Code has <b>seven places</b> where you can put instructions. Each place decides <b>when</b> the instruction loads, whether it survives a long session, and how strongly Claude follows it. If you put each instruction in the right place, Claude follows it better and you <b>spend fewer tokens</b>.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/steering-claude-code-skills-hooks-rules-subagents-and-more">Steering Claude Code: when to use CLAUDE.md, skills, hooks, and subagents</a>, June 18, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>CLAUDE.md</b><span>Facts Claude always needs: build commands, layout, team norms.</span></li>
+        <li><b>Rules</b><span>Specific constraints. Add <code>paths</code> so they load only when needed.</span></li>
+        <li><b>Skills</b><span>Procedures, like a deploy checklist. The body loads only when used.</span></li>
+        <li><b>Subagents</b><span>Side tasks in their own window. Only a summary comes back.</span></li>
+        <li class="hot"><b>Hooks</b><span>Code that runs on events, every time, without relying on Claude to remember.</span></li>
+      </ol>
+      <figcaption>Written instructions can be missed under pressure; a hook runs every time, so use hooks for anything that must always happen.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>Most people put every instruction into one file, <code>CLAUDE.md</code>. In a shared repository, this file grows like any config file nobody owns: every team adds lines, and nobody deletes any. Every line loads into <b>every session for every engineer</b>, even when it is not relevant. That costs tokens and weakens the lines that really matter.</p>
+    <p>The seven methods differ in three ways: when the instruction enters Claude's context (its working memory), whether it survives <b>compaction</b> (when Claude Code shortens a long chat to free space), and how much authority it carries.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: everything in CLAUDE.md</h3><ul><li>"Every time you edit, run prettier."</li><li>"Never run this command."</li><li>A 30-line deploy runbook.</li><li>Your personal commit style, in the team file.</li></ul></div>
+      <div class="good"><h3>After: each line in its place</h3><ul><li>Prettier runs from a hook after every edit.</li><li>A <code>PreToolUse</code> hook blocks the command.</li><li>The runbook is a skill, loaded only when used.</li><li>Personal style lives in your user-level file.</li></ul></div>
+    </div>
+    <p class="note">Claude follows written instructions most of the time, but can fail in a long session or after a prompt injection hidden in a file. A real guardrail is a hook or a permission, not a sentence.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: the seven methods, one by one</h2>
+    <ol class="steps">
+      <li>
+        <h3>CLAUDE.md: always-on project facts</h3>
+        <p>The root <code>CLAUDE.md</code> (shared, or a personal local copy) loads at session start and stays all session. After compaction, Claude Code reads it again, so it is never lost. A <code>CLAUDE.md</code> in a subfolder, like <code>app/api/CLAUDE.md</code>, loads only when Claude reads a file in that folder.</p>
+        <figure class="draw"><div class="dw"><div class="pr c2"><div class="pa"><p class="ph">You start in <code>project/</code></p><ul class="ga"><li class="ok"><b>project/CLAUDE.md</b><span>Loads at the start</span></li><li class="wait"><b>packages/api/CLAUDE.md</b><span>Waits until Claude works there</span></li><li class="wait"><b>packages/web/CLAUDE.md</b><span>Waits until Claude works there</span></li></ul></div><div class="pa"><p class="ph">You start in <code>packages/api/</code></p><ul class="ga"><li class="ok"><b>project/CLAUDE.md</b><span>Loads at the start</span></li><li class="ok"><b>packages/api/CLAUDE.md</b><span>Loads at the start</span></li><li class="wait"><b>packages/web/CLAUDE.md</b><span>Waits until Claude works there</span></li></ul></div></div></div><figcaption>The folder you start in decides which files load. Everything above it loads at once. Files below wait.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/steering-claude-code-skills-hooks-rules-subagents-and-more">original article on claude.com</a></cite></figcaption></figure>
+        <p>Keep it <b>under 200 lines</b>, give it an owner, and review changes like code. In a monorepo, give each team's folder its own <code>CLAUDE.md</code>; developers can skip other teams' files with the <code>claudeMdExcludes</code> setting.</p>
+      </li>
+      <li>
+        <h3>Rules: constraints, best with <code>paths</code></h3>
+        <p>Rules are markdown files in <code>.claude/rules/</code>. A rule without scope acts like <code>CLAUDE.md</code>: always loaded, always costing tokens. Add a <code>paths</code> field and the rule loads only when Claude reads matching files. A rule for <code>src/api/**</code> stays out of a docs-only session. Use rules for things like "migrations are append-only".</p>
+      </li>
+      <li>
+        <h3>Skills: procedures that load on demand</h3>
+        <p>A skill is a folder in <code>.claude/skills/</code> with a <code>SKILL.md</code> file (name, description, body). Only the name and description load at start. The full body loads when the skill is used, by a slash command like <code>/code-review</code> or because Claude sees it matches the task.</p>
+        <figure class="draw"><div class="dw"><div class="fl h"><div class="n"><b>In context from the start</b><span>Only the skill names: pdf, docx, xlsx</span></div><div class="ar"></div><div class="n"><b>You ask: fill in this PDF</b></div><div class="ar"></div><div class="n hot"><b>Claude opens the pdf skill</b><span><code>SKILL.md</code></span></div><div class="ar"></div><div class="n"><b>It follows a pointer</b><span><code>forms.md</code></span></div></div></div><figcaption>Detail enters the context one step at a time, and only when the task needs it.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/steering-claude-code-skills-hooks-rules-subagents-and-more">original article on claude.com</a></cite></figcaption></figure>
+        <p>After compaction, used skills are added back up to a shared budget; the oldest drop first.</p>
+      </li>
+      <li>
+        <h3>Subagents: side tasks in a separate window</h3>
+        <p>Subagents are markdown files in <code>.claude/agents/</code>: a header (name, description, optional model and tools) and a body that becomes the subagent's system prompt. Claude calls one through the Agent tool. It works in a <b>fresh context window</b>, and only its final message returns to your main session.</p>
+        <figure class="draw"><div class="dw"><div class="bars"><h4>Tokens in context before you type a word</h4><div class="row"><span>System prompt</span><div><i style="--w:100.0%"></i><b>4.2K</b></div></div><div class="row hl"><span>Project <code>CLAUDE.md</code></span><div><i style="--w:42.9%"></i><b>1.8K</b></div></div><div class="row"><span>Skill descriptions</span><div><i style="--w:10.7%"></i><b>0.45K</b></div></div><div class="row"><span>The rest: memory, environment, MCP tools</span><div><i style="--w:32.1%"></i><b>about 1.35K</b></div></div></div></div><figcaption>One example session starts with about 7.8K tokens already used. Your own CLAUDE.md is the part you control most.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/steering-claude-code-skills-hooks-rules-subagents-and-more">original article on claude.com</a></cite></figcaption></figure>
+        <p>Use a subagent when a deep search or log analysis would fill your chat with results you will not need again. Use a skill when you want to watch and steer each step.</p>
+      </li>
+      <li>
+        <h3>Hooks: code that always runs</h3>
+        <p>Hooks are commands, HTTP endpoints or prompts that fire on events, like a file edit, a tool call or session start. You register them in <code>settings.json</code>, managed policy settings, or skill and agent frontmatter.</p>
+        <figure class="draw"><div class="dw"><div class="fl"><div class="n"><b><code>SessionStart</code></b></div><div class="ar"></div><div class="n"><b><code>UserPromptSubmit</code></b></div><div class="ar"></div><div class="lp"><div class="fl"><div class="n"><b><code>PreToolUse</code></b><span>Can still stop the tool</span></div><div class="ar"></div><div class="n"><b><code>PermissionRequest</code></b></div><div class="ar"></div><div class="n"><b>The tool runs</b></div><div class="ar"></div><div class="n"><b><code>PostToolUse</code></b><span>Can check the result</span></div></div><div class="bk"><em>Next tool</em></div></div><div class="ar"></div><div class="n"><b><code>Stop</code></b></div><div class="ar"></div><div class="n"><b><code>SessionEnd</code></b></div></div></div><figcaption>The main moments when a hook can run. The ones inside the loop repeat for every tool Claude uses. There is also <code>PreCompact</code>, before a long chat is summarized.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/steering-claude-code-skills-hooks-rules-subagents-and-more">original article on claude.com</a></cite></figcaption></figure>
+        <p>Hooks cost almost no context because the harness runs them outside Claude's window. A <code>PreToolUse</code> hook can inspect any tool call and <b>exit with code 2 to deny it</b>.</p>
+      </li>
+      <li>
+        <h3>Output styles and system prompt appends: global changes</h3>
+        <p>Output styles (files in <code>.claude/output-styles/</code>) go into the system prompt and carry the most weight. But a custom style <b>replaces</b> Claude Code's default instructions (how to scope changes, security habits, running tests) unless you set <code>keep-coding-instructions: true</code>. Try the built-in Proactive, Explanatory and Learning styles first.</p>
+        <p>The <code>append-system-prompt</code> flag only <b>adds</b> to the default prompt, for one run. The more you add, the less strictly Claude follows it.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>Cost versus authority</h3><p>Every method trades context cost against how strongly it steers Claude. Pick the cheapest one that does the job.</p></li>
+      <li><h3>CLAUDE.md is an index</h3><p>Keep facts there, under 200 lines. Point to other files for detail.</p></li>
+      <li><h3>Procedures go in skills</h3><p>A runbook or checklist should load only when someone uses it.</p></li>
+      <li><h3>"Must happen" means a hook</h3><p>The model choosing to run a formatter is not the same as the formatter running automatically.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: a rule that loads only for API files</h2>
+    <p class="ex-intro">This rule comes from the article. Without <code>paths</code> it would load in every session; with it, Claude sees the rule only when it reads API handler files.</p>
+    <div class="code"><span class="lbl">A path-scoped rule in .claude/rules/ (from the article)</span><pre><code>---
+paths:
+  - "src/api/**"
+  - "**/*.handler.ts"
+---
+All API handlers must validate input with Zod before processing.</code></pre></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>All seven methods side by side</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Method</th><th>Loaded when</th><th>After compaction</th><th>Context cost</th><th>Use it for</th></tr></thead>
+      <tbody>
+        <tr><td>CLAUDE.md (root)</td><td>Session start</td><td>Re-read</td><td>High</td><td>Build commands, layout, team norms</td></tr>
+        <tr><td>CLAUDE.md (subfolder)</td><td>When Claude reads a file there</td><td>Lost until touched again</td><td>Low</td><td>One folder's conventions</td></tr>
+        <tr><td>Rules</td><td>Start, or when matching files are touched</td><td>Re-injected</td><td>Medium</td><td>Specific constraints</td></tr>
+        <tr><td>Skills</td><td>Name at start, body when used</td><td>Re-injected up to a budget</td><td>Low</td><td>Procedures, checklists</td></tr>
+        <tr><td>Subagents</td><td>Body only when called</td><td>Only the final message returns</td><td>Low</td><td>Parallel or side tasks</td></tr>
+        <tr><td>Hooks</td><td>On lifecycle events</td><td>Not affected</td><td>Low</td><td>Linters, blocking, notifications</td></tr>
+        <tr><td>Output styles</td><td>Start, in system prompt</td><td>Never compacted</td><td>High</td><td>Big role changes</td></tr>
+        <tr><td>Append system prompt</td><td>Start, as a CLI flag</td><td>Never compacted</td><td>Moderate</td><td>Tone, length, format</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>Count the lines in your <code>CLAUDE.md</code>. If it is over 200, move procedures into skills and folder-specific rules into path-scoped rules.</li>
+        <li>Find one "every time X, always do Y" line and turn it into a hook.</li>
+        <li>Move personal preferences, like commit message style, to your user-level file.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Context window</dt><dd>Everything Claude can see in a session. Space in it costs tokens.</dd></div>
+        <div><dt>Compaction</dt><dd>Claude Code shortens a long conversation to free space. Some instructions come back after it, some are lost.</dd></div>
+        <div><dt>Hook</dt><dd>A command, endpoint or prompt that fires on an event, such as a tool call.</dd></div>
+        <div><dt>Path-scoped rule</dt><dd>A rule with a <code>paths</code> field, so it loads only for matching files.</dd></div>
+        <div><dt>Deterministic</dt><dd>Happens the same way every time, with no model judgment involved.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="subagents-in-claude-code.html"><small>Previous: note 16</small><b>Subagents in Claude Code</b></a><a class="next" href="how-claude-code-works-in-large-codebases-best-practices-and-where-to-start.html"><small>Next: note 18</small><b>Claude Code at scale</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

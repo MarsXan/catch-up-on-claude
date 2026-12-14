@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Schedules and vaults</title>
+<meta name="description" content="Managed Agents can now run on a cron schedule and use secret keys from vaults without the agent ever seeing them.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/whats-new-in-claude-managed-agents.html">
+<meta property="og:title" content="Schedules and vaults">
+<meta property="og:description" content="Managed Agents can now run on a cron schedule and use secret keys from vaults without the agent ever seeing them.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/whats-new-in-claude-managed-agents.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="whats-new-in-claude-managed-agents">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 62 of 100, part 7: Running agents in production</span>
+  <span class="tag">Claude Platform &amp; API</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>New in Claude Managed Agents: run agents on a schedule and store environment variables in vaults</h1>
+      <p class="lede">Claude Managed Agents (Anthropic's hosted service for running agents) got two features. Agents can now <b>run on a schedule</b>, so you do not build or host a scheduler. And agents can <b>use secret API keys without ever seeing them</b>, so you do not paste keys into prompts or code. Both are in public beta on the Claude Platform.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/whats-new-in-claude-managed-agents">New in Claude Managed Agents: run agents on a schedule and store environment variables in vaults</a>, June 9, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>Store the key</b><span>Put an API key in a vault with a variable name and the domains it may reach.</span></li>
+        <li><b>Schedule fires</b><span>A cron schedule starts a new agent session each time.</span></li>
+        <li><b>CLI runs</b><span>A CLI in the sandbox uses the variable, which only holds a placeholder.</span></li>
+        <li class="hot"><b>Key added at the edge</b><span>The real key is attached at the network boundary, only for allowed domains.</span></li>
+      </ol>
+      <figcaption>The agent can call an authenticated tool on a timer, and the real key never enters its sandbox.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>Many agent jobs repeat: a nightly data sync, a weekly compliance scan, a daily digest. Until now, someone had to build and host the timer that starts the agent. One customer, Actively AI, had first built its own scheduling infrastructure.</p>
+    <p>Agents also need to log in to other services. A fast way to connect an agent is a <b>CLI</b> (a command-line tool the agent drives through a shell). But a CLI needs an API key. Hardcoding that key into prompts or code puts it where the agent can see it. Vaults keep the real key out of the agent's reach.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: you build the plumbing</h3><ul><li>Build and host your own scheduler.</li><li>Put the API key in the prompt, code or environment.</li><li>The agent could see and leak the key.</li><li>Changing a key means editing every place it lives.</li></ul></div>
+      <div class="good"><h3>After: the platform does it</h3><ul><li>A scheduled deployment starts each run.</li><li>The key lives in a vault, with allowed domains.</li><li>The sandbox only holds a placeholder.</li><li>Update the key once; running sessions pick it up.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: schedules, then secret keys</h2>
+    <ol class="steps">
+      <li>
+        <h3>Create a scheduled deployment</h3>
+        <p>A scheduled deployment runs a Managed Agent on a <b>cron schedule</b> (a time rule such as "weekdays at 7 AM"). Each time the schedule fires, the agent starts a <b>new session</b> and does its task. Once it is live, you can pause, resume or archive it, or trigger extra runs on demand.</p>
+        <p class="seen"><b>In the article's picture:</b> a deployment in the Claude Console. The schedule <code>0 7 * * 1-5</code> means weekdays at 7:00 AM. The green bars show past runs, "Run now" starts one by hand, and the initial message is the task each run receives. <a href="https://claude.com/resources/articles/whats-new-in-claude-managed-agents">See it in the article</a></p>
+      </li>
+      <li>
+        <h3>Use it for routine work</h3>
+        <p>Rakuten analyzes spreadsheet data and produces reports and decks weekly or monthly, and watches production logs so product managers see app health without building a dashboard. Ando's agents watch channels for next steps, follow up when they are due and send meeting reminders.</p>
+      </li>
+      <li>
+        <h3>Register a key in a vault</h3>
+        <p>A vault stores environment variables and credentials for your agents. You register an API key with two things: an <b>environment variable name</b> and the <b>domains it can reach</b>. CLIs installed in the agent's sandbox can then use that variable to make authenticated API calls.</p>
+      </li>
+      <li>
+        <h3>The real key is swapped in at the network boundary</h3>
+        <p>Inside the sandbox, the variable only holds a placeholder. When a request leaves for an allowed domain, the real key is attached at the network boundary. Requests to other domains never get it. So the agent never sees your key, and the key only goes where you approved.</p>
+        <figure class="draw"><div class="dw"><div class="fl h"><div class="n"><b>The agent</b><span>Holds only a placeholder, not the key</span></div><div class="ar"><em>request leaves</em></div><div class="n hot"><b>Swap</b><span>The placeholder becomes the real key</span></div><div class="ar"></div><div class="n"><b>The allowed site</b></div></div></div><figcaption>A tricked agent can only leak the placeholder, which is worth nothing. The real key is added on the way out, and only for the site you allowed.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/whats-new-in-claude-managed-agents">original article on claude.com</a></cite></figcaption></figure>
+        <p>To change a key, update it in the vault. Running sessions use the new value on their next call.</p>
+      </li>
+      <li>
+        <h3>Works with most CLIs</h3>
+        <p>This works for most command line tools that put their key into a web request. Five examples: Notion, Sentry, Ramp, Browserbase and KERNEL. Browserbase and KERNEL give Managed Agents <b>browser abilities for the first time</b>, so agents can navigate and use websites.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>One schedule, many sessions</h3><p>Every time the cron schedule fires, a fresh session runs the task.</p></li>
+      <li><h3>You stay in control</h3><p>Pause, resume, archive, or run a deployment on demand.</p></li>
+      <li><h3>Keys stay outside the sandbox</h3><p>The agent sees a placeholder; the real key joins the request at the network edge.</p></li>
+      <li><h3>Domains limit where keys go</h3><p>A key is only attached to requests for domains you allowed.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: a weekday agent and a daily error digest</h2>
+    <p class="ex-intro">The first block is copied from the article's Console screenshot. The second is a scenario that combines both features with a CLI the article names.</p>
+    <div class="code"><span class="lbl">Schedule and start of the initial message, from the screenshot</span><pre><code>Schedule: 0 7 * * 1-5   (Timezone: America/Los_Angeles)
+
+Run today's intel sweep. Follow your phase protocol.
+
+## Target
+**Competitor A SDK cookbook** — https://github.com/competitor-a/cookbook</code></pre></div>
+    <div class="code"><span class="lbl">Example scenario</span><pre><code>1. Store your Sentry API key in a vault as an environment variable,
+   allowed to reach only Sentry's domain.
+2. Create a scheduled deployment that runs every morning.
+3. Initial message: "Use the Sentry CLI to list new errors since
+   yesterday and write a short digest."
+4. The CLI sees a placeholder; the real key is added on the way out.</code></pre></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>How teams use the two features</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Team</th><th>Feature</th><th>What they do</th></tr></thead>
+      <tbody>
+        <tr><td>Actively AI</td><td>Schedules</td><td>Refresh sales search answers; replaced the scheduler they built themselves.</td></tr>
+        <tr><td>Notion</td><td>Vaults</td><td>Rolled out the Notion CLI next to MCP tools, adding file uploads, with tokens never handed to the model.</td></tr>
+        <tr><td>Browserbase</td><td>Both</td><td>Built a public catalog of browser skills with the browse CLI; a schedule validates it regularly.</td></tr>
+        <tr><td>KERNEL</td><td>Vaults</td><td>Agent reads usage databases, pulls 30 days of daily usage in seconds and flags surges.</td></tr>
+        <tr><td>Milana</td><td>Vaults</td><td>Connects its AI product engineer to a customer's codebase to find and fix bugs.</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>List the cron jobs you run today. Pick the smallest one, like a weekly report, as a first scheduled deployment.</li>
+        <li>List every API key your agent needs. For each, write down a variable name and the few domains it should reach.</li>
+        <li>Open the Claude Console at platform.claude.com and deploy one agent.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Scheduled deployment</dt><dd>A Managed Agent that starts a new session each time a schedule fires.</dd></div>
+        <div><dt>Cron schedule</dt><dd>A short time rule, like <code>0 7 * * 1-5</code>, that says when a job runs.</dd></div>
+        <div><dt>Vault</dt><dd>Secure, encrypted storage for credentials that agents use at runtime.</dd></div>
+        <div><dt>CLI</dt><dd>A command-line tool. Agents can drive one through a shell.</dd></div>
+        <div><dt>Network boundary</dt><dd>The point where a request leaves the agent's sandbox for the internet.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="claude-managed-agents-memory.html"><small>Previous: note 61</small><b>Memory for Managed Agents</b></a><a class="next" href="new-in-claude-managed-agents.html"><small>Next: note 63</small><b>Managed Agents: dreaming, outcomes</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

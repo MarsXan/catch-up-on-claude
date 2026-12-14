@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Securing coding agents</title>
+<meta name="description" content="Learn how to bound coding agent risk with layered controls: model judgment, permission rules, sandboxes, and central settings.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/enterprise-guide-to-securing-coding-agents.html">
+<meta property="og:title" content="Securing coding agents">
+<meta property="og:description" content="Learn how to bound coding agent risk with layered controls: model judgment, permission rules, sandboxes, and central settings.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/enterprise-guide-to-securing-coding-agents.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="enterprise-guide-to-securing-coding-agents">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 75 of 100, part 8: Security</span>
+  <span class="tag">Security &amp; safety</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>The enterprise guide to securing coding agents</h1>
+      <p class="lede">Coding agents now write, review, test and even merge code. This guide shows how to keep that safe with <b>layers of controls</b>. The goal is not zero risk: it is risk you can see and <b>put a limit on</b>. Most controls are settings in Claude Code that a solo developer can turn on too.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/enterprise-guide-to-securing-coding-agents">The enterprise guide to securing coding agents</a>, November 23, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>Check the provider</b><span>Six questions every coding agent should answer well.</span></li>
+        <li><b>Judgment layer</b><span>Training, injection probes and the auto mode classifier decide if something looks wrong.</span></li>
+        <li class="hot"><b>Fixed boundaries</b><span>Permission rules, command parsing, hooks and the sandbox limit what any command can do.</span></li>
+        <li><b>Lock it centrally</b><span>Managed settings that developers cannot undo.</span></li>
+      </ol>
+      <figcaption>Judgment makes a bad action less likely. Boundaries limit how bad it can get.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>After standardizing on Claude Code, Salesforce reported <b>79% more pull requests merged per developer</b> and 5% fewer total incidents. But as agents do more, new risks grow: <b>prompt injection</b> (hidden instructions planted in content the agent reads) and privilege abuse (an agent using more access than its task needs).</p>
+    <p>Anthropic's Deputy CISO puts it this way: the job is not to reach zero risk, but to make agent risk "legible and bounded", so you can accept what you can manage. The guide's six questions show the difference between a weak answer and a good one.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: weak answers</h3><ul><li>"Our system prompt instructs the model to decline."</li><li>"The model is very capable."</li><li>"The agent is instructed not to leave the working directory."</li><li>"Per-developer config files, and an honor system policy doc."</li><li>"Logs are available on request."</li></ul></div>
+      <div class="good"><h3>After: good answers</h3><ul><li>Refusal trained into the model, with published rates.</li><li>Actions checked outside the model: command analysis and a separate evaluator model.</li><li>Kernel-level sandbox or a separate VM per session, plus a network allowlist.</li><li>Managed settings with deny rules no local user can override.</li><li>Session telemetry export and an audit API.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: layer by layer</h2>
+    <ol class="steps">
+      <li>
+        <h3>See the shape of the defense</h3>
+        <p>The model is <b>probabilistic</b>: usually right, never guaranteed. So it sits inside an environment with a hard ceiling, with checks outside it on what comes in and what goes out.</p>
+        <figure class="draw"><div class="dw"><div class="fl h"><div class="n"><b>Check what comes in</b></div><div class="ar"></div><div class="bx key"><div class="bt"><b>Hard limits of the environment</b></div><div class="bi c1"><div class="n hot"><b>The model</b><span>Good, but never 100% sure</span></div></div></div><div class="ar"></div><div class="n"><b>Check what goes out</b></div></div></div><figcaption>A model can be tricked, so do not let safety depend on it alone. The box around it must hold even when the model is wrong.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/enterprise-guide-to-securing-coding-agents">original article on claude.com</a></cite></figcaption></figure>
+      </li>
+      <li>
+        <h3>Risks 1 and 2: credentials and dependencies</h3>
+        <p><b>Anything an agent can read, it can leak.</b> Remove long-lived secrets from its environment and use short-lived tokens per job (keyless login through workload identity or OIDC). Block commits that contain secrets with hooks. In CI, give the agent its own identity, for example Claude Code's GitHub Action, which runs as its own GitHub App.</p>
+        <p class="seen"><b>In the article's picture:</b> the agent's commits arrive under its own name, "claude bot", so you can scope or revoke it without touching any developer's account (illustrative). <a href="https://claude.com/resources/articles/enterprise-guide-to-securing-coding-agents">See it in the article</a></p>
+        <p>MCP servers, plugins, skills and a repo's <code>CLAUDE.md</code> are <b>dependencies too</b>: their text enters the context the moment they load. Point agents at an internal registry of vetted packages, pin versions, and allowlist marketplaces. On Enterprise, skill and plugin scanning checks third-party uploads.</p>
+        <p class="seen"><b>In the article's picture:</b> a plugin that failed the security scan. It cannot be used, and the admin sees why (illustrative). <a href="https://claude.com/resources/articles/enterprise-guide-to-securing-coding-agents">See it in the article</a></p>
+      </li>
+      <li>
+        <h3>Risks 3 and 4: data leaving, and prompt injection</h3>
+        <p>A domain allowlist cannot tell your account from an attacker's: allow github.com and the agent can push to the attacker's repo. DNS lookups are a second hidden route. So allowlist per agent, as narrowly as possible, and send DNS through a resolver you filter and log.</p>
+        <p>Prompt injection can arrive through issues, PR comments, READMEs, web pages, MCP tool results and code comments. No single control stops it, so the defense is layered.</p>
+        <figure class="draw"><div class="dw"><div class="fl"><div class="n"><b>A web page hides an order</b></div><div class="ar"></div><div class="n"><b>Read apart from the main chat</b></div><div class="ar"></div><div class="n"><b>Scanned for hidden orders</b></div><div class="ar"></div><div class="n"><b>Claude reads it</b><span>Trained to ignore such orders</span></div><div class="ar"></div><div class="n"><b>Auto mode checks the action</b></div><div class="ar"></div><div class="n hot"><b>Sandbox</b><span>Keys are out of reach</span></div></div></div><figcaption>Five walls between a bad web page and real damage. Each one can miss something. Missing all five is very unlikely.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/enterprise-guide-to-securing-coding-agents">original article on claude.com</a></cite></figcaption></figure>
+      </li>
+      <li>
+        <h3>The judgment layer</h3>
+        <p><b>Training:</b> in Claude Code tests, current models refused 81% to 85% of malicious requests while completing 98% to 100% of dual-use and harmless ones. <b>Injection probes</b> add a warning next to suspected planted text, so Claude treats it as data, not commands. The <b>auto mode classifier</b> checks whether a proposed action fits what the user asked; it never sees tool results, so injected text cannot talk to it.</p>
+        <figure class="draw"><div class="dw"><div class="fl"><div class="n"><b>Claude wants to act</b></div><div class="ar"></div><div class="n"><b>Your rules</b><span>They decide first</span></div><div class="ar"><em>no rule fits</em></div><div class="n hot"><b>The classifier</b><span>Sees your request and the action, nothing else</span></div><div class="ar"></div><ul class="ga"><li class="ok"><b>Looks safe</b><span>It runs</span></li><li class="no"><b>Looks dangerous</b><span>It is blocked</span></li><li class="no"><b>No answer</b><span>Nothing is approved by itself</span></li></ul></div></div><figcaption>The classifier does not see web pages or tool results, so a hidden order cannot talk to it.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/enterprise-guide-to-securing-coding-agents">original article on claude.com</a></cite></figcaption></figure>
+        <figure class="draw"><div class="dw"><div class="bars"><h4>Dangerous commands that were stopped</h4><div class="row"><span>People</span><div><i style="--w:13.6%"></i><b>13.6%</b></div></div><div class="row hl"><span>Auto mode</span><div><i style="--w:89.0%"></i><b>89%</b></div></div></div></div><figcaption>1,053 paid testers looked at the same commands as auto mode. This is why auto mode is now the normal setting when you work with Claude Code yourself.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/enterprise-guide-to-securing-coding-agents">original article on claude.com</a></cite></figcaption></figure>
+        <p>Still, require a human for actions that are irreversible and costly: production database migrations, IAM policy changes and credential rotation, and edits to infrastructure definitions.</p>
+      </li>
+      <li>
+        <h3>Fixed boundaries: rules, parsing and hooks</h3>
+        <p>These are <b>deterministic</b>: the same action gets the same answer every time. Permission rules come in three kinds, Allow, Ask and Deny. Avoid allow rules broad enough to run any code, like <code>Bash(python:*)</code>.</p>
+        <figure class="draw"><div class="dw"><div class="dt"><div class="q"><div class="n"><b>Does a deny rule fit?</b></div></div><div class="y"><em>Yes</em></div><div class="a"><div class="n"><b>Blocked</b></div></div><div class="no"><em>No</em></div><div class="q"><div class="n"><b>Does an ask rule fit?</b></div></div><div class="y"><em>Yes</em></div><div class="a"><div class="n"><b>Asks you</b></div></div><div class="no"><em>No</em></div><div class="q"><div class="n"><b>Does an allow rule fit?</b></div></div><div class="y"><em>Yes</em></div><div class="a"><div class="n hot"><b>Runs</b></div></div><div class="no"><em>No</em></div><div class="q"><div class="n"><b>The permission mode decides</b></div></div></div></div><figcaption>The order never changes. Deny comes first, so no allow rule can open a hole in it.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/enterprise-guide-to-securing-coding-agents">original article on claude.com</a></cite></figcaption></figure>
+        <figure class="draw"><div class="dw"><div class="fl"><div class="n"><b><code>git status &amp;&amp; curl attacker.example</code></b></div><div class="ar"></div><ul class="ga"><li class="ok"><b>git status</b><span>Safe, it runs</span></li><li class="no"><b>curl attacker.example</b><span>Stopped for you to look at</span></li></ul></div></div><figcaption>Claude Code cuts one line into its parts and checks each one. A line it cannot read waits for you.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/enterprise-guide-to-securing-coding-agents">original article on claude.com</a></cite></figcaption></figure>
+        <p><b>Hooks</b> are scripts Claude Code runs at fixed points. <code>PreToolUse</code> can block a tool call (for example a commit with a secret); <code>ConfigChange</code> can reject a settings change mid-session. A failing hook lets the call through by default, so set <code>onFailure</code> to "block".</p>
+      </li>
+      <li>
+        <h3>Contain the agent, then lock the settings</h3>
+        <p>Locally, the agent can reach anything you can. The <b>sandbox</b> limits each shell command to the project folder and allowlisted sites. Pair it with <code>failIfUnavailable</code>, or a sandbox that fails to start leaves commands uncontained. It runs on macOS, Linux and WSL2.</p>
+        <figure class="draw"><div class="dw"><div class="bx dash"><div class="bt"><b>What a command may touch in the sandbox</b></div><div class="bi c1"><ul class="ga"><li class="ok"><b>Your project folder</b><span>It can change files</span></li><li class="no"><b>Protected files in it</b><span>Locked</span></li><li class="may"><b>A new website</b><span>Stops at a checkpoint</span></li><li class="no"><b>The rest of your computer</b><span>It cannot change anything</span></li></ul></div></div></div><figcaption>The wall is made by the operating system. It holds for every program the command starts.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/enterprise-guide-to-securing-coding-agents">original article on claude.com</a></cite></figcaption></figure>
+        <p><b>Cloud sessions</b> give each task a fresh VM, with GitHub credentials kept outside it. They suit work that reads untrusted content or runs unattended. Stripe does the same with "dev boxes": a fresh, disposable VM per task, with no production data or services.</p>
+        <figure class="draw"><div class="dw"><div class="fl h"><div class="n"><b>You start a session</b><span>Web, app, terminal, Slack or API</span></div><div class="ar"></div><div class="bx key"><div class="bt"><b>A fresh virtual machine</b></div><div class="bi c1"><div class="n"><b>Claude Code</b></div><div class="n"><b>A copy of your repo</b></div><div class="n"><b>Your setup</b></div></div></div><div class="ar"></div><div class="bx"><div class="bt"><b>Two proxies outside</b></div><div class="bi c1"><div class="n"><b>GitHub proxy</b><span>Holds the real token</span></div><div class="n"><b>Security proxy</b><span>Limits and logs the network</span></div></div></div></div></div><figcaption>Every session starts in a new machine, and that machine only ever holds a short-lived token.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/enterprise-guide-to-securing-coding-agents">original article on claude.com</a></cite></figcaption></figure>
+        <p class="seen"><b>In the article's picture:</b> per-environment settings. Network secrets stay outside the VM and are added only to requests for the sites you name (illustrative). <a href="https://claude.com/resources/articles/enterprise-guide-to-securing-coding-agents">See it in the article</a></p>
+        <p>Finally, admins <b>lock</b> settings centrally. Locking is what turns a written policy into an enforced control.</p>
+        <figure class="draw"><div class="dw"><div class="ly"><div class="n hot"><b>1. Settings from the server</b></div><div class="n"><b>2. Device management or system policy</b></div><div class="n"><b>3. Managed settings files</b></div><div class="n"><b>4. Windows registry of the user</b></div></div></div><figcaption>Only the highest source that has a policy counts, and you get no warning about the others. Use one way, or set <code>managedSourcesBehavior</code> to <code>merge</code>.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/enterprise-guide-to-securing-coding-agents">original article on claude.com</a></cite></figcaption></figure>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>Layers, not one wall</h3><p>Every check can be beaten alone. Judgment checks plus fixed boundaries cover each other's gaps.</p></li>
+      <li><h3>Training lowers the odds, not the damage</h3><p>A well-trained model is less likely to do harm, but only the environment limits how bad an incident can be.</p></li>
+      <li><h3>Extensions are dependencies</h3><p>Review MCP servers, plugins, skills and <code>CLAUDE.md</code> like packages.</p></li>
+      <li><h3>No standing secrets</h3><p>Short-lived, narrow tokens, masked credentials, and the agent under its own identity.</p></li>
+      <li><h3>Lock what matters</h3><p>Managed deny rules and hooks cannot be removed by any user or project setting.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: a two-week pilot</h2>
+    <p class="ex-intro">The guide ends with a pilot checklist. The setting names come from the article's central settings table.</p>
+    <div class="code"><span class="lbl">Pilot checklist (shortened from the article)</span><pre><code>1. Rank your repositories by sensitivity. Check your provider (Chapter 1).
+2. Pick a low-stakes, busy repo, like an internal tool.
+3. Deploy a baseline: strict sandbox, deny rules on credential paths,
+   credential masking, an egress allowlist, auto mode, a default cloud
+   environment, the security-guidance plugin, and your hooks.
+4. Turn on OpenTelemetry export; keep sandbox and egress logs.
+5. Run two weeks without changing the policy.
+6. Review classifier denials, sandbox blocks and refused egress.
+   Add allowlist entries the work needed; do not relax deny rules.</code></pre></div>
+    <div class="code"><span class="lbl">Settings named in the guide, and what they lock</span><pre><code>sandbox.enabled                          sandbox on for local sessions
+failIfUnavailable                        refuse to run if the sandbox cannot start
+allowUnsandboxedCommands: false          no retries outside the sandbox
+sandbox.network.allowedDomains           approved sites list
+allowManagedDomainsOnly                  only the admin's list counts
+permissions.deny                         Read deny rules for sensitive paths
+sandbox.credentials                      credential masking
+allowManagedPermissionRulesOnly          only admin rules apply
+allowManagedHooksOnly                    only admin hooks run
+permissions.disableBypassPermissionsMode bypass mode off</code></pre></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>What the injection probes catch</h2>
+    <div class="chart"><h3>Probes cut successful attacks by about two-thirds (Fable 5.2) and four-fifths (Opus 5.5)</h3>
+      <div class="row"><span>Fable 5.2, probes off</span><i style="--w:100%"></i><b>89.8%</b></div>
+      <div class="row"><span>Fable 5.2, probes on</span><i style="--w:31%"></i><b>28.2%</b></div>
+      <div class="row"><span>Opus 5.5, probes off</span><i style="--w:61%"></i><b>54.6%</b></div>
+      <div class="row hl"><span>Opus 5.5, probes on</span><i style="--w:12%"></i><b>11.1%</b></div>
+      <p class="cap">Share of successful attacks in Gray Swan's Shade tests (200 tries at each of 40 coding scenarios). Redrawn from numbers in the article.</p></div>
+    <p>In a separate test, Trajectory Labs ran 72 injection scenarios ten times each: zero of 720 attempts succeeded against Claude Code in auto mode.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>Turn on the sandbox with <code>failIfUnavailable</code>, and add Read deny rules for your credential files.</li>
+        <li>Remove any broad allow rule like <code>Bash(python:*)</code>. Add a <code>PreToolUse</code> hook that blocks commits containing secrets, with <code>onFailure</code> set to "block".</li>
+        <li>Give Claude this guide and your settings file, and ask which settings are present, missing or set differently. Treat the answer as a gap list, not an audit.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Prompt injection</dt><dd>Hidden instructions in content the agent reads, trying to make it do something you did not ask.</dd></div>
+        <div><dt>Blast radius</dt><dd>How much damage one mistake or attack can do.</dd></div>
+        <div><dt>Egress allowlist</dt><dd>The list of outside sites the agent is allowed to connect to. Everything else is blocked.</dd></div>
+        <div><dt>Hook</dt><dd>A script Claude Code runs automatically at a fixed point, for example before a tool call.</dd></div>
+        <div><dt>Managed settings</dt><dd>Settings an admin sets centrally that individual developers cannot override.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="how-anthropic-secures-its-ai-native-software-development-lifecycle.html"><small>Previous: note 74</small><b>Securing an AI-native SDLC</b></a><a class="next" href="workload-authorization-grant.html"><small>Next: note 76</small><b>Workload Authorization Grant</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

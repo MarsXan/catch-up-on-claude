@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Routines in Claude Code</title>
+<meta name="description" content="Set up a Claude Code task once and run it in the cloud on a schedule, API call or GitHub event.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/introducing-routines-in-claude-code.html">
+<meta property="og:title" content="Routines in Claude Code">
+<meta property="og:description" content="Set up a Claude Code task once and run it in the cloud on a schedule, API call or GitHub event.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/introducing-routines-in-claude-code.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="introducing-routines-in-claude-code">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 36 of 100, part 4: Loops, review and shipping</span>
+  <span class="tag">Claude Code</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Introducing routines in Claude Code</h1>
+      <p class="lede">A routine is a Claude Code automation you <b>set up once</b>: a prompt, a repo and your connectors. Then it runs by itself <b>on a schedule, from an API call, or when a GitHub event happens</b>. It runs on Claude Code's cloud, so your laptop can be closed. It is in research preview.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/introducing-routines-in-claude-code">Introducing routines in Claude Code</a>, April 14, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>Set it up once</b><span>Prompt, repo and connectors (like Slack or Linear).</span></li>
+        <li class="hot"><b>Pick a trigger</b><span>A schedule, an API call, or a GitHub event.</span></li>
+        <li><b>Runs in the cloud</b><span>Each run is a new Claude Code session on the web.</span></li>
+        <li><b>Results land where you work</b><span>A draft PR, a Slack post, a PR comment.</span></li>
+      </ol>
+      <figcaption>You write the job once; the trigger starts it again and again without you.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>Developers already use Claude Code to automate parts of their work. But to run it on a timer or after an event, they had to manage the pieces themselves: <b>cron jobs</b> (scheduled tasks on a server), servers, and extra tools like MCP servers for Slack or Linear.</p>
+    <p>Routines put all of that inside Claude Code. Each routine already has access to your repos and your connectors (links to outside apps). You describe the job, choose when it runs, and the cloud does the rest.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: you build the plumbing</h3><ul><li>Write and host your own cron job.</li><li>Set up servers and MCP tools yourself.</li><li>A local task stops when your laptop sleeps.</li></ul></div>
+      <div class="good"><h3>After: a routine</h3><ul><li>Prompt, repo and connectors in one saved setup.</li><li>Pick a schedule, API or GitHub trigger.</li><li>Runs on Claude Code's web infrastructure, laptop closed.</li></ul></div>
+    </div>
+    <p class="note">Routines use your subscription limits like normal sessions, and also have a daily cap per plan (see the chart below). Extra runs use extra usage.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: one setup, three kinds of triggers</h2>
+    <ol class="steps">
+      <li>
+        <h3>Create the routine</h3>
+        <p>Go to claude.ai/code and create a new routine, or type <code>/schedule</code> in the CLI. You give it a name, a prompt that says what Claude should do in each session, a repo, and the connectors it may use.</p>
+        <figure class="draw"><div class="dw"><div class="fl h"><div class="bx"><div class="bt"><b>What can start it</b></div><div class="bi c1"><div class="n"><b>Schedule</b><span>At set times</span></div><div class="n"><b>GitHub event</b><span>Like a new pull request</span></div><div class="n"><b>API call</b><span>From your own system</span></div></div></div><div class="ar"></div><div class="n hot"><b>The routine</b><span>A prompt, a model, a repo and a cloud environment</span></div><div class="ar"></div><div class="bx"><div class="bt"><b>What it may use</b></div><div class="bi c1"><div class="n"><b>Slack</b></div><div class="n"><b>Asana</b></div><div class="n"><b>Other connectors</b></div></div></div></div></div><figcaption>One routine is one saved setup. All your connectors are on at first, so remove the ones this job does not need.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/introducing-routines-in-claude-code">original article on claude.com</a></cite></figcaption></figure>
+      </li>
+      <li>
+        <h3>Scheduled routines: run on a timer</h3>
+        <p>Give a prompt and a cadence: hourly, nightly or weekly. If you already used <code>/schedule</code> in the CLI, those tasks are now scheduled routines.</p>
+      </li>
+      <li>
+        <h3>API routines: run when another tool calls</h3>
+        <p>Each routine gets its <b>own endpoint and auth token</b>. Your tool sends a POST request with a message and gets back a session URL. So you can connect Claude Code to your alerts, your deploy hooks or your internal tools: anything that can make an HTTP request.</p>
+      </li>
+      <li>
+        <h3>GitHub routines: run on repo events</h3>
+        <p>Subscribe a routine to GitHub repository events. Claude creates a new session for <b>every PR that matches your filters</b>. It keeps sending that PR's updates to the same session, so Claude can handle follow-up comments and CI failures. More event sources are planned.</p>
+      </li>
+      <li>
+        <h3>Who can use it and the limits</h3>
+        <p>Routines are for Pro, Max, Ultra, Team and Enterprise plans with Claude Code on the web turned on. Daily caps: Pro 5 routines, Max 15, Team and Enterprise 25. Building your own cloud agents instead? Scheduled deployments in Claude Managed Agents give the same run-on-a-schedule behavior.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>Set up once, run many times</h3><p>A routine saves the prompt, the repo and the connectors together.</p></li>
+      <li><h3>Three triggers</h3><p>Schedule, API call, or GitHub event. Choose what should start the work.</p></li>
+      <li><h3>Runs in the cloud</h3><p>Nothing depends on your laptop being open.</p></li>
+      <li><h3>One session per PR</h3><p>GitHub routines follow a PR and handle new comments and CI failures.</p></li>
+      <li><h3>Watch the daily cap</h3><p>Each plan has a daily routine limit, on top of normal usage limits.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: three routines from the article</h2>
+    <p class="ex-intro">These prompts are from the article, one for each trigger. Change the tools and channels to match your own app.</p>
+    <div class="code"><span class="lbl">Scheduled: runs every night</span><pre><code>Every night at 2am: pull the top bug from Linear, attempt a fix, and open a draft PR.</code></pre></div>
+    <div class="code"><span class="lbl">API: runs when your alerting tool sends a request</span><pre><code>Read the alert payload, find the owning service, and post a triage summary to #oncall with a proposed first step.</code></pre></div>
+    <div class="code"><span class="lbl">GitHub: runs on each matching PR</span><pre><code>Please flag PRs that touch the /auth-provider module. Any changes to this module need to be summarized and posted to #auth-changes.</code></pre></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>What teams build, and the daily limits</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Trigger</th><th>Pattern</th><th>What Claude does</th></tr></thead>
+      <tbody>
+        <tr><td>Schedule</td><td>Backlog management</td><td>Triage new issues nightly, label, assign, post a summary to Slack.</td></tr>
+        <tr><td>Schedule</td><td>Docs drift</td><td>Scan merged PRs weekly, flag docs that mention changed APIs, open update PRs.</td></tr>
+        <tr><td>API</td><td>Deploy verification</td><td>After each deploy, run smoke checks, scan error logs, post go/no-go to the release channel.</td></tr>
+        <tr><td>API</td><td>Alert triage</td><td>Datadog calls the endpoint; Claude pulls the trace, links it to recent deploys, drafts a fix.</td></tr>
+        <tr><td>API</td><td>Feedback resolution</td><td>A feedback widget posts a report; Claude opens a session on the repo and drafts the change.</td></tr>
+        <tr><td>GitHub</td><td>Library port</td><td>Each PR merged to a Python SDK is ported to the Go SDK as a matching PR.</td></tr>
+        <tr><td>GitHub</td><td>Custom code review</td><td>On PR opened, run the team's security and performance checklist, leave inline comments.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="chart"><h3>Routines per day, by plan</h3>
+      <div class="row"><span>Pro</span><i style="--w:20%"></i><b>5</b></div>
+      <div class="row hl"><span>Max</span><i style="--w:60%"></i><b>15</b></div>
+      <div class="row"><span>Team and Enterprise</span><i style="--w:100%"></i><b>25</b></div>
+      <p class="cap">Redrawn from numbers in the article.</p></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>Create one nightly routine that triages new issues in your app's repo and posts a short summary.</li>
+        <li>If your app has a feedback form, send its reports to an API routine so Claude drafts the fix.</li>
+        <li>Add a GitHub routine that runs your own review checklist on every new PR.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Routine</dt><dd>A saved Claude Code automation (prompt, repo, connectors) that runs in the cloud on a trigger.</dd></div>
+        <div><dt>Cron job</dt><dd>A task a server runs on a fixed schedule, like every night at 2am.</dd></div>
+        <div><dt>Connector</dt><dd>A link from Claude to an outside app, like Slack, Linear or Asana.</dd></div>
+        <div><dt>Webhook</dt><dd>A message one service sends to another when an event happens, like a new PR.</dd></div>
+        <div><dt>Research preview</dt><dd>An early release that may still change.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="building-verification-loops-in-claude-code-with-skills.html"><small>Previous: note 35</small><b>Verification loops with skills</b></a><a class="next" href="introducing-dynamic-workflows-in-claude-code.html"><small>Next: note 37</small><b>Dynamic workflows</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

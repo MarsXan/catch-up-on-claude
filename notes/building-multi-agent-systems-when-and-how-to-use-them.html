@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>When to use multi-agent</title>
+<meta name="description" content="Learn the three cases where several agents beat one, why to split work by context, and how a verification subagent helps.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/building-multi-agent-systems-when-and-how-to-use-them.html">
+<meta property="og:title" content="When to use multi-agent">
+<meta property="og:description" content="Learn the three cases where several agents beat one, why to split work by context, and how a verification subagent helps.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/building-multi-agent-systems-when-and-how-to-use-them.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="building-multi-agent-systems-when-and-how-to-use-them">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 53 of 100, part 6: Many agents at once</span>
+  <span class="tag">Multi-agent systems</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Building multi-agent systems: when and how to use them</h1>
+      <p class="lede">A multi-agent system runs several model instances, each with its own conversation context, coordinated by your code. It costs <b>3-10x more tokens</b> than one agent, so Anthropic uses it in only <b>three situations</b>: protecting context, running work in parallel, and specializing. When you do split, <b>split by context, not by job type</b>.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/building-multi-agent-systems-when-and-how-to-use-them">Building multi-agent systems: When and how to use them</a>, January 23, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li class="hot"><b>Start with one agent</b><span>Better prompts and tools often give the same result.</span></li>
+        <li><b>Protect context</b><span>A subagent does noisy work and returns a short summary.</span></li>
+        <li><b>Parallelize</b><span>Several subagents search different angles at once.</span></li>
+        <li><b>Specialize</b><span>Each agent gets a small tool set and its own prompt.</span></li>
+        <li><b>Verify</b><span>A separate agent tests the work without needing its history.</span></li>
+      </ol>
+      <figcaption>Add agents only when one of the three problems is real, because coordination always costs something.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>Multi-agent setups sound powerful, so teams build them early. Anthropic has seen teams spend <b>months</b> on elaborate multi-agent systems, then find that better prompting on a single agent gave the same result. Every extra agent is another place to fail, another prompt to maintain, and another source of surprises.</p>
+    <p>The extra tokens come from three things: each agent needs its own copy of the context, agents send coordination messages to each other, and results must be summarized at every handoff. The article focuses on the simplest pattern, <b>orchestrator-subagent</b>: a lead agent starts helper agents (subagents) for specific subtasks and collects their results.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: one agent per job type</h3><p>A team builds separate agents for planning, implementing, testing and reviewing. Each handoff loses context. The tester does not know why the code was written that way. In one experiment, these subagents <b>spent more tokens on coordination than on actual work</b>.</p></div>
+      <div class="good"><h3>After: one agent, split only by context</h3><p>Start with one well-equipped agent. Add a subagent only when work can be truly isolated: a noisy lookup, an independent research path, or a black-box test run. The agent that builds a feature also writes its tests, because it already has the context.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: three good reasons, one rule, one pattern</h2>
+    <ol class="steps">
+      <li>
+        <h3>Check the warning signs, and the cheaper fixes</h3>
+        <p>Three signals suggest one agent is no longer enough:</p>
+        <ul>
+          <li><b>Near the context limit</b> and quality is dropping. But compaction (automatic shortening of old context) now lets one agent work much longer.</li>
+          <li><b>15-20+ tools.</b> Try the Tool Search Tool first: Claude finds tools on demand instead of loading all of them. It can cut token use by up to 85% and improve tool choice.</li>
+          <li><b>Subtasks that are truly independent</b>, like research across many sources or tests for many components.</li>
+        </ul>
+        <p>These limits will move as models improve. They are guidelines, not laws.</p>
+      </li>
+      <li>
+        <h3>Reason 1: protect the context</h3>
+        <p>Response quality can drop as context grows. <b>Context pollution</b> happens when one subtask fills the context with text that later steps do not need. Example: a support agent looks up an order while diagnosing a technical problem. The lookup adds 2000+ tokens of order history, and the agent reasons worse about the real problem.</p>
+        <p>The fix: a separate order-lookup agent reads the full history in its own clean context and returns a summary. The main agent receives only the 50-100 tokens it needs. This works best when the subtask produces lots of text (more than 1000 tokens) that is mostly irrelevant, and when it is clear what to extract.</p>
+      </li>
+      <li>
+        <h3>Reason 2: run work in parallel</h3>
+        <p>A lead agent breaks a question into independent parts and starts one subagent per part. Each searches on its own and returns short findings; the lead agent combines them. Anthropic's research system works this way, with big accuracy gains over a single agent.</p>
+        <p>Important: the main benefit is <b>thoroughness, not speed</b>. Total computation grows so much that the whole run often takes longer than a single agent would.</p>
+      </li>
+      <li>
+        <h3>Reason 3: specialize tools, prompts or knowledge</h3>
+        <p>Split when: an agent has too many tools (often 20+); tools span unrelated areas like databases, APIs and files, so the agent mixes them up; or adding tools makes old tasks worse. Also split when instructions conflict: a support agent must be patient, a code reviewer must be strict and critical.</p>
+        <p>Example: an integration across CRM, marketing and messaging platforms. Each has 10-15 API endpoints, and one agent with 40+ tools picks the wrong one. Specialist agents with 8-10 tools each, plus an orchestrator that routes requests, fix the selection errors. The cost: if the orchestrator routes wrongly, results are poor, and there are more prompts to maintain.</p>
+      </li>
+      <li>
+        <h3>The rule: split by context, not by problem</h3>
+        <p>Splitting by job type (writer, tester, reviewer) creates a <b>telephone game</b>: information gets worse at each handoff. Instead, draw the line where context can be truly separated.</p>
+        <ul>
+          <li><b>Good splits:</b> independent research paths (market trends in Asia vs. Europe); frontend and backend with a clear API contract; a verifier that only runs tests.</li>
+          <li><b>Bad splits:</b> planning, building and testing the same feature; tightly coupled components; work that needs shared state.</li>
+        </ul>
+      </li>
+      <li>
+        <h3>The pattern that works: a verification subagent</h3>
+        <p>After the main agent finishes a unit of work, it starts a verifier with the artifact, clear success criteria and tools to test it. The verifier does not need to know why the code was built that way, so little context is passed. Strong orchestrators like Claude Opus 4.5 can often check subagent work themselves, but a verifier still helps with weaker orchestrators, special test tools, or required checkpoints.</p>
+        <p>Watch for the <b>early victory problem</b>: the verifier runs one or two tests, sees them pass, and declares success. Fix it with concrete criteria ("run the full test suite and report all failures"), edge cases, negative tests (inputs that should fail), and the explicit line "You MUST run the complete test suite before marking as passed."</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>One agent goes far</h3><p>Multi-agent costs 3-10x the tokens. Improve the single agent first and measure.</p></li>
+      <li><h3>Only three good reasons</h3><p>Context pollution, truly parallel work, or a need for specialized tools, prompts or knowledge.</p></li>
+      <li><h3>Parallel means thorough, not fast</h3><p>You cover more ground, but the whole run often takes longer.</p></li>
+      <li><h3>Split by context</h3><p>The agent that builds a feature should test it. Split only where context is truly separate.</p></li>
+      <li><h3>Verifiers need strict instructions</h3><p>Demand the full test suite, or they declare success too early.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: a lookup subagent and a verification loop</h2>
+    <p class="ex-intro">Our own short versions of the article's examples. Helper functions like <code>summarize</code> are placeholders.</p>
+    <div class="code"><span class="lbl">Context protection: the lookup agent returns only a summary</span><pre><code>def look_up_order(order_id):
+    # A new message list: the main agent never sees this work
+    answer = client.messages.create(
+        model="claude-sonnet-4-5",
+        max_tokens=1024,
+        tools=[order_tool],
+        messages=[{"role": "user", "content": f"Find order {order_id}. Give status and date."}],
+    )
+    return summarize(answer)  # only a few lines go back</code></pre></div>
+    <div class="code"><span class="lbl">Verifier instructions (inside the VerificationAgent prompt)</span><pre><code>Check this change. Run `pytest -v` for the whole project, not for a few files.
+
+Say PASSED only if every test is green and the new feature
+does what the task asks.
+In all other cases say FAILED and list each problem.</code></pre></div>
+    <div class="code"><span class="lbl">The loop: build, verify, retry with the issues</span><pre><code>def build_and_check(task, tries=3):
+    for _ in range(tries):
+        work = builder.run(task)
+        check = verifier.run(task, work.files)
+        if check.passed:
+            return work
+        task += f"\n\nThe last try failed: {check.problems}"
+    raise RuntimeError("Still failing, a person should look")</code></pre></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>What a lookup subagent saves</h2>
+    <div class="chart"><h3>The main agent sees a short summary instead of the full order history</h3>
+      <div class="row"><span>Single agent: order history in context</span><i style="--w:100%"></i><b>2000+ tokens</b></div>
+      <div class="row hl"><span>With a lookup subagent: summary only</span><i style="--w:5%"></i><b>50-100 tokens</b></div>
+      <p class="cap">Redrawn from numbers in the article.</p></div>
+    <div class="scroll"><table>
+      <thead><tr><th>Split here</th><th>Do not split here</th></tr></thead>
+      <tbody>
+        <tr><td>Independent research paths (Asia vs. Europe market trends)</td><td>Planning, building and testing the same feature</td></tr>
+        <tr><td>Frontend and backend with a well-defined API contract</td><td>Tightly coupled parts that need constant back-and-forth</td></tr>
+        <tr><td>Black-box verification that only runs tests</td><td>Work that needs shared state kept in sync</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>If your app has an agent with 15-20+ tools, try the Tool Search Tool before splitting it into several agents.</li>
+        <li>Find one lookup that dumps lots of text into your agent's context. Move it into a subagent that returns a short summary.</li>
+        <li>Add a verifier step that must run your complete test suite and list every failure before it says "passed".</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Orchestrator-subagent</dt><dd>A lead agent that starts and manages helper agents for subtasks.</dd></div>
+        <div><dt>Context pollution</dt><dd>Useless text in the context that makes the agent reason worse.</dd></div>
+        <div><dt>Telephone game</dt><dd>Information gets worse each time it is passed between agents.</dd></div>
+        <div><dt>Compaction</dt><dd>Automatically shortening old context so one agent can keep working longer.</dd></div>
+        <div><dt>Early victory problem</dt><dd>A verifier runs a few tests, sees them pass, and declares success too soon.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="how-anthropics-engineers-turn-ideas-into-ai-agents.html"><small>Previous: note 52</small><b>From agent idea to production</b></a><a class="next" href="multi-agent-coordination-patterns.html"><small>Next: note 54</small><b>Five multi-agent patterns</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

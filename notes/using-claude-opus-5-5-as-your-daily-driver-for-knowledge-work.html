@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Opus 5.5 as daily driver</title>
+<meta name="description" content="Learn when to use Haiku, Sonnet, Opus or Fable, and which prompting habits to change with Opus 5.5.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/using-claude-opus-5-5-as-your-daily-driver-for-knowledge-work.html">
+<meta property="og:title" content="Opus 5.5 as daily driver">
+<meta property="og:description" content="Learn when to use Haiku, Sonnet, Opus or Fable, and which prompting habits to change with Opus 5.5.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/using-claude-opus-5-5-as-your-daily-driver-for-knowledge-work.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="using-claude-opus-5-5-as-your-daily-driver-for-knowledge-work">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 8 of 100, part 1: Models, prompts and context</span>
+  <span class="tag">Models &amp; prompting</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Using Claude Opus 5.5 as your daily driver for knowledge work</h1>
+      <p class="lede">Claude Opus 5.5 is now the default model in Claude on Pro, Max, Ultra and Team plans. Anthropic recommends leaving it selected for <b>everyday research, analysis and writing</b>. The article compares the four current models and lists <b>prompting habits to drop</b>, because tricks built for older models can now slow you down.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/using-claude-opus-5-5-as-your-daily-driver-for-knowledge-work">Using Claude Opus 5.5 as your daily driver for knowledge work</a>, November 12, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>Haiku 5.5</b><span>Fastest and cheapest. Quick lookups and high-volume work.</span></li>
+        <li><b>Sonnet 5.5</b><span>Quick, well-scoped tasks with a clear brief.</span></li>
+        <li class="hot"><b>Opus 5.5</b><span>Most knowledge work: research, analysis, finished files.</span></li>
+        <li><b>Fable 5.2</b><span>The most ambitious, open-ended, long-running work.</span></li>
+      </ol>
+      <figcaption>Start with Opus 5.5. Not good enough? Raise the effort first, then move up a model.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>Many people used Sonnet for daily work and saved Opus for heavy jobs, because Opus costs more per token. The article says to rethink that: a more capable model can <b>finish a task by doing less work</b>, which can offset much of its higher price.</p>
+    <p>Each new model is also a reason to retest your prompts. Habits that helped older models, like writing "think hard" or retyping a chart's numbers, may no longer be needed, and some now make replies slower.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: habits from older models</h3><ul><li>Sonnet every day, Opus only for big jobs.</li><li>"Think hard" and "think carefully" in prompts.</li><li>High effort by default.</li><li>Instructions given one at a time.</li><li>Chart values retyped into the prompt.</li></ul></div>
+      <div class="good"><h3>After: with Opus 5.5</h3><ul><li>Opus 5.5 stays selected as the daily driver.</li><li>No "think hard": thinking is always on, and replies start sooner.</li><li>Medium effort, which matched or beat Opus 5 at High.</li><li>The goal and the finished output described in the first message.</li><li>The chart or screenshot attached as it is.</li></ul></div>
+    </div>
+    <p class="note">On Pro, Max, Ultra and Team plans, higher-priced models use your limits faster. Pro plans and standard Team and seat-based Enterprise seats do not include Fable 5.2 in their limits (outside limited-time offers), so it runs on usage credits.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: picking the model, then prompting it well</h2>
+    <ol class="steps">
+      <li>
+        <h3>Pick the model by the kind of task</h3>
+        <p><b>Haiku 5.5</b> is for short, narrow tasks like summaries and sorting data; it is the first Haiku with effort controls. <b>Sonnet 5.5</b> is faster and cheaper than Opus for tasks with a clear brief, like turning finished notes into a polished document. But if you push Sonnet to Extra high or Max effort, its cost per task gets close to Opus, so switch. <b>Fable 5.2</b> is for the hardest, longest work, like coding handed to a large team of subagents that run for hours.</p>
+        <p>The rule: if Claude did worse than expected, <b>try a higher effort first</b>. If it had the context, clearly tried, and still got it wrong, move up a model.</p>
+      </li>
+      <li>
+        <h3>Know where Opus 5.5 is strong</h3>
+        <ul>
+          <li><b>Careful with facts:</b> in a test where a report failed if even one figure or quote was invented, 16 of its 18 reports passed.</li>
+          <li><b>Clear writing:</b> most important point first, less jargon, follows your writing rules, says plainly what it did and what it needs from you.</li>
+          <li><b>Finance:</b> a merger analysis (Excel model plus executive deck) took 63 minutes instead of 93 for Opus 5, at half the cost.</li>
+          <li><b>Vision:</b> even at its lowest effort, it read values off dense charts more accurately than Opus 5 at its highest.</li>
+        </ul>
+      </li>
+      <li>
+        <h3>Try these tasks first</h3>
+        <p>Ask for the <b>finished file</b>, not an outline; it can often get there in one pass. Have it <b>check long documents</b> for mistakes, like a chart in a deck that does not match its source data. Hand it an open <b>research question</b> and ask for a memo, report or deck. Try <b>visual work</b>, like prototyping an interface or building a website.</p>
+        <p class="seen"><b>In the article's picture:</b> the four starter tasks as a checklist. Each one asks for a finished result, not a step along the way. <a href="https://claude.com/resources/articles/using-claude-opus-5-5-as-your-daily-driver-for-knowledge-work">See it in the article</a></p>
+      </li>
+      <li>
+        <h3>Change these prompting habits</h3>
+        <ul>
+          <li><b>Connect your files and systems</b> through connectors, so Claude fetches what it needs instead of using only what you paste.</li>
+          <li><b>Say what done looks like</b> in the first message: the goal, the output, and when to stop and ask.</li>
+          <li><b>Delete "think hard".</b> In testing, removing it made replies start sooner with no clear drop in quality.</li>
+          <li><b>Start at Medium effort</b> (the default) and move to High only when Medium stalls. Change it by clicking the model name next to the send button and choosing Effort.</li>
+          <li><b>Attach the chart</b> instead of retyping its numbers.</li>
+          <li><b>Name design patterns to avoid</b>, like "a cream background" or "pill-shaped buttons", not just "avoid a generic look".</li>
+          <li><b>Share your house style</b>: paste guidelines or point to your best decks, and expect a few rounds.</li>
+        </ul>
+        <p class="seen"><b>In the article's picture:</b> the seven habits as a checklist. Notice "think hard" crossed out, and the effort bars with the second (Medium) bar highlighted. <a href="https://claude.com/resources/articles/using-claude-opus-5-5-as-your-daily-driver-for-knowledge-work">See it in the article</a></p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>Opus 5.5 is the default for a reason</h3><p>It often costs less per finished task than its token price suggests, because it does less work.</p></li>
+      <li><h3>Effort before model</h3><p>Raise the effort first. Move up a model only when Claude had the context, tried, and still failed.</p></li>
+      <li><h3>Medium is enough to start</h3><p>Factory found Opus 5.5 at Medium matched Opus 5 at High with 20 to 25% fewer output tokens.</p></li>
+      <li><h3>Describe the finished result</h3><p>Give the goal and the files in one message, and let Claude choose the approach.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: why did growth slow?</h2>
+    <p class="ex-intro">In a demo, a hypothetical retail company's growth had slowed. Leadership had four theories, and an analyst had a folder of sales spreadsheets and PDFs. This was the prompt, with Opus 5.5 at Medium effort.</p>
+    <div class="code"><span class="lbl">The demo prompt (from the article)</span><pre><code>Growth slowed a lot this year. Leadership has a couple of theories about
+why; they're in [my manager's] note. Everything I have is in the uploaded
+folder. Please test each of the four theories against the data and tell
+me which ones hold up.</code></pre></div>
+    <p>Notice what is missing: no "think hard", and no list of which file to check for which theory. It states the goal and the output, and leaves the approach to Claude.</p>
+    <p><b>The result:</b> the data supported none of the four theories, though one could not be fully ruled out. Claude proposed a new explanation: new stores opened too close to existing ones and took their sales. The pattern was clear once stores were filtered by distance to a new store, and Claude backed it with a regression. It then built a doc with charts and a slider (sales versus distance), and later turned it into board slides that open with the answer. Docs export to Word, PDF or Google Docs; decks to PowerPoint, PDF or Google Slides.</p>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>The models side by side</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Model</th><th>Use it for</th><th>Price per million tokens (input / output)</th><th>Speed</th></tr></thead>
+      <tbody>
+        <tr><td>Haiku 5.5</td><td>Quick lookups and high-volume work</td><td>$0.10 / $0.50 (prompts over 100k tokens: $0.50 / $2.50)</td><td>Fastest</td></tr>
+        <tr><td>Sonnet 5.5</td><td>Quick, well-scoped tasks; polished files from a clear brief</td><td>$2 / $10</td><td>Fast</td></tr>
+        <tr><td>Opus 5.5</td><td>Most knowledge work that needs judgment</td><td>$4 / $20</td><td>Moderate</td></tr>
+        <tr><td>Fable 5.2</td><td>The most ambitious, open-ended technical work</td><td>$8 / $40</td><td>Moderate</td></tr>
+      </tbody>
+    </table></div>
+    <div class="chart"><h3>Merger analysis task: Opus 5.5 finished 30 minutes sooner, at half the cost</h3>
+      <div class="row"><span>Opus 5</span><i style="--w:100%"></i><b>93 min</b></div>
+      <div class="row hl"><span>Opus 5.5</span><i style="--w:68%"></i><b>63 min</b></div>
+      <p class="cap">Minutes to build the Excel model and executive presentation. Redrawn from numbers in the article.</p></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>Search your saved prompts and project instructions for "think hard" and "think carefully", delete them, and compare.</li>
+        <li>Pick a job you usually split into several requests, like a research memo or a deck from a doc. Give Opus 5.5 the files and the finished result in one message, at Medium effort.</li>
+        <li>Next time you share a chart or a screenshot of your app, attach the image instead of describing it.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Daily driver</dt><dd>The model you leave selected for most of your work.</dd></div>
+        <div><dt>Effort level</dt><dd>How long the model thinks before answering. Higher effort costs more and is slower.</dd></div>
+        <div><dt>Token</dt><dd>A small piece of text the model reads or writes. API prices are per million tokens.</dd></div>
+        <div><dt>Connector</dt><dd>A link that lets Claude reach your files and systems, like Google Drive.</dd></div>
+        <div><dt>Regression</dt><dd>A statistics method that measures how one number changes with another.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="eight-trends-defining-how-software-gets-built-in-2026.html"><small>Previous: note 7</small><b>Eight coding trends 2026</b></a><a class="next" href="how-anthropic-teams-use-claude-code.html"><small>Next: note 9</small><b>How Anthropic uses Claude Code</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

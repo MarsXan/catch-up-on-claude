@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Skills, Tasks, Elicitation in MCP</title>
+<meta name="description" content="Learn what Skills over MCP, Tasks, Elicitation and File Uploads let an MCP server do, and where each is available.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/skills-over-mcp-tasks-and-more.html">
+<meta property="og:title" content="Skills, Tasks, Elicitation in MCP">
+<meta property="og:description" content="Learn what Skills over MCP, Tasks, Elicitation and File Uploads let an MCP server do, and where each is available.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/skills-over-mcp-tasks-and-more.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="skills-over-mcp-tasks-and-more">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 31 of 100, part 3: Skills, plugins and MCP</span>
+  <span class="tag">Skills, plugins &amp; MCP</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>MCP servers can now ship skills, run tasks, and more with Claude</h1>
+      <p class="lede">MCP (Model Context Protocol) is the open standard that connects Claude to outside systems. Four new features let an MCP server do more than offer tools: it can <b>teach Claude how to do the job</b> (Skills), <b>run long work in the background</b> (Tasks), <b>stop and ask you</b> (Elicitation), and receive files. In short, Claude can now work with a server more like it works with another agent. If you build an MCP server or plugin, this changes what you can ship.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/skills-over-mcp-tasks-and-more">MCP servers can now ship skills, run tasks, and more with Claude</a>, November 24, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li class="hot"><b>Skills over MCP</b><span>The server ships "how to" knowledge with its tools. Public beta.</span></li>
+        <li><b>Tasks</b><span>The server runs long jobs while Claude keeps working. Generally available.</span></li>
+        <li><b>Elicitation</b><span>The server pauses to ask the user for input. Generally available.</span></li>
+        <li><b>File Uploads</b><span>Claude sends PDFs, spreadsheets and images to the server. Coming soon.</span></li>
+      </ol>
+      <figcaption>Claude can now learn from a server, delegate to it, and exchange input and files along the way.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>Anthropic launched MCP two years ago as a standard way to connect AI agents to the systems where data lives. A server offers <b>tools</b> (actions Claude can take) and <b>resources</b> (context Claude can pull in). But a tool name and description only say <b>what</b> a server can do, not <b>how</b> to handle a specific job well.</p>
+    <p>Agents in production also take on longer, more serious jobs. Some take a long time. Some, like spending money or deleting data, need a person's sign-off. And some need real files, not just text. These updates give servers a way to handle all of that.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before</h3><ul><li>Claude only saw tool names and descriptions, and had to work out the steps itself.</li><li>Every tool call had to finish before Claude could move on.</li><li>A server had no standard way to pause and ask you something mid-call.</li><li>ZoomInfo's deeper account and contact research took several prompts.</li></ul></div>
+      <div class="good"><h3>After</h3><ul><li>The server ships skills with its tools, and they update with the server.</li><li>With Tasks, the server runs long jobs while Claude keeps working.</li><li>With Elicitation, the server asks through a form or link, then continues.</li><li>ZoomInfo runs that deeper research with Tasks.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: the four new features</h2>
+    <ol class="steps">
+      <li>
+        <h3>Skills over MCP: ship the "how" with the "what"</h3>
+        <p>A <b>skill</b> is a set of instructions, like best practices, a step-by-step workflow, or a playbook made for one user's account or organization. Now a server can publish skills next to its tools. Claude loads a skill <b>only when it is needed</b>, so it uses little context (the model's working memory). Skills update with the server, so users have nothing separate to install.</p>
+        <p>Examples: Shopify helps Claude design and update a merchant's online store end to end. HubSpot onboards customers. Atlassian gives Claude deep organizational context. Carta will help draft and issue equity from an uploaded document (coming soon).</p>
+        <figure class="draw"><div class="dw"><div class="ly"><div class="n hot"><b>Skills</b><span>How to do the work, for this user or company. New.</span></div><div class="n"><b>Tools</b><span>What Claude can do</span></div><div class="n"><b>Resources</b><span>What Claude can read</span></div></div></div><figcaption>What one MCP server can now bring. Skills load only when they are needed, and they update together with the server.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/skills-over-mcp-tasks-and-more">original article on claude.com</a></cite></figcaption></figure>
+      </li>
+      <li>
+        <h3>Tasks: hand off long-running work</h3>
+        <p>Before, a tool call had to finish before Claude could continue. With <b>Tasks</b>, a server can run slow operations, or even a full agent loop, in the background. Claude keeps working and picks up the result when it is ready.</p>
+        <figure class="draw"><div class="dw"><div class="ln"><div class="la"><div><b>Claude</b><span>Goes on with other steps</span></div><div class="tr"><i class="hot" style="--x:0%;--w:14%"></i><i class="hot" style="--x:18%;--w:18%"></i><i class="hot" style="--x:40%;--w:20%"></i><i class="hot" style="--x:64%;--w:14%"></i><i class="hot" style="--x:88%;--w:12%"></i></div></div><div class="la"><div><b>The server</b><span>Works on the long job</span></div><div class="tr"><i class="" style="--x:14%;--w:72%"></i></div></div><div class="la ax"><div></div><p><span>Claude hands over the job</span><span>The result comes back</span></p></div></div></div><figcaption>Claude does not sit and wait. The result arrives while it is doing something else.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/skills-over-mcp-tasks-and-more">original article on claude.com</a></cite></figcaption></figure>
+      </li>
+      <li>
+        <h3>Elicitation: ask the user mid-call</h3>
+        <p>Some actions need a person's OK. With <b>Elicitation</b>, the server pauses, asks the user through a form or link, and then continues where it left off. Supabase confirms costs before creating a paid project and before running destructive SQL. Railway asks before risky changes, like removing a service. GitHub makes users type a repository's name before an agent deletes it.</p>
+      </li>
+      <li>
+        <h3>File Uploads: pass real files</h3>
+        <p>Claude will be able to send PDFs, spreadsheets and images to an MCP server, not only text. The files go to the server <b>without passing through the context window</b>, so they do not fill up Claude's memory.</p>
+      </li>
+      <li>
+        <h3>It is all open standard</h3>
+        <p>These features are part of the open MCP spec and its extensions. A server that supports them works in any compatible client, not only Claude. The docs for each feature are on code.claude.com and claude.com.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>Tools say what, skills say how</h3><p>Ship your server's best workflow as a skill, so Claude does not have to guess.</p></li>
+      <li><h3>Long jobs do not block Claude</h3><p>Tasks let the server work in the background while Claude continues.</p></li>
+      <li><h3>Risky actions get a human check</h3><p>Elicitation pauses for a form or link before money is spent or data is deleted.</p></li>
+      <li><h3>MCP has grown up</h3><p>Over 700 million monthly SDK downloads and over 10,000 MCP connectors for Claude. Tool search can cut the context used by tool definitions by over 85% in multi-server setups.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: a server that asks before a paid action</h2>
+    <p class="ex-intro">Supabase uses Elicitation to confirm the cost before it creates a paid project. Here is that flow, written out step by step. It shows who talks to whom; it is not real API code.</p>
+    <div class="code"><span class="lbl">Example scenario: Elicitation (illustrative)</span><pre><code>You     -&gt; Claude:     "Create a new paid project for my app."
+Claude  -&gt; server:     calls the tool that creates a project
+Server  -&gt; you:        pauses and shows a form: confirm the cost?
+You     -&gt; server:     approve
+Server  -&gt; Claude:     continues where it left off and creates the project</code></pre></div>
+    <div class="code"><span class="lbl">Example scenario: Tasks (illustrative)</span><pre><code>Claude  -&gt; server:     start deep account and contact research
+Server:                runs the long job in the background
+Claude:                keeps working on the rest of your request
+Server  -&gt; Claude:     returns the result when it is ready</code></pre></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>The four features at a glance</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Feature</th><th>What it does</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>Skills over MCP</td><td>Server ships skills with its tools</td><td>Public beta in Claude and Claude Code. On by default for Pro, Max and Ultra. Team once an admin enables it. Enterprise coming soon.</td></tr>
+        <tr><td>Tasks</td><td>Server runs long work in the background</td><td>Generally available for Pro, Max and Ultra. Rolling out to Team and Enterprise.</td></tr>
+        <tr><td>Elicitation</td><td>Server asks the user for input mid-call</td><td>Generally available for Pro, Max and Ultra. Rolling out to Team and Enterprise.</td></tr>
+        <tr><td>File Uploads</td><td>Claude sends PDFs, spreadsheets and images to the server</td><td>Rolling out soon to Pro, Max, Ultra and eligible Team and Enterprise plans.</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>If your app has an MCP server, write a skill with the steps for its most common job and ship it with the server.</li>
+        <li>Find any tool that spends money or deletes data, and add an Elicitation step so the user confirms first.</li>
+        <li>Find any tool call that takes a long time, and move it to Tasks so Claude can keep working.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>MCP server</dt><dd>A service that gives Claude tools, resources and now skills for one system, using the Model Context Protocol.</dd></div>
+        <div><dt>Skill</dt><dd>A packet of instructions that Claude loads only when it needs it.</dd></div>
+        <div><dt>Context window</dt><dd>Everything the model can see at once while it works. Space in it is limited.</dd></div>
+        <div><dt>Elicitation</dt><dd>A server pausing to ask the user for input, through a form or link.</dd></div>
+        <div><dt>Destructive action</dt><dd>An action that cannot easily be undone, like deleting data or a service.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="bringing-mcp-2026-07-28-to-claude.html"><small>Previous: note 30</small><b>MCP 2026-07-28 update</b></a><a class="next" href="interactive-connectors-full-tool.html"><small>Next: note 32</small><b>Interactive connectors in Claude</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

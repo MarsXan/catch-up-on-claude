@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Claude cost controls</title>
+<meta name="description" content="Learn to match models to work, use Enterprise admin controls, and apply API cost levers like caching, batch and effort.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/a-guide-to-cost-visibility-and-control-in-claude.html">
+<meta property="og:title" content="Claude cost controls">
+<meta property="og:description" content="Learn to match models to work, use Enterprise admin controls, and apply API cost levers like caching, batch and effort.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/a-guide-to-cost-visibility-and-control-in-claude.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="a-guide-to-cost-visibility-and-control-in-claude">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 70 of 100, part 7: Running agents in production</span>
+  <span class="tag">Claude Platform &amp; API</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>A guide to cost visibility and control in Claude</h1>
+      <p class="lede">Whether a company gives Claude to thousands of employees or one developer builds an app on the API, cost matters. This guide says: measure <b>cost per outcome</b>, not tokens, then <b>match the model to the work</b>. It then lists the controls admins and API builders have today to see and limit spend.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/a-guide-to-cost-visibility-and-control-in-claude">A guide to cost visibility and control in Claude</a>, August 4, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>Think in outcomes</b><span>What would this work cost without AI?</span></li>
+        <li class="hot"><b>Match model to work</b><span>Hard work gets a strong model; large, simple work gets a cheap one.</span></li>
+        <li><b>Control access and limits</b><span>Admins gate teams, set default models and spend caps.</span></li>
+        <li><b>Watch and tune</b><span>Analytics show spend; caching, batch and effort cut it.</span></li>
+      </ol>
+      <figcaption>The cheapest task is the one done by the right model, at the right effort, with reused context.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>It is tempting to judge AI by how many tokens it uses. The article argues for a better metric: <b>cost per outcome</b>. Ask two questions about a project. First, what would this work cost without AI, in money, time, or never doing it at all? Only you can answer that. Second, is the task <b>hard</b> (it needs judgment and reasoning) or just <b>large</b> (a lot of simple work)?</p>
+    <p>The second question decides the model. A cheaper model on complex reasoning often makes the finished task more expensive, because it burns tokens on retries and needs human fixes. A frontier model on basic document processing pays for skills the task never uses. Many organizations use several models, even in one project.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: one model for everything</h3><p>An insurance team runs every step on one model: either deep reasoning wasted on tagging documents, or a small model struggling with a complex commercial claim.</p></div>
+      <div class="good"><h3>After: the right model per step</h3><p>A frontier model helps the adjuster evaluate the complex claim, while Haiku tags and triages the documents that feed into it.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: choose, control, watch, optimize</h2>
+    <ol class="steps">
+      <li>
+        <h3>Pick from the model family</h3>
+        <ul>
+          <li><b>Fable</b> for the hardest problems.</li>
+          <li><b>Opus</b> for long-horizon work and coding.</li>
+          <li><b>Sonnet</b> for everyday work and analysis.</li>
+          <li><b>Haiku</b> for high-volume, routine tasks.</li>
+        </ul>
+        <p>Two more dials work with any model: <b>effort</b> sets how much the model "thinks", and the <b>advisor tool</b> lets a smaller model ask a frontier model for help only when it hits a wall.</p>
+      </li>
+      <li>
+        <h3>Know who holds the controls</h3>
+        <p>If Claude is a product for employees (Claude Enterprise), the controls sit with the IT admin. If Claude is an API behind your app, they sit with the engineers. Most large customers use both.</p>
+      </li>
+      <li>
+        <h3>Enterprise: gate, set models, then cap</h3>
+        <p>Work through these in order, because you cannot set a sensible limit before you have seen a month of real usage.</p>
+        <ul>
+          <li><b>Access gating:</b> choose which groups and custom roles can use products like Claude Code and Cowork. Start with one team, expand department by department.</li>
+          <li><b>Model controls:</b> entitlements decide which models a team can use; defaults decide which model a new chat starts on. Give the hardest work the strongest models, default everyone else to Sonnet.</li>
+          <li><b>Hard spend caps:</b> ceilings for the organization, a user, or a group (each member gets the limit). Caps apply immediately.</li>
+        </ul>
+        <p>Admins can also automate reviews of limit-increase requests and spot members near their limit or with fast-changing usage.</p>
+      </li>
+      <li>
+        <h3>Enterprise: see where spend goes</h3>
+        <ul>
+          <li><b>Usage analytics</b> split spend by person, team and model. Exports closely match invoices.</li>
+          <li><b>The Analytics API</b> sends the same data to BI tools, finance systems and dashboards.</li>
+          <li><b>Analytics chat</b> answers plain-language questions like "Who are our top spenders this month?"</li>
+        </ul>
+      </li>
+      <li>
+        <h3>API: use the cost levers</h3>
+        <p>In the Claude Console, <b>Workspaces</b> separate usage by product, team or environment, each with its own line in cost reports. Then:</p>
+        <ul>
+          <li><b>Prompt caching:</b> reused content is not processed again; cache hits can cost 10% of the normal input rate.</li>
+          <li><b>Batch processing:</b> half price for jobs that can wait, like classifying a catalog overnight. Stacks with caching.</li>
+          <li><b>Effort:</b> low for routing and extraction, high for the final recommendation.</li>
+          <li><b>Advisor strategy:</b> run most of a task on Sonnet; call a frontier model only at key moments, like checking work before it ships.</li>
+        </ul>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>Cost per outcome, not per token</h3><p>Compare against what the work would cost without AI.</p></li>
+      <li><h3>Hard or just large?</h3><p>Strong models for judgment, cheap models for volume.</p></li>
+      <li><h3>See before you cap</h3><p>Watch a month of usage, then set limits.</p></li>
+      <li><h3>Levers stack</h3><p>Caching, batch, effort and the advisor together can cut a production workload's cost substantially.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: one app, the right setting per call</h2>
+    <p class="ex-intro">An example scenario applying the article's API levers to a small app, plus the analytics chat questions quoted in the article.</p>
+    <div class="code"><span class="lbl">Example scenario</span><pre><code>Every call sends the same product docs  -&gt; prompt caching
+Route the user's request                -&gt; low effort
+Extract fields from a form              -&gt; low effort
+Write the final recommendation          -&gt; high effort
+Re-classify the whole catalog nightly   -&gt; batch processing (half price)
+Separate test and production usage      -&gt; two Workspaces</code></pre></div>
+    <div class="code"><span class="lbl">Analytics chat (Enterprise admins)</span><pre><code>Who are our top spenders this month?
+Which team's usage grew fastest this quarter?</code></pre></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>What the levers save</h2>
+    <div class="chart"><h3>Reused input on a cache hit costs a tenth of normal input</h3>
+      <div class="row"><span>Normal input price</span><i style="--w:100%"></i><b>100%</b></div>
+      <div class="row"><span>Batch processing</span><i style="--w:50%"></i><b>50%</b></div>
+      <div class="row hl"><span>Prompt cache hit</span><i style="--w:10%"></i><b>10%</b></div>
+      <p class="cap">Redrawn from numbers in the article. Batch and caching discounts can stack.</p></div>
+    <div class="scroll"><table>
+      <thead><tr><th>Lever</th><th>Use it when</th></tr></thead>
+      <tbody>
+        <tr><td>Prompt caching</td><td>You send the same reference material with every call</td></tr>
+        <tr><td>Batch processing</td><td>Nobody needs the answer right away</td></tr>
+        <tr><td>Effort</td><td>Some calls are simple (routing), some need deep thought</td></tr>
+        <tr><td>Advisor strategy</td><td>Most of a task is easy, but checkpoints need strong judgment</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>List your app's API calls and mark each "hard" or "just large". Try a cheaper model, like Haiku, on the large ones.</li>
+        <li>Find one job that can wait (nightly reports, bulk tagging) and move it to batch processing.</li>
+        <li>Create separate Workspaces for development and production so each has its own cost line.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Cost per outcome</dt><dd>What one finished result costs, compared with doing it without AI.</dd></div>
+        <div><dt>Entitlement / default</dt><dd>Which models a team may use, and which one a new chat starts with.</dd></div>
+        <div><dt>Spend cap</dt><dd>A hard ceiling on usage for an organization, group or user.</dd></div>
+        <div><dt>Workspace</dt><dd>A separate area in the Claude Console with its own usage and cost line.</dd></div>
+        <div><dt>Advisor tool</dt><dd>Lets a smaller model consult a frontier model only when needed.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="reducing-cost-and-improving-performance-with-claude-platform.html"><small>Previous: note 69</small><b>Cutting Claude costs</b></a><a class="next" href="claude-opus-5-5-built-for-coding-sessions-that-use-more-context.html"><small>Next: note 71</small><b>Opus 5.5 cache savings</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

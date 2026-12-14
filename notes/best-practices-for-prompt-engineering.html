@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prompt engineering basics</title>
+<meta name="description" content="Learn simple prompt habits first, then when to use prefill, chain of thought and prompt chaining to get better answers from Claude.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/best-practices-for-prompt-engineering.html">
+<meta property="og:title" content="Prompt engineering basics">
+<meta property="og:description" content="Learn simple prompt habits first, then when to use prefill, chain of thought and prompt chaining to get better answers from Claude.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/best-practices-for-prompt-engineering.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="best-practices-for-prompt-engineering">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 1 of 100, part 1: Models, prompts and context</span>
+  <span class="tag">Models &amp; prompting</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Best practices for prompt engineering for 2026</h1>
+      <p class="lede">Prompt engineering is how you write instructions so the model gives you what you need: what you ask, what context you give, and what format you want. A vague prompt needs many rounds of "no, I meant..."; a good one <b>gets there in one shot</b>. The Claude team's advice: <b>master a few simple habits first</b>, and add advanced techniques only when they solve a real problem.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/best-practices-for-prompt-engineering">Best practices for prompt engineering for 2026</a>, November 10, 2025.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li class="hot"><b>Core habits</b><span>Be explicit, give the reason, be specific, show an example, allow "I don't know".</span></li>
+        <li><b>Format control</b><span>Prefill the start of the answer, or say what to do instead of what not to do.</span></li>
+        <li><b>Reasoning</b><span>Use extended thinking, or ask Claude to think step by step.</span></li>
+        <li><b>Prompt chaining</b><span>Split a big task into several prompts, each feeding the next.</span></li>
+      </ol>
+      <figcaption>Move down the list only when the step above is not enough; the best prompt uses the least structure that works.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>Most bad answers come from prompts that leave the model guessing. Modern models like Claude follow instructions very closely, so they do what you <b>say</b>, not what you meant. If you ask for "a dashboard", you get a basic one. If you want a rich one, you must ask for it.</p>
+    <p>The article also says the job is changing. For Claude 5 generation models, prompting is merging with <b>context engineering</b>: choosing all the information the model sees (history, files, system instructions). The direction is "less scaffolding, more curation". But a well-written prompt is still the basic building block of that context.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: a vague prompt</h3><p>"Create an analytics dashboard"</p><p>You get the minimum, then spend several messages explaining what you really wanted.</p></div>
+      <div class="good"><h3>After: an explicit prompt</h3><p>"Build an analytics dashboard with filters, a date range, charts that react to the mouse, and an export button. I want a finished product, not a first draft."</p><p>The prompt says what "good" means, so Claude aims above the minimum.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: from simple habits to advanced techniques</h2>
+    <ol class="steps">
+      <li>
+        <h3>Be explicit, and say why</h3>
+        <p>Start with an action verb ("Write", "Analyze", "Create"), skip the polite preamble, and say what the output must include and how deep it should go.</p>
+        <p>Then add the reason. "NEVER use bullet points" is a bare rule. "I prefer natural paragraphs because flowing prose is easier for me to read" lets Claude understand the goal and make better choices about related formatting too. Give context about the audience, the purpose, and how the output will be used.</p>
+      </li>
+      <li>
+        <h3>Be specific, and show an example</h3>
+        <p>Add constraints (length, format, timeline), context (audience, goal), the output structure (table, list, paragraphs) and limits (budget, technical needs). "A Mediterranean meal plan" becomes "a Mediterranean meal plan for pre-diabetic management, 1,800 calories daily, low glycemic foods, with breakfast, lunch, dinner and one snack, and full nutrition details".</p>
+        <p>When a format is easier to show than to describe, give an example. Start with one (one-shot); add more (few-shot) only if needed. Careful: Claude 4.x models copy details in examples very closely, including patterns you did not want.</p>
+      </li>
+      <li>
+        <h3>Allow Claude to say "I don't know"</h3>
+        <p>Tell it what to do when the data is not enough: "If the data is insufficient to draw conclusions, say so rather than speculating." This simple line reduces hallucinations (made-up facts) and makes answers more trustworthy.</p>
+      </li>
+      <li>
+        <h3>Control the format: prefill and positive instructions</h3>
+        <p><b>Prefill</b> means you write the first characters of Claude's answer yourself, through the API. Start the assistant message with <code>{</code> and Claude continues with JSON only, with no "Here's the JSON you requested". In a chat app, you can say "Begin your response with an opening brace."</p>
+        <p>Also say what <b>to</b> do, not what <b>not</b> to do: "write in smoothly flowing prose paragraphs" works better than "do not use markdown". And match your own prompt style: a prompt full of markdown invites a markdown answer.</p>
+      </li>
+      <li>
+        <h3>Ask for reasoning when the task needs it</h3>
+        <p><b>Extended thinking</b> is a Claude feature that does structured reasoning for you; when it is available, it is usually the better choice. Manual <b>chain of thought</b> still helps when thinking is not available (for example on the free claude.ai plan) or when you want reasoning you can read. Three levels: basic ("Think step-by-step"), guided (list the thinking stages), and structured (reasoning in <code>&lt;thinking&gt;</code> tags, answer in <code>&lt;email&gt;</code> tags).</p>
+      </li>
+      <li>
+        <h3>Chain prompts for big tasks</h3>
+        <p>Prompt chaining splits one complex job into several prompts; each output feeds the next. Example: (1) summarize a medical paper, (2) review the summary and give graded feedback, (3) improve the summary using that feedback. It is slower (more API calls) but often much more accurate, because each step is easy and focused.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>Longer is not better</h3><p>The best prompt reaches your goal reliably with the minimum structure. Do not use every technique at once.</p></li>
+      <li><h3>Older tricks matter less</h3><p>XML tags and heavy role prompting ("You are a world-renowned expert...") are less needed now. Clear headings and saying which perspective you want usually work as well.</p></li>
+      <li><h3>Long content: put key facts at the edges</h3><p>Place the most critical details at the beginning or end, and split large tasks into focused pieces.</p></li>
+      <li><h3>Test and iterate</h3><p>Check: did it match the requirements, in one try, with a consistent format across attempts?</p></li>
+      <li><h3>Repeat yourself less</h3><p>Instructions you want in every session belong in CLAUDE.md files or skills, not in each prompt.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: one prompt that combines five habits</h2>
+    <p class="ex-intro">The first prompt is written for this note, the other two come from the article. The first one mixes explicit instructions, context, an example structure, permission to say "unknown", and format control.</p>
+    <div class="code"><span class="lbl">Combined prompt: extract metrics as JSON</span><pre><code>Read this quarterly report and give me three numbers as JSON.
+
+A script reads your answer, so send only the JSON and no other text.
+
+Use these keys:
+{
+  "revenue": "number with currency",
+  "profit_margin": "percent",
+  "growth": "percent compared with last year"
+}
+
+If the report does not give a number, write null. Do not guess.</code></pre></div>
+    <div class="code"><span class="lbl">Prefill through the API</span><pre><code>messages=[
+    {"role": "user", "content": "Extract the name and price from this product description into JSON."},
+    {"role": "assistant", "content": "{"}
+]</code></pre></div>
+    <div class="code"><span class="lbl">Structured chain of thought</span><pre><code>Think before you write the email in &lt;thinking&gt; tags. First, analyze what messaging would appeal to this donor. Then, identify relevant program aspects. Finally, write the personalized donor email in &lt;email&gt; tags, using your analysis.</code></pre></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Which technique, and how to fix common problems</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>If you need...</th><th>Use...</th></tr></thead>
+      <tbody>
+        <tr><td>A specific output format</td><td>Examples, prefilling, or explicit format instructions</td></tr>
+        <tr><td>Step-by-step reasoning</td><td>Extended thinking, or chain of thought</td></tr>
+        <tr><td>A complex multi-stage task</td><td>Prompt chaining</td></tr>
+        <tr><td>Reasoning you can read</td><td>Chain of thought with structured output</td></tr>
+        <tr><td>To prevent made-up facts</td><td>Permission to say "I don't know"</td></tr>
+      </tbody>
+    </table></div>
+    <div class="scroll"><table>
+      <thead><tr><th>Problem</th><th>Fix</th></tr></thead>
+      <tbody>
+        <tr><td>Answer is too generic</td><td>Add specifics or examples; ask it to "go beyond the basics"</td></tr>
+        <tr><td>Answer misses the point</td><td>State your real goal and why you ask</td></tr>
+        <tr><td>Format changes every time</td><td>Add examples (few-shot) or prefill the start</td></tr>
+        <tr><td>Results are unreliable on a complex task</td><td>Break it into a chain of prompts</td></tr>
+        <tr><td>Unwanted preamble</td><td>Prefill, or ask to "skip the preamble"</td></tr>
+        <tr><td>It suggests changes, but you wanted them made</td><td>Say "Change this function", not "Can you suggest changes?"</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>Take the prompt in your app that gives the weakest results. Add the reason behind each rule and one example of the output you want.</li>
+        <li>If your app parses JSON from Claude, add "use null rather than guessing" and prefill the answer with <code>{</code>.</li>
+        <li>Move instructions you paste into every session into your CLAUDE.md file.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Context engineering</dt><dd>Choosing everything the model sees: prompts, history, files and system instructions.</dd></div>
+        <div><dt>One-shot / few-shot</dt><dd>Giving one example, or a few examples, of the output you want.</dd></div>
+        <div><dt>Prefill</dt><dd>Writing the first part of the model's answer yourself, so it continues in your format.</dd></div>
+        <div><dt>Chain of thought</dt><dd>Asking the model to reason step by step before it answers.</dd></div>
+        <div><dt>Hallucination</dt><dd>When a model states something made up as if it were true.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="next" href="claude-models-explained-choosing-the-best-model-for-your-use-case.html"><small>Next: note 2</small><b>Choosing a Claude model</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

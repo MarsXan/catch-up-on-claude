@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Claude Managed Agents</title>
+<meta name="description" content="What Managed Agents handles for you, what it costs, and how teams shipped cloud-hosted agents in days or weeks.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/claude-managed-agents.html">
+<meta property="og:title" content="Claude Managed Agents">
+<meta property="og:description" content="What Managed Agents handles for you, what it costs, and how teams shipped cloud-hosted agents in days or weeks.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/claude-managed-agents.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="claude-managed-agents">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 59 of 100, part 7: Running agents in production</span>
+  <span class="tag">Building agents</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Claude Managed Agents: get to production 10x faster</h1>
+      <p class="lede">Claude Managed Agents is a set of APIs for building agents that <b>Anthropic runs in the cloud for you</b>. You describe the agent's tasks, tools and limits. Anthropic provides the agent loop, the secure sandbox, long sessions, permissions and tracing. Teams say this took them <b>from months of infrastructure work to days</b>.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/claude-managed-agents">Claude Managed Agents: get to production 10x faster</a>, April 8, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>You define the agent</b><span>Tasks, tools and guardrails.</span></li>
+        <li class="hot"><b>The harness runs it</b><span>Decides tool calls, manages context, recovers from errors.</span></li>
+        <li><b>Infrastructure is handled</b><span>Sandbox, sessions, auth, permissions, tracing.</span></li>
+        <li><b>You ship the product</b><span>Your time goes to the user experience.</span></li>
+      </ol>
+      <figcaption>You own what the agent does; Anthropic runs how it runs.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>A <b>production</b> agent, one that real users depend on, needs much more than a model and a prompt: a safe place to run code (a sandbox), checkpoints so long work is not lost, safe storage for credentials, limited permissions, and tracing to see what happened. The article calls this "months of infrastructure work before you ship anything users see". And when a new model came out, teams often had to rework their agent loop again.</p>
+    <p>Managed Agents puts an Anthropic-built <b>harness</b> (the code that runs the agent loop) together with production infrastructure. It is in public beta on the Claude Platform.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: build the platform first</h3><ul><li>Months of work on sandboxing, state, credentials and permissions.</li><li>Rework your agent loop for every model upgrade.</li><li>Little time left for the product itself.</li></ul></div>
+      <div class="good"><h3>After: define the agent, ship</h3><ul><li>Prototype to launch in days, not months.</li><li>A harness tuned for Claude, instead of your own loop to rework at each model upgrade.</li><li>Sentry shipped in weeks; Rakuten deployed each agent within a week.</li></ul></div>
+    </div>
+    <p class="note">Cost: normal Claude Platform token rates, plus $0.08 per session-hour of active runtime.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: what Managed Agents runs for you</h2>
+    <ol class="steps">
+      <li>
+        <h3>You define tasks, tools and guardrails; the harness does the loop</h3>
+        <p>A built-in orchestration harness decides <b>when to call tools, how to manage context, and how to recover from errors</b>. It works for single-task agents and for complex multi-agent pipelines.</p>
+        <figure class="draw"><div class="dw"><div class="nt"><div class="nc c2"><div class="n"><b>Session</b><span>Keeps the progress</span></div><div class="n"><b>Many agents</b><span>Work at once</span></div></div><div class="nm"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="25.0" x2="50" y2="50.0"/><line x1="0" y1="75.0" x2="50" y2="50.0"/><line x1="50" y1="50.0" x2="100" y2="25.0"/><line x1="50" y1="50.0" x2="100" y2="75.0"/></svg><div class="n hot"><b>Harness</b></div></div><div class="nc c2"><div class="n"><b>Sandbox</b><span>Where code runs</span></div><div class="n"><b>Tools and MCP</b><span>What it can reach</span></div></div></div></div><figcaption>The loop in the middle and four parts around it. Managed Agents runs all five for you.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/claude-managed-agents">original article on claude.com</a></cite></figcaption></figure>
+      </li>
+      <li>
+        <h3>Secure sandbox and long-running sessions</h3>
+        <p>Sandboxing, authentication and tool execution are handled for you. Sessions can <b>run on their own for hours</b>, and their progress and outputs persist even if the connection drops.</p>
+      </li>
+      <li>
+        <h3>Governance built in</h3>
+        <p>Agents can reach real systems with <b>scoped permissions</b> (only the access they need), identity management and execution tracing. In the Claude Console you can inspect every tool call, decision and failure, with integration analytics and troubleshooting help.</p>
+      </li>
+      <li>
+        <h3>Outcomes and multi-agent work (research preview)</h3>
+        <p>You can define the outcome and success criteria, and Claude <b>checks its own work and tries again until it gets there</b>. In internal tests on structured file generation, this improved task success by up to 10 points over a standard prompting loop, with the biggest gains on the hardest problems. Agents can also start and direct other agents to do work in parallel. Both features need an access request. Classic prompt-and-response workflows still work when you want tighter control.</p>
+      </li>
+      <li>
+        <h3>Newer additions</h3>
+        <p>Since launch, Managed Agents added built-in memory across sessions, "dreaming", outcomes and multi-agent orchestration, scheduled deployments with credentials stored in vaults, and self-hosted sandboxes and MCP tunnels to run inside your own network.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>Hosted harness + infrastructure</h3><p>Anthropic runs the agent loop, sandbox, sessions and permissions.</p></li>
+      <li><h3>You focus on the product</h3><p>Define tasks, tools and guardrails; skip months of platform work.</p></li>
+      <li><h3>Hours-long sessions</h3><p>Work continues and is saved even through disconnections.</p></li>
+      <li><h3>See everything</h3><p>Console tracing shows each tool call, decision and failure.</p></li>
+      <li><h3>Simple pricing</h3><p>Token rates plus $0.08 per session-hour of active runtime.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: from flagged bug to pull request</h2>
+    <p class="ex-intro">This worked scenario follows the Sentry story in the article. The same idea could fit your own app's bug reports.</p>
+    <div class="code"><span class="lbl">Example scenario (Sentry)</span><pre><code>1. Seer, Sentry's debugging agent, finds the root cause of a bug.
+2. A Claude-powered agent on Managed Agents writes the fix.
+3. The agent opens a pull request.
+4. The developer reviews the fix: one flow, no copy-paste.
+Built in weeks instead of months, with no agent infrastructure to maintain.</code></pre></div>
+    <div class="code"><span class="lbl">Get started from Claude Code (prompt from the article)</span><pre><code>start onboarding for managed agents in Claude API</code></pre></div>
+    <p>This prompt uses the built-in claude-api skill in the latest Claude Code. You can also start from the Claude Console quickstart or the new CLI.</p>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>What teams built</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Team</th><th>What they built</th><th>Result reported</th></tr></thead>
+      <tbody>
+        <tr><td>Notion</td><td>Delegate work to Claude inside the workspace: code, websites, slides; dozens of tasks in parallel</td><td>Open-ended tasks without leaving Notion</td></tr>
+        <tr><td>Rakuten</td><td>Specialist agents for product, sales, marketing and finance, used from Slack and Teams</td><td>Each agent deployed within a week</td></tr>
+        <tr><td>Asana</td><td>AI Teammates that take tasks and draft work inside projects</td><td>Advanced features shipped much faster</td></tr>
+        <tr><td>Vibecode</td><td>Prompt to deployed app, with Managed Agents as the default integration</td><td>Infrastructure spun up at least 10x quicker</td></tr>
+        <tr><td>Sentry</td><td>Root cause from Seer, then a Claude agent writes the patch and opens a PR</td><td>Shipped in weeks instead of months</td></tr>
+        <tr><td>Atlassian</td><td>Developer agents assigned tasks from Jira</td><td>Weeks instead of months</td></tr>
+      </tbody>
+    </table></div>
+    <p>One more technique worth copying: a CTO quoted in the article says the agent now <b>writes any tool it needs on the fly</b> to answer user questions over documents, instead of the team building a tool for every possible question. That cut development time by 10x.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>Write down the infrastructure your agent idea would need (sandbox, sessions, permissions, tracing) and compare with what Managed Agents provides.</li>
+        <li>In Claude Code, ask "start onboarding for managed agents in Claude API" and deploy a first test agent.</li>
+        <li>Estimate cost: your token use plus $0.08 for each hour a session is active.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Harness</dt><dd>The code around the model that runs the agent loop: tool calls, context, error recovery.</dd></div>
+        <div><dt>Sandbox</dt><dd>A closed, safe place where the agent can run code without harming other systems.</dd></div>
+        <div><dt>Session-hour</dt><dd>One hour of an agent session actively running; billed at $0.08.</dd></div>
+        <div><dt>Scoped permissions</dt><dd>Giving an agent only the access it needs for its job.</dd></div>
+        <div><dt>Tracing</dt><dd>A record of every step the agent took, so you can debug it.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="how-block-orchestrates-claude-fable-across-thousands-of-pull-requests.html"><small>Previous: note 58</small><b>Block&#x27;s Fable migrations</b></a><a class="next" href="building-with-claude-managed-agents.html"><small>Next: note 60</small><b>Why Managed Agents</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

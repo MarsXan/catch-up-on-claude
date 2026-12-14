@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Testing skills with evals</title>
+<meta name="description" content="Learn how skill-creator now writes evals, runs benchmarks and A/B comparisons, and tunes descriptions so your skills keep working.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/improving-skill-creator-test-measure-and-refine-agent-skills.html">
+<meta property="og:title" content="Testing skills with evals">
+<meta property="og:description" content="Learn how skill-creator now writes evals, runs benchmarks and A/B comparisons, and tunes descriptions so your skills keep working.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/improving-skill-creator-test-measure-and-refine-agent-skills.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="improving-skill-creator-test-measure-and-refine-agent-skills">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 26 of 100, part 3: Skills, plugins and MCP</span>
+  <span class="tag">Skills, plugins &amp; MCP</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Improving skill-creator: test, measure, and refine Agent Skills</h1>
+      <p class="lede">Skill-creator is a skill that helps you build other skills. It can now <b>write evals</b> (tests for your skill), run benchmarks, compare two versions blindly, and tune the skill's description so it <b>triggers at the right time</b>. You get the habits of software testing <b>without writing code</b>.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/improving-skill-creator-test-measure-and-refine-agent-skills">Improving skill-creator: Test, measure, and refine Agent Skills</a>, March 3, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li class="hot"><b>Write evals</b><span>Test prompts plus a description of what good output looks like.</span></li>
+        <li><b>Run a benchmark</b><span>Track pass rate, time and token use, for example after a model update.</span></li>
+        <li><b>Compare A/B</b><span>A judge compares two versions without knowing which is which.</span></li>
+        <li><b>Tune the description</b><span>Make the skill fire when it should, and stay quiet when it should not.</span></li>
+      </ol>
+      <figcaption>Testing turns a skill that seems to work into one you know works.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>Agent Skills launched in October. Since then, Anthropic noticed that most skill authors are <b>subject experts, not engineers</b>. They know their workflow well. But they had no tool to answer three questions: does my skill still work with a new model? Does it trigger when it should? Did my last edit make it better or worse?</p>
+    <p>Models change, and the systems around them change too. A skill that worked last month may behave differently today. Without tests, you only find out when your work goes wrong. The new skill-creator brings testing, benchmarking and step-by-step improvement to skill writing. It is available in Claude.ai and Cowork, and as a plugin for Claude Code.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: "it seems to work"</h3><ul><li>You try a few prompts by hand and hope.</li><li>A new model comes out and you do not know if your skill broke.</li><li>You edit the skill and cannot tell if it improved.</li><li>The skill fires on the wrong tasks, or never fires.</li></ul></div>
+      <div class="good"><h3>After: "I know it works"</h3><ul><li>Evals check the output for a fixed set of prompts.</li><li>A benchmark gives pass rate, time and tokens after each model update.</li><li>Blind A/B judges show if a change really helped.</li><li>Description tuning cuts wrong and missed triggers.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: from evals to better triggering</h2>
+    <ol class="steps">
+      <li>
+        <h3>Know which kind of skill you have</h3>
+        <p><b>Capability uplift</b> skills help Claude do something it cannot do, or cannot do consistently. The document creation skills are examples. As models improve, these may become unnecessary.</p>
+        <p><b>Encoded preference</b> skills put steps Claude can already do into your team's order, like NDA review against set criteria, or weekly updates built from MCP data. These last longer, but they are only useful if they match your real workflow. Evals check both cases.</p>
+      </li>
+      <li>
+        <h3>Write evals: tests for your skill</h3>
+        <p>An eval checks that Claude does what you expect for a given prompt. If you have written software tests, it feels familiar: you give test prompts (plus files if needed), describe what good looks like, and skill-creator tells you if the skill holds up.</p>
+        <p>Real case: the PDF skill had trouble with <b>non-fillable forms</b>. With no defined fields, Claude had to place text at exact coordinates. Evals isolated the failure, and the fix anchors the text position to coordinates taken from the existing text on the page.</p>
+        <p class="seen"><b>In the article's picture:</b> on the left, the filled form is a mess: names, dates and addresses land on top of labels and borders. On the right, after the fix, each answer sits inside the right box. <a href="https://claude.com/resources/articles/improving-skill-creator-test-measure-and-refine-agent-skills">See it in the article</a></p>
+      </li>
+      <li>
+        <h3>Use evals to watch model changes</h3>
+        <p>Evals have two big uses. First, they <b>catch regressions</b>: run them on a new model and you get an early signal before your team is affected. Second, they show when the <b>model has outgrown your skill</b>. If the base model passes your evals without the skill loaded, the skill is not broken; it is just no longer needed.</p>
+        <p>A new <b>benchmark mode</b> runs a standard assessment with your evals. It tracks pass rate, elapsed time and token usage. Your evals and results stay with you: keep them locally, show them on a dashboard, or plug them into CI.</p>
+        <figure class="draw"><div class="dw"><div class="bars"><h4>Test tasks passed</h4><div class="row hl"><span>With the PDF skill</span><div><i style="--w:100.0%"></i><b>5 of 5</b></div></div><div class="row"><span>Without it</span><div><i style="--w:40.0%"></i><b>2 of 5</b></div></div></div></div><figcaption>The same five PDF tasks, with and without the skill. Time was about the same, and the skill used somewhat more tokens.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/improving-skill-creator-test-measure-and-refine-agent-skills">original article on claude.com</a></cite></figcaption></figure>
+      </li>
+      <li>
+        <h3>Run evals in parallel and compare blindly</h3>
+        <p>Running evals one after another is slow, and context from one run can leak into the next. Skill-creator now starts <b>independent agents</b> that run evals in parallel, each in a clean context with its own token and time numbers.</p>
+        <p><b>Comparator agents</b> do A/B tests: two skill versions, or skill versus no skill. They judge the outputs without knowing which is which, so their opinion is fair.</p>
+        <figure class="draw"><div class="dw"><div class="fan k2 m"><div class="n"><b>One task</b></div><div class="ks"><div class="k"><div class="n"><b>Claude with the skill</b></div><i></i><i></i></div><div class="k"><div class="n"><b>Claude without the skill</b></div><i></i><i></i></div></div><div class="n hot"><b>Blind judge</b><span>Scores both, does not know which is which</span></div></div></div><figcaption>The judge cannot favour the skill, because it does not know who used it.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/improving-skill-creator-test-measure-and-refine-agent-skills">original article on claude.com</a></cite></figcaption></figure>
+      </li>
+      <li>
+        <h3>Tune the description so the skill triggers correctly</h3>
+        <p>Good output only matters if the skill loads at the right time. Claude decides that from the skill's description. Too broad, and it fires on the wrong tasks (false triggers). Too narrow, and it never fires. Skill-creator tests your description against sample prompts and suggests edits that reduce both mistakes. On Anthropic's document-creation skills, triggering improved on <b>5 out of 6</b> public skills.</p>
+        <figure class="draw"><div class="dw"><div class="bars"><h4>xlsx</h4><div class="row"><span>Old</span><div><i style="--w:75.0%"></i><b>6 of 8</b></div></div><div class="row hl"><span>New</span><div><i style="--w:100.0%"></i><b>8 of 8</b></div></div><h4>pdf</h4><div class="row"><span>Old</span><div><i style="--w:75.0%"></i><b>6 of 8</b></div></div><div class="row hl"><span>New</span><div><i style="--w:87.5%"></i><b>7 of 8</b></div></div><h4>product-self-knowledge</h4><div class="row"><span>Old</span><div><i style="--w:50.0%"></i><b>6 of 12</b></div></div><div class="row hl"><span>New</span><div><i style="--w:83.3%"></i><b>10 of 12</b></div></div><h4>pptx</h4><div class="row"><span>Old</span><div><i style="--w:62.5%"></i><b>5 of 8</b></div></div><div class="row hl"><span>New</span><div><i style="--w:75.0%"></i><b>6 of 8</b></div></div><h4>docx</h4><div class="row"><span>Old</span><div><i style="--w:42.9%"></i><b>3 of 7</b></div></div><div class="row hl"><span>New</span><div><i style="--w:71.4%"></i><b>5 of 7</b></div></div></div></div><figcaption>How often Claude picked the right skill, with the old and the new description. These test prompts were kept away from the tuning, so the gain is real and not memorized.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/improving-skill-creator-test-measure-and-refine-agent-skills">original article on claude.com</a></cite></figcaption></figure>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>Evals are tests for skills</h3><p>Prompts in, expected result described, pass or fail out. No code needed.</p></li>
+      <li><h3>Re-run after every model update</h3><p>A benchmark catches regressions early, before they reach your work.</p></li>
+      <li><h3>A passing base model is good news</h3><p>If Claude passes without the skill, the model caught up and you can retire the skill.</p></li>
+      <li><h3>Judge changes blindly</h3><p>Comparator agents do not know which version made which output, so the A/B result is fair.</p></li>
+      <li><h3>The description is the trigger</h3><p>Tune it against sample prompts so the skill fires on the right tasks only.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: benchmark a skill you rely on</h2>
+    <p class="ex-intro">The article says to start by asking Claude to use the skill-creator. The first prompt below is the one shown in the article's benchmark picture; the others follow the same idea.</p>
+    <div class="code"><span class="lbl">Prompt from the article</span><pre><code>Benchmark the pdf skill with and without the skill loaded.
+Show me side-by-side results so I can see the uplift.</code></pre></div>
+    <div class="code"><span class="lbl">Example prompt: write evals</span><pre><code>Use the skill-creator to write evals for my release-notes skill.
+Use 5 test prompts and describe what good output looks like for each.</code></pre></div>
+    <div class="code"><span class="lbl">Example prompt: fix triggering</span><pre><code>Use the skill-creator to check my release-notes skill description
+against sample prompts and suggest edits to cut false triggers.</code></pre></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Two kinds of skills, two reasons to test</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Kind</th><th>What it does</th><th>Example</th><th>What evals tell you</th></tr></thead>
+      <tbody>
+        <tr><td>Capability uplift</td><td>Helps Claude do something it cannot do, or cannot do consistently</td><td>Document creation skills</td><td>When the model has caught up and the skill is no longer needed</td></tr>
+        <tr><td>Encoded preference</td><td>Puts steps Claude can already do into your team's order</td><td>NDA review against set criteria; weekly updates from MCP data</td><td>Whether the skill still matches your real workflow</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>In Claude Code, install the skill-creator plugin (or download it from the skills repo).</li>
+        <li>Pick the skill you use most and ask skill-creator to write a few evals for it. Save the results next to the skill.</li>
+        <li>Run a with/without benchmark. If the base model passes without the skill, consider deleting it.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Eval</dt><dd>A test that checks Claude does what you expect for a given prompt.</dd></div>
+        <div><dt>Benchmark</dt><dd>A standard run of all your evals that reports pass rate, time and tokens.</dd></div>
+        <div><dt>Regression</dt><dd>Something that used to work well and now works worse.</dd></div>
+        <div><dt>Trigger</dt><dd>When Claude decides to load a skill because its description matches the task.</dd></div>
+        <div><dt>Comparator agent</dt><dd>An agent that judges two outputs without knowing which version made which.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="improving-frontend-design-through-skills.html"><small>Previous: note 25</small><b>Frontend design with Skills</b></a><a class="next" href="build-plugins-for-claude.html"><small>Next: note 27</small><b>Build plugins for Claude</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

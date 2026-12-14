@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Large code migrations</title>
+<meta name="description" content="Learn a six-step process for porting a codebase to a new language with agents, based on Bun&#x27;s Zig-to-Rust port.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/ai-code-migration.html">
+<meta property="og:title" content="Large code migrations">
+<meta property="og:description" content="Learn a six-step process for porting a codebase to a new language with agents, based on Bun&#x27;s Zig-to-Rust port.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/ai-code-migration.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="ai-code-migration">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 90 of 100, part 9: Lessons from real teams</span>
+  <span class="tag">Claude Code</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>How Anthropic runs large-scale code migrations with Claude Code</h1>
+      <p class="lede">Porting a production codebase to a new language used to take years. Now one developer with Claude Code agents can do it in days or weeks: Bun's port from Zig to Rust produced <b>a million lines in under two weeks</b>. The core idea is simple: <b>do not fix the code, fix the process (the loop) that produced it</b>.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/ai-code-migration">How Anthropic runs large-scale code migrations with Claude Code</a>, July 16, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li class="hot"><b>Build a judge</b><span>Tests that run on old and new code, so you know when you are done.</span></li>
+        <li><b>Write the rules</b><span>A rulebook, a dependency map and a list of hard gaps.</span></li>
+        <li><b>Stress-test the rules</b><span>Translate a few files, learn, then throw the output away.</span></li>
+        <li><b>Translate everything</b><span>Implement, review, fix, in parallel batches.</span></li>
+        <li><b>Compile, run, match</b><span>Loops fix errors, crashes and test failures until behavior matches.</span></li>
+      </ol>
+      <figcaption>Spend human time on the judge and the rules. After that, mostly queues burn down.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>Teams want to migrate when an old trade-off starts to hurt or a better option appears. But migrations were huge projects: you froze the roadmap, kept two codebases alive for quarters, and risked ending at 90% parity. So most were never started.</p>
+    <p>Migrations fit agents very well. The work splits into thousands of independent files. The <b>old code is a clear spec</b>. A test suite is a built-in referee. And every compiler error or failing test becomes the next item in the work queue. Now a year of memory-bug patches, or one slow build, can justify a migration.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: a multi-year bet</h3><ul><li>A million-line migration cost $3 to $4 million over a four-year project.</li><li>Two codebases maintained in parallel for quarters or years.</li><li>Mike Krieger's tool took about eight minutes per platform to compile, a 30-minute wait per release.</li></ul></div>
+      <div class="good"><h3>After: weeks, with agents</h3><ul><li>Bun: a million lines in under two weeks, about $165,000 at API pricing, with 100% of the existing test suite passing before merge.</li><li>Mike: 165,000 lines of TypeScript over a weekend; the compile now takes about two seconds and the binary starts 6x faster.</li><li>Worst case: delete the branch and try again.</li></ul></div>
+    </div>
+    <p class="note">It is still not free. A migration costs tens to hundreds of thousands of dollars in tokens, so you need a real business case. Nineteen regressions appeared in Bun after merge (all fixed).</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: the six-step migration loop</h2>
+    <ol class="steps">
+      <li>
+        <h3>First, build a judge</h3>
+        <p>A <b>judge</b> is a test set that runs on both the old and the new code on equal terms. Without it you have no exit condition. Old tests often call internal functions that will not exist in the new code, so have Claude rewrite the external-facing tests to run on both, and let adversarial agents check they did not get weaker.</p>
+        <p>Then test the judge: it must pass on the original code and <b>fail</b> on deliberately broken code. Mike had no full test suite, so he built a parity harness of seven real-world scenarios and treated any behavior change as a bug.</p>
+        <figure class="draw"><div class="dw"><div class="fl"><div class="n"><b>1. Make the map and the rules</b><span>Checked by agents that each hunt one kind of mistake</span></div><div class="ar"></div><div class="n"><b>2. Test the rules</b><span>Two agents translate the same files, and the differences show weak rules</span></div><div class="ar"></div><div class="n"><b>3. Translate everything</b><span>One agent for each file, two reviewers who assume it is wrong</span></div><div class="ar"></div><div class="n"><b>4. Compile</b><span>The error list is the to-do list</span></div><div class="ar"></div><div class="n"><b>5. Run it</b><span>One agent for each kind of crash</span></div><div class="ar"></div><div class="n hot"><b>6. Match the old behaviour</b><span>30 agents work on failing tests</span></div></div></div><figcaption>Six steps, always the same shape: a machine makes the list, agents work through it, others check. One engineer stays outside and changes the rules, not the code. The work ran in 4 worktrees with 16 agents each.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/ai-code-migration">original article on claude.com</a></cite></figcaption></figure>
+      </li>
+      <li>
+        <h3>Step 1: rulebook, dependency map, gap inventory</h3>
+        <p>The <b>rulebook</b> says how to translate: lookup tables for types and idioms if you keep the same structure (Bun), or a design document if you redesign (Mike). The <b>dependency map</b> shows which files depend on which, so you know the order and the batches. The <b>gap inventory</b> lists what the new language needs that the old one did not (see the Example).</p>
+        
+      </li>
+      <li>
+        <h3>Step 2: stress-test the rules on a few files</h3>
+        <p>Run a small trial. Jarred had one agent translate three files with the rulebook, another translate the same files "like a senior Rust engineer", and a third read the differences and write new rules. This caught two critical issues before they spread across all 1,448 files. Then <b>throw away</b> the translated files: the goal is better rules, not progress.</p>
+        
+      </li>
+      <li>
+        <h3>Step 3: translate everything</h3>
+        <p>Use one loop: implement, review, fix. Small models can do the high-volume translation (Mike fanned out 12 Sonnet subagents); larger models review. A script builds the queue from disk: a file is done when its output exists, so the run can always resume. Unclear spots get a <code>// TODO(port): &lt;reason&gt;</code> marker. When reviewers see the same mistake again and again, add one sentence to the rulebook and regenerate the batch. Never hand-patch.</p>
+        
+      </li>
+      <li>
+        <h3>Steps 4 to 6: compile, run, match behavior</h3>
+        <p>Each step has a machine-made to-do list: compiler errors, smoke-test crashes, then failing tests. Fixer agents work through it in parallel and adversarial reviewers check their fixes. A <b>build daemon</b> is the only process allowed to rebuild, so agents do not all trigger the slow build. When one failure repeats in many places, fix the rule that caused it.</p>
+        
+        <p>Mike went further: Claude designed its own end-to-end tests and ran them overnight, four nights in a row.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>Judge first</h3><p>No judge, no exit condition. It must pass on old code and fail on broken code.</p></li>
+      <li><h3>Fix the rule, not the file</h3><p>A repeated mistake means one new sentence in the rulebook and a regenerated batch.</p></li>
+      <li><h3>Adversarial review, mechanical checks</h3><p>Reviewers assume the work is wrong; compilers, diffs and tests are the referee.</p></li>
+      <li><h3>Front-load human hours</h3><p>The rulebook and stress test take the most time. After that, queues burn down.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: what goes in a gap inventory</h2>
+    <p class="ex-intro">From the article: Python does not declare what a function accepts, but TypeScript must. The gap inventory captures this hidden knowledge.</p>
+    <div class="code"><span class="lbl">Python: any object with .setup() and .run() works</span><pre><code>def register(handler):
+    handler.setup()
+    return handler.run({"retries": 3})
+
+# Which objects actually get passed in? Read the whole codebase to find out.</code></pre></div>
+    <div class="code"><span class="lbl">TypeScript: the contract must be written down</span><pre><code>interface RunResult { ok: boolean }
+
+interface Handler {
+  setup(): void;
+  run(opts: { retries: number }): Promise&lt;RunResult&gt;;
+}
+
+function register(handler: Handler): Promise&lt;RunResult&gt; {
+  handler.setup();
+  return handler.run({ retries: 3 });
+}
+// The contract must be written down before this compiles</code></pre></div>
+    <p class="seen"><b>In the article's picture:</b> Jarred Sumner's merged PR "Rewrite Bun in Rust": 6,755 commits, 2,188 files changed and over a million lines added. <a href="https://claude.com/resources/articles/ai-code-migration">See it in the article</a></p>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>The results in numbers</h2>
+    <div class="chart"><h3>A million-line migration now costs a small part of what it used to</h3>
+      <div class="row"><span>Old way: four-year project</span><i style="--w:100%"></i><b>$3 to $4 million</b></div>
+      <div class="row hl"><span>Bun with agents: under two weeks</span><i style="--w:4%"></i><b>about $165,000</b></div>
+      <p class="cap">Redrawn from numbers in the article (bar width uses $4 million).</p></div>
+    <div class="chart"><h3>Bun in Rust uses far less memory (2,000 repeated builds)</h3>
+      <div class="row"><span>Before (Zig)</span><i style="--w:100%"></i><b>6,745 MB</b></div>
+      <div class="row hl"><span>After (Rust)</span><i style="--w:9%"></i><b>609 MB</b></div>
+      <p class="cap">Redrawn from numbers in the article. The binary is also 19% smaller on Linux and Windows and 2 to 5% faster.</p></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>Pick the codebase or module you have been tolerating and ask Claude what the migration process would look like for it.</li>
+        <li>Before any port, build the judge: a few real scenarios you can run on old and new code and diff the output.</li>
+        <li>Use the article's Migration starter kit as a template, but plan your own version with Claude first.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Code migration</dt><dd>Moving a working codebase to a new language or framework.</dd></div>
+        <div><dt>Judge / parity harness</dt><dd>Tests that run on old and new code to prove they behave the same.</dd></div>
+        <div><dt>Rulebook</dt><dd>The document every translation agent reads: how to translate each type and idiom.</dd></div>
+        <div><dt>Gap inventory</dt><dd>A list of things the new language needs that the old code never wrote down.</dd></div>
+        <div><dt>Adversarial reviewer</dt><dd>A review agent told to assume the work is wrong and find the problem.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="our-prs-doubled-every-45-days.html"><small>Previous: note 89</small><b>Scaling code review</b></a><a class="next" href="how-to-prepare-for-ai-driven-code-modernization-projects.html"><small>Next: note 91</small><b>Preparing for code modernization</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

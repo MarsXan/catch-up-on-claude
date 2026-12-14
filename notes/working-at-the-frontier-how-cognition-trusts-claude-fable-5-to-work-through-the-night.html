@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cognition and overnight agents</title>
+<meta name="description" content="Learn how Cognition tests new models on real work, and why the agent horizon matters more than benchmark scores.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/working-at-the-frontier-how-cognition-trusts-claude-fable-5-to-work-through-the-night.html">
+<meta property="og:title" content="Cognition and overnight agents">
+<meta property="og:description" content="Learn how Cognition tests new models on real work, and why the agent horizon matters more than benchmark scores.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/working-at-the-frontier-how-cognition-trusts-claude-fable-5-to-work-through-the-night.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="working-at-the-frontier-how-cognition-trusts-claude-fable-5-to-work-through-the-night">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 94 of 100, part 9: Lessons from real teams</span>
+  <span class="tag">Teams &amp; case studies</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Working at the frontier: How Cognition trusts Claude Fable 5 to work through the night</h1>
+      <p class="lede">Cognition builds Devin, an AI software engineer that takes on migrations, bug backlogs and slipping features. Its research lead, Silas Alberti, has tested nearly every Claude model and <b>trusts no benchmark score alone</b>. What matters most to him is the <b>horizon</b>: how long an agent can work on its own before it loses the thread. Claude Fable 5 is the first model he would leave running overnight.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/working-at-the-frontier-how-cognition-trusts-claude-fable-5-to-work-through-the-night">Working at the frontier: How Cognition trusts Claude Fable 5 to work through the night</a>, July 10, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>Real work first</b><span>Top engineers use the new model for a real day of work.</span></li>
+        <li><b>Anti-slop test</b><span>Their own benchmark punishes code that only passes tests.</span></li>
+        <li class="hot"><b>Measure the horizon</b><span>How long can the agent stay on task alone?</span></li>
+        <li><b>Go proactive</b><span>Agents find problems and bring you the fix.</span></li>
+      </ol>
+      <figcaption>A longer horizon changes what you can hand to an agent: not a task for minutes, but a night of work.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>Devin's customers range from startups to Fortune 500 companies, so its code must be production-ready: one quiet bug can cause real damage later. Cognition has seen models ace a benchmark and then fail as soon as engineers used them. "We've been burned like this a bunch of times," Alberti says. So his rule is: <b>"we trust no eval."</b> The bar is whether the code is something their best engineers would actually keep.</p>
+    <p>Even as models improved, one limit stayed: the <b>horizon</b>. Earlier agents drifted after a while, got confused when weighing several ideas at once, and stopped at the first answer that looked right. For you, the horizon decides how big a task you can hand over and walk away from.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: minutes to an hour</h3><ul><li>Agents stayed on task "for a couple of minutes, maybe an hour", then drifted.</li><li>A database migration finished, but with a series of subtle bugs.</li><li>In incident triage, models read only the surface of the logs and "confidently claim the first plausible thing they discover and then stop."</li></ul></div>
+      <div class="good"><h3>After: through the night</h3><ul><li>Alberti asked Claude Fable 5 to keep working until he woke up. It worked eight hours straight and made real progress.</li><li>On a migration, it first stated the invariants it would hold itself to, then worked against them.</li><li>In triage, it found the root cause and said what it did not know.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: how Cognition decides a model is ready</h2>
+    <ol class="steps">
+      <li>
+        <h3>Test on a real day of work</h3>
+        <p>Cognition's most experienced developers ("highest-taste") use each new model for a normal working day. The question is simple: would they keep the code? This is <b>dogfooding</b>: using your own product for real work. The first big jump they saw was Claude 3.6 Sonnet in late 2024, the first model that could reliably chain tools in a multi-step task. Internal Devin usage tripled.</p>
+      </li>
+      <li>
+        <h3>Use a benchmark that punishes "slop"</h3>
+        <p>Existing benchmarks rewarded code that passed tests but would not survive a real codebase. So Cognition built <b>Frontier Code</b>, an "anti-slop" standard. The Opus model before it solved about 10% of the hardest part, and Claude Fable 5 about 30%. The team first thought it was a bug. This time, their real-work testing agreed with the number.</p>
+      </li>
+      <li>
+        <h3>Measure the horizon</h3>
+        <p>The biggest change was how long the agent stays self-sufficient. Earlier models lost track when given about five ideas to weigh at once. Fable 5 kept going for eight hours and was still making real progress in the morning.</p>
+      </li>
+      <li>
+        <h3>Look at how it handles messy context</h3>
+        <p>The horizon held because the model stayed clear-headed with noisy information. It was the first model to use Cognition's internal debugging tools properly, paging through logs in the browser and drawing conclusions despite the noise. Stating invariants before a migration and admitting what it did not know are the behaviors that rebuild trust.</p>
+      </li>
+      <li>
+        <h3>Move to proactive agents</h3>
+        <p>Cognition's original bet was agents that run in the cloud for hours. That is now possible. Devin can watch a Slack channel and join an issue without being tagged, or monitor production and triage a spike alone. Alberti expects that in a year or two, 90% of agent sessions will be <b>proactive</b>: they find a problem, scan the code, and message you with the fix.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>Trust real work over scores</h3><p>Benchmarks can lie. A day of real use shows whether you would keep the code.</p></li>
+      <li><h3>Horizon is the key number</h3><p>How long an agent can work alone decides how much you can delegate.</p></li>
+      <li><h3>Good agents state their rules</h3><p>Writing invariants before a migration keeps long work on track.</p></li>
+      <li><h3>Honesty builds trust</h3><p>An agent that says what it does not know is more useful than one that guesses confidently.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: handing over a task for the night</h2>
+    <p class="ex-intro">The first line is what Alberti told Claude before bed. The rest asks for the behaviors the article says made the long run work.</p>
+    <div class="code"><span class="lbl">Example prompt</span><pre><code>Okay, just please keep working on this and don't stop until I wake up.
+
+Task: migrate the user table to the new schema.
+Before you start, write down the invariants you will hold yourself
+to (for example: no user row is lost, every login still works).
+Check your work against them as you go.
+When you find a problem, dig into the logs for the relevant line.
+In your final report, say clearly what you do not know yet.</code></pre></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>The numbers</h2>
+    <div class="chart"><h3>On Cognition's hardest anti-slop tests, Fable 5 scored about three times higher</h3>
+      <div class="row"><span>Prior Opus model</span><i style="--w:33%"></i><b>around 10%</b></div>
+      <div class="row hl"><span>Claude Fable 5</span><i style="--w:100%"></i><b>about 30%</b></div>
+      <p class="cap">Redrawn from numbers in the article (Frontier Code, hardest subset).</p></div>
+    <div class="chart"><h3>How long an agent could work on its own</h3>
+      <div class="row"><span>Earlier models</span><i style="--w:13%"></i><b>up to about 1 hour</b></div>
+      <div class="row hl"><span>Claude Fable 5</span><i style="--w:100%"></i><b>8 hours straight</b></div>
+      <p class="cap">Redrawn from numbers in the article.</p></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>Try the next model on one real day of your own work. Judge by one question: would you keep this code?</li>
+        <li>Before a long task, ask Claude to write its invariants first, then check against them.</li>
+        <li>Hand over one well-defined task before bed and read the result and the reasoning in the morning.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Horizon</dt><dd>How long an agent can work on its own and stay on task.</dd></div>
+        <div><dt>Slop</dt><dd>Code that passes tests but would not survive in a real codebase.</dd></div>
+        <div><dt>Dogfooding</dt><dd>Using your own product, or a new model, for your real daily work.</dd></div>
+        <div><dt>Invariant</dt><dd>A rule that must stay true the whole time, like "no data is lost".</dd></div>
+        <div><dt>Proactive agent</dt><dd>An agent that finds a problem itself and comes to you with a fix.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="working-at-the-frontier-rakuten.html"><small>Previous: note 93</small><b>Rakuten&#x27;s overnight agents</b></a><a class="next" href="working-at-the-frontier-cursor.html"><small>Next: note 95</small><b>Cursor tests Fable 5</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

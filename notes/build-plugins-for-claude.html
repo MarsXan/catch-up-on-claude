@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Build plugins for Claude</title>
+<meta name="description" content="How to submit a plugin to the Claude directory, track its review, and use analytics and MCP extensions.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/build-plugins-for-claude.html">
+<meta property="og:title" content="Build plugins for Claude">
+<meta property="og:description" content="How to submit a plugin to the Claude directory, track its review, and use analytics and MCP extensions.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/build-plugins-for-claude.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="build-plugins-for-claude">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 27 of 100, part 3: Skills, plugins and MCP</span>
+  <span class="tag">Skills, plugins &amp; MCP</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Build plugins for Claude</h1>
+      <p class="lede">A plugin packages <b>MCP connectors, Agent Skills, or both</b>, and it is now the main way to build extensions for Claude. A new <b>directory submission portal</b> lets developers on paid Claude plans submit a plugin, follow its review, and see <b>usage analytics</b> after it goes live. If your app has an API, this is how you put it in front of Claude's users.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/build-plugins-for-claude">Build plugins for Claude</a>, September 25, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>Build</b><span>A single remote MCP server, or a bundle of MCP servers and skills on GitHub.</span></li>
+        <li><b>Submit</b><span>Through the portal. It is checked and safety-scanned right away.</span></li>
+        <li><b>Review</b><span>See the status, scan results and recommended changes.</span></li>
+        <li class="hot"><b>Publish and measure</b><span>You choose when it goes live, then watch installs and searches.</span></li>
+      </ol>
+      <figcaption>One portal now covers the whole path, from first submission to knowing who uses your plugin.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>Millions of people connect Claude to their apps, work tools and data every day. For a developer, the Claude directory is where those people find extensions. Until now there were separate building blocks: <b>MCP connectors</b> (which let Claude talk to an outside service) and <b>skills</b> (instructions and files that teach Claude a task). A plugin puts them in one package.</p>
+    <p>This launch adds the tools around publishing: a portal to submit and track your plugin, and analytics once it is live. Over the coming weeks, one discovery experience will also roll out across Claude and Claude Code, so users find plugins in one place.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before this launch</h3><ul><li>No portal to submit a plugin and follow its review step by step.</li><li>No usage analytics for your listing.</li><li>Skills and connectors were found as separate pieces.</li></ul></div>
+      <div class="good"><h3>After this launch</h3><ul><li>Submit, auto-validate, read feedback and publish in one portal.</li><li>See installs by product and version, listing views and search terms.</li><li>Plugins are the main extension type, with one discovery experience.</li></ul></div>
+    </div>
+    <p class="note">If you already have a skill, connector or plugin in the Claude directory, you do not need to change anything. Later you will be able to turn a connector listing into a plugin.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: from submission to analytics</h2>
+    <ol class="steps">
+      <li>
+        <h3>Choose one of two ways to submit</h3>
+        <ul>
+          <li><b>Single MCP connector:</b> point the portal to your remote MCP server.</li>
+          <li><b>Plugin bundle:</b> put skills and MCP servers together in one GitHub repo and submit that. For Claude Code you can add more parts: agents, hooks, commands and LSPs (language servers).</li>
+        </ul>
+        <p>The portal is open to developers on paid Claude plans.</p>
+      </li>
+      <li>
+        <h3>Get checked, fix, then publish when you want</h3>
+        <p>Each submission is validated and safety-scanned as soon as you submit, so you find problems early. The portal shows where your plugin is in review, the scan results, and recommended changes. Once it is approved, <b>you</b> decide when it goes live.</p>
+        <figure class="draw"><div class="dw"><div class="fl h"><div class="n"><b>Submitted</b></div><div class="ar"></div><div class="n"><b>Security scan</b></div><div class="ar"></div><div class="n"><b>Approved</b><span>Maybe with advice, like adding a licence</span></div><div class="ar"></div><div class="n hot"><b>Published</b><span>When you say so</span></div></div></div><figcaption>The way of a plugin into the directory. Approval and publishing are two steps, so you pick the day.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/build-plugins-for-claude">original article on claude.com</a></cite></figcaption></figure>
+      </li>
+      <li>
+        <h3>Watch how people find and use it</h3>
+        <p>After launch, usage analytics show installs by product surface (Claude, Claude Code, Cowork) and by version, so you can decide which fixes and features come first. You also see how often your listing is viewed and which searches lead people to it, so you can improve the listing.</p>
+        <p class="seen"><b>In the article's picture:</b> the usage tab, again with illustrative data. Top: installs, active accounts, uses and uninstalls. Middle: new installs per day for Claude Code, Cowork and Claude. Bottom: how fast users moved to the newest version, and the funnel from listing views to install clicks, with the search terms that brought people in. <a href="https://claude.com/resources/articles/build-plugins-for-claude">See it in the article</a></p>
+      </li>
+      <li>
+        <h3>Make it richer with MCP 2.0 extensions</h3>
+        <p>Claude supports the latest MCP spec, often called <b>MCP 2.0</b>, which has a stateless core (the server does not need to remember each session). Two extensions improve the user experience:</p>
+        <ul>
+          <li><b>MCP Apps:</b> interactive UI inside the chat.</li>
+          <li><b>Enterprise Managed Auth:</b> zero-touch OAuth, so enterprise users are signed in without extra steps.</li>
+        </ul>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>Plugin = connectors + skills</h3><p>One package that is now the main way to extend Claude.</p></li>
+      <li><h3>Two ways in</h3><p>A single remote MCP server, or a GitHub repo with a bundle.</p></li>
+      <li><h3>Fast feedback</h3><p>Validation and a safety scan run at submit time, with suggested fixes.</p></li>
+      <li><h3>You pick the launch moment</h3><p>Approval does not publish it. You do.</p></li>
+      <li><h3>Data after launch</h3><p>Installs by surface and version, listing views, and search terms.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: submitting a plugin for your app</h2>
+    <p class="ex-intro">Say your app has an API and you want Claude users to reach it. The steps follow the article. The two review fixes are the ones shown in its screenshot.</p>
+    <div class="code"><span class="lbl">Example scenario: from your app to the directory</span><pre><code>1. Build a remote MCP server for your app's API
+   (or a GitHub repo with MCP servers + skills)
+2. Open the portal: claude.ai/directory/manage/new
+3. Submit -> automatic validation + safety scan
+4. Read the review tab and fix the suggestions, e.g.
+   - add a LICENSE file to the repository root
+   - pin the launcher package to a version:
+     @acme-labs/support-mcp@2.1.0
+5. Approved -> press Publish when you are ready
+6. Check the usage tab: installs by surface, search terms</code></pre></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Which way should you submit?</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Path</th><th>What you submit</th><th>What it can contain</th></tr></thead>
+      <tbody>
+        <tr><td>Single MCP connector</td><td>The address of your remote MCP server</td><td>One MCP connector</td></tr>
+        <tr><td>Plugin bundle</td><td>A GitHub repository</td><td>MCP servers and skills; in Claude Code also LSPs, commands, hooks and agents</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>List the 3 actions users of your app would most want Claude to do. That is your first MCP connector.</li>
+        <li>Read the "how to build a plugin" docs at claude.com/docs/build/overview.</li>
+        <li>Before you submit, add a LICENSE file and pin your package versions, so the review has less to flag.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Plugin</dt><dd>A package of MCP connectors and/or skills that extends Claude.</dd></div>
+        <div><dt>MCP connector</dt><dd>A link, using the Model Context Protocol, that lets Claude use an outside service.</dd></div>
+        <div><dt>Skill</dt><dd>Instructions and files that teach Claude how to do a task.</dd></div>
+        <div><dt>LSP</dt><dd>Language Server Protocol: gives code tools like go-to-definition and error checks.</dd></div>
+        <div><dt>OAuth</dt><dd>A standard way to let an app sign in to another service for you.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="improving-skill-creator-test-measure-and-refine-agent-skills.html"><small>Previous: note 26</small><b>Testing skills with evals</b></a><a class="next" href="claude-code-mods.html"><small>Next: note 28</small><b>Claude Code mods</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Install artifacts as apps</title>
+<meta name="description" content="Learn how Install as app turns a Claude artifact into a desktop app, and how the three permission levels work.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/install-as-app.html">
+<meta property="og:title" content="Install artifacts as apps">
+<meta property="og:description" content="Learn how Install as app turns a Claude artifact into a desktop app, and how the three permission levels work.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/install-as-app.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="install-as-app">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 100 of 100, part 10: Events and extras</span>
+  <span class="tag">Claude Platform &amp; API</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Turn artifacts into Mac and Windows apps</h1>
+      <p class="lede">An artifact is a page or small tool that Claude builds for you inside a chat. With the new <b>Install as app</b> button, that artifact becomes a desktop app: <b>its own icon, its own window</b>, and access to Claude and your connectors. You decide how much it may do on your computer. For a developer, it is a quick way to make personal tools without packaging, signing or API keys.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/install-as-app">Turn artifacts into Mac and Windows apps</a>, November 24, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>Describe your app</b><span>Tell Claude what tool you want.</span></li>
+        <li><b>Try it as an artifact</b><span>Test it inside Claude first.</span></li>
+        <li class="hot"><b>Click "Install as app"</b><span>It is in the Share menu. No packaging or signing.</span></li>
+        <li><b>Give it permissions</b><span>Default, app permissions, or full computer access.</span></li>
+        <li><b>Use it like any app</b><span>It updates when the artifact is edited.</span></li>
+      </ol>
+      <figcaption>From an idea in a chat to a desktop app, with no build step, no API key and no separate login.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>Artifacts started as something you made once and shared, like a chart or a webpage. Now people use them as everyday work tools: a meeting prep page that pulls from their calendar and email, or a tracker for the orders that need to ship that day.</p>
+    <p>But a tool you rely on should open like your other apps and tell you when something needs your attention. Inside a chat, it cannot do that. Install as app, now rolling out in beta in Claude for Mac and Windows, closes that gap.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: the tool lives inside Claude</h3><ul><li>You open Claude, find the artifact, and use it there.</li><li>It can only do what a web page can do.</li><li>It cannot remind you of anything when Claude is closed.</li></ul></div>
+      <div class="good"><h3>After: the tool is a desktop app</h3><ul><li>It has its own icon and opens in its own window.</li><li>It can send notifications and sit in your menu bar or system tray.</li><li>It updates automatically when you edit the artifact, and you can share it.</li></ul></div>
+    </div>
+    <p class="note">Requests the app makes to Claude count toward your plan's usage limits. Anthropic does not review apps before you install them, so only give full access to apps you trust.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: from chat to desktop app</h2>
+    <ol class="steps">
+      <li>
+        <h3>Describe the app and try it as an artifact</h3>
+        <p>Tell Claude what you want, in plain words. Claude builds it as an artifact, and you test and adjust it inside Claude, like any other artifact.</p>
+      </li>
+      <li>
+        <h3>Choose "Install as app" from the Share menu</h3>
+        <p>Update Claude for Mac or Windows first. Then open the artifact and pick <b>Install as app</b>. You do not package or sign anything. The app uses your Claude account, so there is no API key and no separate login.</p>
+      </li>
+      <li>
+        <h3>The app runs on its own, with Claude inside</h3>
+        <p>It gets its own icon and window. It can use Claude and your connectors (links to other services like your calendar). When the underlying artifact is edited, the app updates automatically. You need to be online and signed in to Claude to open it.</p>
+        <p class="seen"><b>In the article's picture:</b> demo apps that an Anthropic engineer built as artifacts, shown on one desktop. Each icon on the left is an app. The open windows include Wryneck, a layered image editor, and Tern, a terminal with Claude beside you. All of them started as artifacts. <a href="https://claude.com/resources/articles/install-as-app">See it in the article</a></p>
+      </li>
+      <li>
+        <h3>You choose what it may do on your computer</h3>
+        <p>There are three levels. <b>Default:</b> only what a browser page could do. <b>App permissions:</b> it may ask for common features Claude can tightly control, like always-on-top windows, global shortcuts or notifications. <b>Full computer access:</b> it may run programs and read, change or delete your files without asking each time.</p>
+        <p>Your permission only covers the <b>current version</b>. After every update, even your own edits, Claude asks again. One exception: if part of an app comes from another website, that part can change without Claude asking you.</p>
+      </li>
+      <li>
+        <h3>Share it, within your plan's rules</h3>
+        <p>You can share an installed app with others. Full access is only possible for apps you made, or, on Team and Enterprise, apps made by people in your organization. Admins on those plans can turn app permissions and full access on or off for everyone.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>An artifact can now be a real app</h3><p>Own icon, own window, notifications, and a place in the menu bar or system tray.</p></li>
+      <li><h3>No build pipeline</h3><p>No packaging, no signing, no API key. It runs on your Claude account and plan limits.</p></li>
+      <li><h3>Permissions are per version</h3><p>Every update asks again. Start with the lowest level the app needs.</p></li>
+      <li><h3>Not everything can be installed</h3><p>Claude Docs, Slides and Sheets cannot. HIPAA-ready organizations and hybrid deployments cannot use the feature.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: a daily shipping tracker</h2>
+    <p class="ex-intro">The article mentions people using artifacts as a tracker for the orders that need to ship that day. Here is how you could build one. The prompt is written for this note.</p>
+    <div class="code"><span class="lbl">Example prompt</span><pre><code>Build me a small tracker for the orders that need to ship today.
+Show each order with a checkbox, and let me mark it as shipped.</code></pre></div>
+    <div class="code"><span class="lbl">Example scenario: turning it into an app</span><pre><code>1. Try the artifact in Claude and fix what you do not like.
+2. Update Claude for Mac or Windows.
+3. Open the artifact, then Share menu -&gt; "Install as app".
+4. Keep the Default permission level. Allow notifications
+   (an app permission) only if you want reminders.
+5. Edit the artifact later: the app updates, and Claude asks
+   for your permission again.</code></pre></div>
+    <p>Anthropic people built bigger apps the same way: Wryneck (a layered image editor), Phosphor (a file manager), Sift (folder rules that use Claude to keep files organized), Tern (a terminal with Claude to help and explain) and Vitals (a menu bar and tray app that shows your computer's performance).</p>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>The three permission levels, and who gets the feature</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Level</th><th>What the app can do</th><th>Good to know</th></tr></thead>
+      <tbody>
+        <tr><td>Default</td><td>Only what it could do in a browser</td><td>The safest starting point</td></tr>
+        <tr><td>App permissions</td><td>Ask for common features Claude controls tightly: always-on-top windows, global shortcuts, notifications</td><td>You choose for each app</td></tr>
+        <tr><td>Full computer access</td><td>Run programs and read, change or delete your files without asking each time</td><td>Only for apps you made, or on Team and Enterprise, apps from your organization</td></tr>
+      </tbody>
+    </table></div>
+    <div class="scroll"><table>
+      <thead><tr><th>Plan</th><th>Install as app</th></tr></thead>
+      <tbody>
+        <tr><td>All plans</td><td>Rolling out in beta</td></tr>
+        <tr><td>Team</td><td>On by default, with full access off</td></tr>
+        <tr><td>Enterprise</td><td>Off until an owner turns it on</td></tr>
+        <tr><td>HIPAA-ready organizations, hybrid deployments</td><td>Not available</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>Update Claude for Mac or Windows. Open an artifact you use every day and choose "Install as app" from the Share menu.</li>
+        <li>Build a small helper for your own app work, like a checklist or tracker, and keep it on Default permissions.</li>
+        <li>Before you allow full computer access, read what the app does. Only give it to apps you trust.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Artifact</dt><dd>A page or tool Claude builds that you can open, edit and share, like a chart or a webpage.</dd></div>
+        <div><dt>Connector</dt><dd>A link that lets Claude use another tool or service, like your calendar or email.</dd></div>
+        <div><dt>Menu bar / system tray</dt><dd>The strip of small icons at the top (Mac) or bottom corner (Windows) of your screen.</dd></div>
+        <div><dt>Packaging and signing</dt><dd>The usual steps to turn code into an installable app and prove who made it. Not needed here.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="artifacts-in-claude-code.html"><small>Previous: note 99</small><b>Artifacts in Claude Code</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

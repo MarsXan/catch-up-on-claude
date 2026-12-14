@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Building Respiro with Claude</title>
+<meta name="description" content="See how a first-time coder managed subagents like a team and used screenshots to ship an iOS app in six weeks.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/how-a-non-technical-project-manager-built-and-shipped-a-stress-management-app-with-claude-code-in-six-weeks.html">
+<meta property="og:title" content="Building Respiro with Claude">
+<meta property="og:description" content="See how a first-time coder managed subagents like a team and used screenshots to ship an iOS app in six weeks.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/how-a-non-technical-project-manager-built-and-shipped-a-stress-management-app-with-claude-code-in-six-weeks.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="how-a-non-technical-project-manager-built-and-shipped-a-stress-management-app-with-claude-code-in-six-weeks">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 79 of 100, part 9: Lessons from real teams</span>
+  <span class="tag">Teams &amp; case studies</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>How a non-technical project manager built and shipped a stress management app with Claude Code in six weeks</h1>
+      <p class="lede">Kostiantyn Vlasenko had never shipped a line of code. With Claude Code he built Respiro, an iOS app that notices when you are stressed and offers a breathing exercise. His secret was not coding skill: he <b>managed agents like a team of people</b>, and used <b>screenshots to get unstuck</b> in confusing tools. If you build alone, his workflow is easy to copy.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/how-a-non-technical-project-manager-built-and-shipped-a-stress-management-app-with-claude-code-in-six-weeks">How a non-technical project manager built and shipped a stress management app with Claude Code in six weeks</a>, May 1, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>A real problem</b><span>Stress apps reminded him at fixed times, not when he was actually stressed.</span></li>
+        <li><b>A first, casual prompt</b><span>Even a vague request gave a working app on his phone.</span></li>
+        <li class="hot"><b>A team of agents</b><span>15+ specialist subagents, each with one role, worked in parallel.</span></li>
+        <li><b>Shipping with screenshots</b><span>Claude read his screen and guided him through Apple's developer process.</span></li>
+        <li><b>Growth</b><span>Claude set up analytics, wrote content and suggested a new way to find users.</span></li>
+      </ol>
+      <figcaption>Project-management skills turned out to matter more than coding skills.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>Vlasenko is a project manager at a game company in Kyiv, with ten years of managing deadlines and teams. Breathing exercises helped him with stress. But the apps he tried only sent a reminder at a set time, like 10:00 PM. They did not know he was stressed <b>right now</b>. He wanted an app that reads stress signals from his own devices in real time and then starts a guided breathing exercise.</p>
+    <p>The problem: he did not know how to build apps. In February 2026 he joined the Built With Opus 4.6 Claude Code Hackathon (a short building contest), and won. Going from idea to a full-featured, App Store-ready app took <b>just under six weeks</b>. Now Respiro has hundreds of users. The lesson for you: knowing how to split work, give clear roles and check results is now a core building skill.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: watching others build</h3><ul><li>He used Claude only for work chores, like Jira updates and posting meeting notes in Slack.</li><li>He had never written code or used the Apple Developer Program.</li><li>His first version, in React Native, was hard to test because he had no Android phone.</li></ul></div>
+      <div class="good"><h3>After: running his own agent team</h3><ul><li>He orchestrates 15+ specialist subagents in his IDE.</li><li>Respiro is live on the App Store with hundreds of users.</li><li>He now commits code and ships features at his day job too.</li></ul></div>
+    </div>
+    <p class="note">The app even works on its maker: 15 minutes before the interview, it noticed he was nervous and suggested a short box breathing session, because that had helped him before.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: his method, step by step</h2>
+    <ol class="steps">
+      <li>
+        <h3>Treat agents like team members</h3>
+        <p>His colleagues already wrote code with Claude, so he asked: "Why can't I do it too?" He found that managing agents inside his IDE felt the same as managing real people. You give each one a clear job, check the work and keep things moving.</p>
+        <p>His first prompt was almost a joke: "just give me an application that will make me less stressed." Still, the result was a working app on his phone.</p>
+      </li>
+      <li>
+        <h3>Research first, then design the team</h3>
+        <p>He did not jump straight to code. He used Claude to research how agent systems work and which Apple APIs could feed his stress-detection logic.</p>
+        <p>Then Claude helped him build a multi-agent setup: one agent for the <b>TCA architecture</b>, one for <b>Swift</b>, one for <b>Metal</b> graphics, one for <b>code review</b>, and others. Each took a different module of the app, and they worked at the same time. In total, more than 15 specialized subagents.</p>
+      </li>
+      <li>
+        <h3>Pivot without fear</h3>
+        <p>His first MVP used React Native. Testing it was a problem because he had no Android phone. So he asked Claude Code to <b>rewrite the whole app in Swift, from scratch</b>. It took a few hours. When rewrites are this cheap, a wrong early choice is not a disaster.</p>
+      </li>
+      <li>
+        <h3>Use screenshots to get through hard interfaces</h3>
+        <p>Shipping was new to him. When he got stuck in the Apple Developer Program, he took a screenshot and asked Claude what to press. He did the same to set up Sentry (error logging), Amplitude (analytics) and an API token on Meta.</p>
+        <p>He calls Claude's vision (its ability to read images) its most under-appreciated feature. When he shared a key after signing in, Claude got the setup right on the first try about <b>99 percent of the time</b>. In the other 1 percent, he made his first prompt clearer and tried again.</p>
+      </li>
+      <li>
+        <h3>Let Claude help after the build</h3>
+        <p>For analytics, Claude went beyond the basic Amplitude SDK. It set up user funnels, retention metrics and tracking of daily and monthly active users. It also wrote blog posts and helped with TikToks.</p>
+        <p>Claude suggested a growth idea he had not thought of: contact psychologists and mindfulness practitioners who could recommend Respiro to their clients. He tried it, and practitioners started recommending the app.</p>
+      </li>
+      <li>
+        <h3>Share the workflow</h3>
+        <p>He shared his Claude folder and workflows with engineers at his company. Most said it was better than what they had. Now a small internal team delivers work entirely through Claude. Some engineers found it hard to stop controlling every line of code; for him it felt natural.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>Managing is a building skill</h3><p>Clear roles, clear tasks and checking results matter more than knowing syntax.</p></li>
+      <li><h3>One role per subagent</h3><p>An architect, a developer, a specialist and a reviewer, each on its own module, can work in parallel.</p></li>
+      <li><h3>Rewrites are cheap now</h3><p>A full rewrite from React Native to Swift took a few hours, so you can fix a bad early choice.</p></li>
+      <li><h3>A screenshot beats a long description</h3><p>When a dashboard confuses you, show Claude the screen and ask what to do next.</p></li>
+      <li><h3>Building is the easy part</h3><p>His own advice: explaining why people should care is much harder than making the product.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: prompts he used to build and ship</h2>
+    <p class="ex-intro">The first three prompts are his words from the article. The last one is an example scenario written for this note, using the roles he describes.</p>
+    <div class="code"><span class="lbl">His first prompt, as he tells it</span><pre><code>Hey Claude, just give me an application that will make me less stressed</code></pre></div>
+    <div class="code"><span class="lbl">Stuck in a screen? Attach a screenshot and ask</span><pre><code>Hey, what should I press here?</code></pre></div>
+    <div class="code"><span class="lbl">Connecting a service like Sentry or Amplitude</span><pre><code>I completed the sign-in, here's the API key</code></pre></div>
+    <div class="code"><span class="lbl">Example prompt (written for this note)</span><pre><code>Act as a team for my iOS app. Use separate subagents:
+- an architect who plans the structure of the new module,
+- a Swift developer who writes the code,
+- a code reviewer who checks it before I merge.
+Each one works only on its own module. Report back when the reviewer approves.</code></pre></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>Next time a dashboard confuses you (App Store Connect, an API console), take a screenshot and ask Claude what to press.</li>
+        <li>Give two subagents different roles, such as developer and code reviewer, and run them on separate parts of your app.</li>
+        <li>Ask Claude for one growth idea: which professionals could recommend your app to their clients?</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Subagent</dt><dd>A helper agent with one role, started and directed by the main agent.</dd></div>
+        <div><dt>MVP</dt><dd>Minimum viable product: the first small version you can test with users.</dd></div>
+        <div><dt>React Native vs Swift</dt><dd>React Native builds iOS and Android apps from one codebase; Swift is Apple's own language for iOS apps.</dd></div>
+        <div><dt>TCA and Metal</dt><dd>TCA (The Composable Architecture) is a way to structure Swift apps; Metal is Apple's graphics framework.</dd></div>
+        <div><dt>Funnel and retention</dt><dd>A funnel counts users at each step, like sign-up to daily use; retention is how many come back later.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="claude-code-guide-for-startups.html"><small>Previous: note 78</small><b>Claude Code for startups</b></a><a class="next" href="product-development-in-the-agentic-era.html"><small>Next: note 80</small><b>Agentic product development</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

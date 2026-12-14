@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interactive connectors in Claude</title>
+<meta name="description" content="Learn how partner tools open beside your chat so Claude can edit them live, and how developers build this with MCP Apps.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/interactive-connectors-full-tool.html">
+<meta property="og:title" content="Interactive connectors in Claude">
+<meta property="og:description" content="Learn how partner tools open beside your chat so Claude can edit them live, and how developers build this with MCP Apps.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/interactive-connectors-full-tool.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="interactive-connectors-full-tool">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 32 of 100, part 3: Skills, plugins and MCP</span>
+  <span class="tag">Skills, plugins &amp; MCP</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Your apps can now open in Claude, and Claude can work in them</h1>
+      <p class="lede">Partner tools like Notion, Confluence and Box can now open <b>right beside your chat</b>, or full screen, inside Claude. You work in the real tool, and Claude <b>makes changes in it while you watch</b>. For developers, the same thing is built on MCP Apps, an open extension, so your own app could run inside Claude too.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/interactive-connectors-full-tool">Your apps can now open in Claude, and Claude can work in them</a>, November 10, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>Connect a tool</b><span>From the connector directory, like Notion or Box.</span></li>
+        <li><b>Open it beside the chat</b><span>Or full screen, signed into your own account.</span></li>
+        <li class="hot"><b>Ask Claude to change it</b><span>A page, a row or a file you have open.</span></li>
+        <li><b>Approve and watch</b><span>Changes appear in the tool as Claude makes them.</span></li>
+        <li><b>Pin it</b><span>One click from the sidebar or the + menu next time.</span></li>
+      </ol>
+      <figcaption>You and Claude work in the same tool, on the same screen, without switching tabs.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>A <b>connector</b> links Claude to another service, so Claude can read from it and act in it. Earlier this year, interactive connectors added a small live view of a tool inside the chat. That helped, but for real editing you still had to switch to the tool's own tab.</p>
+    <p>Now, where a connector supports it, the <b>whole tool</b> opens next to your conversation. It comes step by step to every plan, on the web and in the desktop app, together with the new Claude that joins chat and Cowork. You will see it once your account is updated, or once your organization turns it on.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: a small preview</h3><ul><li>A small live view of the tool inside the chat.</li><li>For a tool like Confluence or Notion, a limited preview, not the full editor.</li><li>To work in the full tool, you switched to another tab.</li></ul></div>
+      <div class="good"><h3>After: the full tool, with Claude inside</h3><ul><li>The full editor opens beside the chat, signed into your own account.</li><li>Claude edits the page, row or file you have open, after you approve.</li><li>You can open a tool directly, without writing a prompt, and ask for help from the same screen.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: working side by side with Claude</h2>
+    <ol class="steps">
+      <li>
+        <h3>Open the tool next to your conversation</h3>
+        <p>Connect a supported tool from the directory. Then open it from your chat. You can work in the tool, hide the chat, or go full screen when you need room. You do not need to write a prompt just to open it.</p>
+      </li>
+      <li>
+        <h3>Ask Claude to work in it</h3>
+        <p>Ask Claude to change a page, a row or a file that you have open. You <b>approve its actions</b> the same way you approve any connector's actions. The changes show up in the tool as Claude makes them, so you can keep working right next to it.</p>
+      </li>
+      <li>
+        <h3>Pin the tools you use most</h3>
+        <p>Pinned tools sit alongside your artifacts, and you reach them with one click in the sidebar or the + menu.</p>
+      </li>
+      <li>
+        <h3>Start with the first partner tools</h3>
+        <p>The first group includes Asana, Canva, Carta, Dropbox, monday.com, Smartsheet, Vercel and Webflow, plus Adobe, Atlassian, Box, HubSpot and Notion. Figma, Harvey and Shopify are building integrations too.</p>
+      </li>
+      <li>
+        <h3>For developers: build it with MCP Apps</h3>
+        <p>Interactive connectors run on <b>MCP Apps</b>, an open extension to the Model Context Protocol that lets an MCP server bring <b>its own interface</b> into AI applications. Until now, MCP Apps in Claude mostly appeared as small interactive views in the chat. Claude now supports more of the extension, such as <b>app tools</b> and <b>embedded sites</b>, so a developer's full app can run inside Claude.</p>
+        <p>This support is in public preview, and you can start building today. An MCP App is not locked to Claude: it runs in any AI application that supports the extension.</p>
+      </li>
+      <li>
+        <h3>For admins: nothing new to manage</h3>
+        <p>If your organization already allows all of a connector's tools, the new features appear as they roll out. Admins restrict a connector's tools the same way they do today.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>The full tool, not a preview</h3><p>The real editor opens beside the chat, signed into your own account.</p></li>
+      <li><h3>Claude edits live, you approve</h3><p>Changes appear in the tool as Claude makes them, after the usual connector approval.</p></li>
+      <li><h3>Built on an open standard</h3><p>MCP Apps work in any AI application that supports the extension, not only Claude.</p></li>
+      <li><h3>New for developers: app tools and embedded sites</h3><p>They let a full app run inside Claude. Public preview.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: editing a Confluence page together</h2>
+    <p class="ex-intro">In the article's example, a Confluence page is open next to the chat. Claude edits the page, and you see each change as it happens. The prompt below is written for this note.</p>
+    <div class="code"><span class="lbl">Example prompt (with the page open beside the chat)</span><pre><code>Rewrite the introduction on this page so it is shorter and clearer.
+Then add a "Next steps" section at the end with three bullet points.</code></pre></div>
+    <div class="code"><span class="lbl">Example scenario: what happens</span><pre><code>1. Claude asks to make the change, like any connector action.
+2. You approve.
+3. The new introduction appears on the page while you watch.
+4. You fix one word yourself, in the same editor, without switching tabs.</code></pre></div>
+    <p>If you build your own app, the developer side is the interesting part: with MCP Apps, your app's interface could open in Claude the same way, and Claude could work in it with your users.</p>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>What you can do in some of the tools today</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Tool</th><th>What you can ask Claude to do</th></tr></thead>
+      <tbody>
+        <tr><td>Adobe</td><td>Retouch, edit and add effects to photos; highlight, edit and redact PDFs</td></tr>
+        <tr><td>Atlassian</td><td>Write and edit a Confluence page beside your chat, and review changes live</td></tr>
+        <tr><td>Box</td><td>Revise a file and compare the versions side by side before you keep the changes</td></tr>
+        <tr><td>HubSpot</td><td>Prioritize pipeline tasks and follow-ups, then act on them in Claude</td></tr>
+        <tr><td>Notion</td><td>Create a Notion doc or database; build as you chat, or edit it yourself</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>Connect a tool you already use, like Notion or Dropbox, from the directory, open it beside a chat, and pin it.</li>
+        <li>Ask Claude to edit one real page or file while you watch, and try the approval step.</li>
+        <li>If your app has an MCP server, read the MCP Apps getting-started docs and think about which screen of your app users would want inside Claude.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Connector</dt><dd>A link that lets Claude read from and act in another service.</dd></div>
+        <div><dt>MCP</dt><dd>Model Context Protocol, the open standard for connecting AI applications to tools and data.</dd></div>
+        <div><dt>MCP Apps</dt><dd>An open MCP extension that lets a server show its own interface inside AI applications.</dd></div>
+        <div><dt>Public preview</dt><dd>Open for developers to try, but still early and may change.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="skills-over-mcp-tasks-and-more.html"><small>Previous: note 31</small><b>Skills, Tasks, Elicitation in MCP</b></a><a class="next" href="observability-for-developers-building-connectors.html"><small>Next: note 33</small><b>Connector dashboards</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

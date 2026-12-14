@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Model versus effort level</title>
+<meta name="description" content="Learn what the model and effort dials each control, and which one to change when Claude gets something wrong.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/claude-model-and-effort-level-in-claude-code.html">
+<meta property="og:title" content="Model versus effort level">
+<meta property="og:description" content="Learn what the model and effort dials each control, and which one to change when Claude gets something wrong.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/claude-model-and-effort-level-in-claude-code.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="claude-model-and-effort-level-in-claude-code">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 12 of 100, part 2: Claude Code every day</span>
+  <span class="tag">Claude Code</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Choosing a Claude model and effort level in Claude Code</h1>
+      <p class="lede">Claude Code has two settings that both seem to "make the answer better": the model and the effort level. They do different jobs. The <b>model decides how capable</b> Claude is, because it picks a fixed set of trained weights. The <b>effort level decides how thorough</b> Claude is: how many files it reads, how much it checks, how far it goes before it asks you. Knowing the difference tells you <b>which dial to turn</b> when a result is wrong.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/claude-model-and-effort-level-in-claude-code">Choosing a Claude model and effort level in Claude Code</a>, July 7, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>Claude got it wrong</b><span>Do not touch a dial yet.</span></li>
+        <li><b>Check your context</b><span>Is the prompt vague? Are the right tools and skills there?</span></li>
+        <li class="hot"><b>Ask: know or try?</b><span>Did it not know enough, or not try hard enough?</span></li>
+        <li><b>Turn one dial</b><span>Did not know: larger model. Did not try: higher effort.</span></li>
+      </ol>
+      <figcaption>Pick the dial by the kind of mistake, not by guessing.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>Most people assume a larger model is smarter (true) and that higher effort just means Claude "thinks longer" (only partly true). Effort controls the <b>whole amount of work</b> on your request, not only thinking time. At low effort, Claude would rather ask you for more context than spend tokens finding it.</p>
+    <p>If you mix up the two dials, you pay more and still get the same mistake. Seeing what happens inside the model shows why each dial fixes a different failure.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: turning dials at random</h3><ul><li>"Effort is thinking time, so more is always better."</li><li>A wrong answer? Switch to a bigger model, or raise effort, and hope.</li><li>Expect docs in your prompt to "teach" the model for good.</li></ul></div>
+      <div class="good"><h3>After: matching the dial to the mistake</h3><ul><li>Skipped a file, did not run tests, stopped partway: raise effort.</li><li>Read everything, clearly tried, still confidently wrong: switch to a larger model.</li><li>Neither: fix the input (context, CLAUDE.md, or how the task is scoped).</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: from your message to Claude's answer</h2>
+    <ol class="steps">
+      <li>
+        <h3>Everything becomes one request of tokens</h3>
+        <p>When you press enter, Claude Code packs the system prompt, tool definitions, your CLAUDE.md, the conversation, files in context and your message into one API request. On the server, a <b>tokenizer</b> splits the text into pieces and maps each to a number from a fixed vocabulary.</p>
+        <figure class="draw"><div class="dw"><div class="fl"><div class="bx"><div class="bt"><b>Put together by Claude Code</b></div><div class="bi c2"><div class="n"><b>System prompt</b></div><div class="n"><b>Tool definitions</b></div><div class="n"><b><code>CLAUDE.md</code></b></div><div class="n"><b>Chat so far</b></div><div class="n"><b>Files in context</b></div><div class="n"><b>Your message</b></div></div></div><div class="ar"></div><div class="n"><b>One API request</b></div><div class="ar"></div><div class="n"><b>Tokenizer</b><span>Turns the text into numbers</span></div><div class="ar"></div><div class="n hot"><b>Model</b><span>Sees only the numbers</span></div></div></div><figcaption>Your message is one of six things in the request. The model never sees your text as text.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/claude-model-and-effort-level-in-claude-code">original article on claude.com</a></cite></figcaption></figure>
+      </li>
+      <li>
+        <h3>The model predicts the next token with frozen weights</h3>
+        <p>The model gives a probability to every token in its vocabulary. After <code>const x = await</code>, it puts high probability on <code>fetch</code> and near zero on <code>banana</code>. The <b>weights</b> (billions of numbers set during training) turn input into these probabilities. They are read-only when you use the model.</p>
+        <figure class="draw"><div class="dw"><div class="st"><div class="fl h"><div class="n"><b>Tokens in</b></div><div class="ar"></div><div class="n hot"><b>Weights</b><span>Fixed after training. Your prompt cannot change them.</span></div><div class="ar"></div><div class="n"><b>A chance for every possible next token</b></div></div><div class="bars"><h4>After <code>const x = await</code>, the next token could be</h4><div class="row hl"><span><code>fetch</code></span><div><i style="--w:100.0%"></i><b>0.62</b></div></div><div class="row"><span><code>Promise</code></span><div><i style="--w:22.6%"></i><b>0.14</b></div></div><div class="row"><span><code>getUser</code></span><div><i style="--w:11.3%"></i><b>0.07</b></div></div><div class="row"><span><code>banana</code></span><div><i style="--w:0.0%"></i><b>about 0</b></div></div></div></div></div><figcaption>The model gives each possible next token a score. A better prompt changes what goes in, not the weights.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/claude-model-and-effort-level-in-claude-code">original article on claude.com</a></cite></figcaption></figure>
+        <p>So your prompt and docs <b>steer</b> the answer for that request, but do not teach the model. A library that did not exist at training time is not in the weights. Changing the model means swapping to a different set of frozen weights.</p>
+      </li>
+      <li>
+        <h3>The answer is built one token at a time</h3>
+        <p>The model predicts one token, adds it, and runs again. A 200-token answer is 200 passes. This loop is where most of your wait time and output cost come from. The model sets the <b>price per token</b>, but not <b>how many</b> tokens get made.</p>
+        <figure class="draw"><div class="dw"><div class="tb c3"><table><thead><tr><th>Step</th><th>The model reads</th><th class="hl">It adds</th></tr></thead><tbody><tr><th>1</th><td><code>const x = await</code></td><td class="hl"><code>fetch</code></td></tr><tr><th>2</th><td><code>const x = await fetch</code></td><td class="hl"><code>(</code></td></tr><tr><th>3</th><td><code>const x = await fetch(</code></td><td class="hl"><code>url</code></td></tr></tbody></table></div></div><figcaption>One step adds one token, and every step reads the whole line again. An answer of 200 tokens takes 200 steps.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/claude-model-and-effort-level-in-claude-code">original article on claude.com</a></cite></figcaption></figure>
+      </li>
+      <li>
+        <h3>Thinking, tool calls and text are all tokens</h3>
+        <p>When Claude works, it produces thinking, tool calls (like Read or Edit) and text to you. All are normal output tokens at the same price, and earlier thinking stays in context for the rest of the turn.</p>
+        <p class="seen"><b>In the article's picture:</b> same loop, same per-token price. The only difference is what the tokens say. <a href="https://claude.com/resources/articles/claude-model-and-effort-level-in-claude-code">See it in the article</a></p>
+      </li>
+      <li>
+        <h3>Effort sets how much work Claude does</h3>
+        <p>The effort level is sent with your request, and the model was trained to behave differently at each level: how thorough and how sure it must be before it calls the task done. Higher effort often starts with a plan, but Claude drops steps it no longer needs and is trained not to overthink.</p>
+        <figure class="draw"><div class="dw"><div class="pr c2"><div class="pa"><p class="ph">Low effort, about 400 tokens</p><div class="fl"><div class="n"><b>Read the test file</b></div><div class="ar"></div><div class="n"><b>Edit</b></div><div class="ar"></div><div class="n"><b>Says: fixed line 42</b></div></div></div><div class="pa good"><p class="ph">High effort, about 2,800 tokens</p><div class="fl"><div class="n"><b>Read the test, the source and the config</b></div><div class="ar"></div><div class="n"><b>Think</b></div><div class="ar"></div><div class="n"><b>Edit the source</b></div><div class="ar"></div><div class="n"><b>Run the tests</b></div><div class="ar"></div><div class="n hot"><b>Says: an env var was not loaded, tests pass</b></div></div></div></div></div><figcaption>Same prompt, same model: "fix the failing test". More effort buys more reading and checking, here for about 7 times the tokens. The numbers are an illustration.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/claude-model-and-effort-level-in-claude-code">original article on claude.com</a></cite></figcaption></figure>
+        <p>For most tasks, use the model's <b>default effort</b>. Change it as a general preference for your kind of work, not task by task.</p>
+      </li>
+      <li>
+        <h3>When Claude is wrong, pick the right dial</h3>
+        <p>First check the context: is the prompt vague, are the right tools and skills there? Then ask: did it not try hard enough, or did it not know enough?</p>
+        <figure class="draw"><div class="dw"><div class="dt"><div class="q"><div class="n"><b>Did it skip a file, skip the tests, or stop early?</b></div></div><div class="y"><em>Yes</em></div><div class="a"><div class="n hot"><b>Raise effort</b><span>Same model, more work</span></div></div><div class="no"><em>No</em></div><div class="q"><div class="n"><b>Did it read everything, try hard, and still get it wrong?</b></div></div><div class="y"><em>Yes</em></div><div class="a"><div class="n hot"><b>Switch model</b><span>A more capable one</span></div></div><div class="no"><em>No</em></div><div class="q"><div class="n"><b>Fix the input</b><span>Better prompt, files or rules</span></div></div></div></div><figcaption>Start here when Claude gets something wrong. It is a first guess, not a hard rule.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/claude-model-and-effort-level-in-claude-code">original article on claude.com</a></cite></figcaption></figure>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>Model = how capable</h3><p>It picks a fixed set of trained weights and the price per token.</p></li>
+      <li><h3>Effort = how thorough</h3><p>Files read, checks run, and steps taken before Claude checks in with you.</p></li>
+      <li><h3>Context steers, it does not teach</h3><p>Docs in your prompt help for that request only. The weights do not change.</p></li>
+      <li><h3>Defaults first</h3><p>Most of the time, do not touch either dial. Fix the context before turning one.</p></li>
+      <li><h3>Routine work: go smaller</h3><p>For precise, mechanical edits, a smaller model is faster and usually cheaper with the same quality.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: three wrong results, three different fixes</h2>
+    <p class="ex-intro">A worked scenario that applies the article's rules to everyday mistakes.</p>
+    <div class="code"><span class="lbl">Example scenario</span><pre><code>1. Claude edits the function but never runs the tests,
+   and the change breaks something.
+   -> It did not try hard enough: raise effort.
+
+2. Claude reads every related file, runs the tests, and is
+   still confidently wrong about a subtle bug.
+   -> It did not know enough: switch to a larger model.
+
+3. Claude calls a function from a library released after
+   the model was trained.
+   -> Not in the weights: put the library docs in context
+      (steering). A bigger model or more effort will not help.</code></pre></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Model, effort and cost</h2>
+    <p>On a simple task, both models reach the quality bar fast, and extra tokens only buy double-checking. A smaller model saves real money here.</p>
+    <figure class="draw"><div class="dw"><div class="pr c2"><div class="pa"><p class="ph">A simple task</p><div class="pl" role="img" aria-label="On a simple task both models rise fast and then stay flat at almost the same quality."><p class="py">Quality of the result</p><div class="pb"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline class="hot" points="0.00,100.00 4.00,67.56 8.00,48.28 12.00,36.81 16.00,29.99 20.00,25.94 24.00,23.53 28.00,22.10 32.00,21.25 36.00,20.74 40.00,20.44 44.00,20.26 48.00,20.16 52.00,20.09 56.00,20.06 60.00,20.03 64.00,20.02 68.00,20.01 72.00,20.01 76.00,20.00 80.00,20.00 84.00,20.00 88.00,20.00 92.00,20.00 96.00,20.00"/><polyline class="" points="0.00,100.00 4.00,73.30 8.00,56.11 12.00,45.04 16.00,37.90 20.00,33.31 24.00,30.35 28.00,28.45 32.00,27.22 36.00,26.43 40.00,25.92 44.00,25.59 48.00,25.38 52.00,25.25 56.00,25.16 60.00,25.10 64.00,25.07 68.00,25.04 72.00,25.03 76.00,25.02 80.00,25.01 84.00,25.01 88.00,25.00 92.00,25.00 96.00,25.00"/></svg><i class="pt hot" style="--x:60.0%;--y:80.0%"><em class="t">Larger model</em></i><i class="pt" style="--x:60.0%;--y:74.9%"><em class="b">Smaller model</em></i></div><p class="px">Tokens spent on the task</p></div></div><div class="pa good"><p class="ph">A hard task</p><div class="pl" role="img" aria-label="On a hard task the larger model is always higher. At medium effort it already reaches the quality that the smaller model reaches at max effort, with far fewer tokens."><p class="py">Quality of the result</p><div class="pb"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline class="hot" points="0.00,100.00 4.00,86.39 8.00,74.89 12.00,65.16 16.00,56.94 20.00,49.99 24.00,44.12 28.00,39.15 32.00,34.95 36.00,31.40 40.00,28.40 44.00,25.86 48.00,23.72 52.00,21.91 56.00,20.38 60.00,19.08 64.00,17.99 68.00,17.06 72.00,16.28 76.00,15.62 80.00,15.06 84.00,14.58 88.00,14.18 92.00,13.85 96.00,13.56"/><polyline class="" points="0.00,100.00 4.00,90.41 8.00,82.31 12.00,75.45 16.00,69.66 20.00,64.77 24.00,60.63 28.00,57.13 32.00,54.17 36.00,51.67 40.00,49.56 44.00,47.77 48.00,46.26 52.00,44.98 56.00,43.90 60.00,42.99 64.00,42.22 68.00,41.56 72.00,41.01 76.00,40.55 80.00,40.15 84.00,39.82 88.00,39.54 92.00,39.30 96.00,39.10"/><polyline class="ref" points="28.00,39.10 88.00,39.10"/></svg><i class="pt hot" style="--x:28.0%;--y:60.9%"><em class="l">medium</em></i><i class="pt hot" style="--x:88.0%;--y:85.8%"><em class="tl">Larger model</em></i><i class="pt" style="--x:88.0%;--y:60.5%"><em class="bl">Smaller model, max</em></i></div><p class="px">Tokens spent on the task</p></div></div></div></div><figcaption>The model picks the curve. Effort picks how far along it Claude may go, and Claude stops sooner when the job is done. The curves are a sketch, not test data.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/claude-model-and-effort-level-in-claude-code">original article on claude.com</a></cite></figcaption></figure>
+    <p>On hard, multi-step work, the smaller model grinds toward its limit, while the larger model reaches the same bar in fewer steps. The total cost per task can be lower with the larger model, and it can finish tasks the smaller one cannot at any effort.</p>
+    
+    <div class="scroll"><table>
+      <thead><tr><th>Model</th><th>Like a...</th><th>The article's picture</th></tr></thead>
+      <tbody>
+        <tr><td>Fable</td><td>Specialist who has seen rare problems</td><td>Even at low effort, a glance that spots what no one else would</td></tr>
+        <tr><td>Opus</td><td>Expert</td><td>At low effort: five minutes with an expert, deep knowledge but a quick read</td></tr>
+        <tr><td>Sonnet</td><td>Very good generalist</td><td>At high effort: a whole afternoon reading and testing your code</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>Next time Claude gets something wrong, first ask: did it skip something, or did it try and still miss?</li>
+        <li>Use the default effort for a week and only change it if you see a clear pattern in your work.</li>
+        <li>For long routine stretches (renames, precise edits), try a smaller model and compare speed.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Token</dt><dd>A small piece of text, turned into a number the model works with.</dd></div>
+        <div><dt>Weights</dt><dd>Billions of numbers set during training; where the model's knowledge lives. Fixed when you use it.</dd></div>
+        <div><dt>Inference</dt><dd>Using a trained model to produce answers, with the weights fixed.</dd></div>
+        <div><dt>Steering</dt><dd>Guiding one answer with your prompt and context, without changing the model.</dd></div>
+        <div><dt>Hallucination</dt><dd>When the model confidently produces something that looks right but is not, like an API that does not exist.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="onboarding-claude-code-like-a-new-developer-lessons-from-17-years-of-development.html"><small>Previous: note 11</small><b>Onboarding Claude Code</b></a><a class="next" href="using-claude-code-session-management-and-1m-context.html"><small>Next: note 13</small><b>Sessions and 1M context</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

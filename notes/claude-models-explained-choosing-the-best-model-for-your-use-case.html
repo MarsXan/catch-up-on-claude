@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Choosing a Claude model</title>
+<meta name="description" content="Learn the four Claude model classes and a simple rule: start with the smartest model, then tune cost with effort level.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/claude-models-explained-choosing-the-best-model-for-your-use-case.html">
+<meta property="og:title" content="Choosing a Claude model">
+<meta property="og:description" content="Learn the four Claude model classes and a simple rule: start with the smartest model, then tune cost with effort level.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/claude-models-explained-choosing-the-best-model-for-your-use-case.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="claude-models-explained-choosing-the-best-model-for-your-use-case">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 2 of 100, part 1: Models, prompts and context</span>
+  <span class="tag">Models &amp; prompting</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Claude models explained: choosing the best model for your use case</h1>
+      <p class="lede">Claude comes in four model classes: Fable, Opus, Sonnet and Haiku. They differ in <b>how hard a problem they can reliably solve</b>, and in price and speed. Anthropic's default advice: <b>start with the most intelligent model you can use</b>, then turn the <b>effort level</b> up or down to tune quality, speed and cost.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/claude-models-explained-choosing-the-best-model-for-your-use-case">Claude models explained: choosing the best model for your use case</a>, July 24, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li class="hot"><b>Start smart</b><span>Pick the most intelligent generally available model.</span></li>
+        <li><b>Tune with effort</b><span>Lower or raise the effort level to balance quality, speed and cost.</span></li>
+        <li><b>Test lower classes</b><span>If you need lower latency or cost, try a smaller model.</span></li>
+        <li><b>Decide with your evals</b><span>Real tasks from your own app make the final call.</span></li>
+      </ol>
+      <figcaption>A smarter model often costs less per finished task, because it needs fewer turns.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>"Which model should I use?" is one of the most common questions Anthropic hears. With more model classes and versions, the answer has more detail than before. Many developers pick the cheapest model first, because its price per token is lowest.</p>
+    <p>The article says this is often the wrong place to start. A more capable model usually needs <b>fewer turns and less thinking time</b> to get a task right. So the cost of the whole task can be lower, even if each token costs more. And if you start small and the result is bad, you cannot easily tell whether the model is too weak or your setup (prompt, tools, data) is broken.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: start with the cheapest model</h3><ul><li>You judge by price per token.</li><li>Bad answers could mean a weak model or a broken setup. You cannot tell which.</li><li>Many retries can make the "cheap" model expensive per task.</li></ul></div>
+      <div class="good"><h3>After: start smart, then tune</h3><ul><li>You judge by cost per finished task.</li><li>The strong model proves your setup works. Then you lower effort or test smaller models.</li><li>You move down a class only when your own tests say quality is still fine.</li></ul></div>
+    </div>
+    <p class="note">Some teams do the opposite: start with the cheapest model and move up until quality is good enough. Anthropic's docs describe both directions. Pick one and measure.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: picking a model and effort level</h2>
+    <ol class="steps">
+      <li>
+        <h3>Understand the two dials: model and effort</h3>
+        <p>The <b>model</b> decides how good the result can get. The <b>effort level</b> decides how much thinking (and so how many tokens) Claude is willing to spend. A bigger model at a lower effort can match a smaller model at its maximum effort, while using fewer tokens.</p>
+        <figure class="draw"><div class="dw"><div class="pr c2"><div class="pa"><p class="ph">A simple task</p><div class="pl" role="img" aria-label="On a simple task both models rise fast and then stay flat at almost the same quality."><p class="py">Quality of the result</p><div class="pb"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline class="hot" points="0.00,100.00 4.00,67.56 8.00,48.28 12.00,36.81 16.00,29.99 20.00,25.94 24.00,23.53 28.00,22.10 32.00,21.25 36.00,20.74 40.00,20.44 44.00,20.26 48.00,20.16 52.00,20.09 56.00,20.06 60.00,20.03 64.00,20.02 68.00,20.01 72.00,20.01 76.00,20.00 80.00,20.00 84.00,20.00 88.00,20.00 92.00,20.00 96.00,20.00"/><polyline class="" points="0.00,100.00 4.00,73.30 8.00,56.11 12.00,45.04 16.00,37.90 20.00,33.31 24.00,30.35 28.00,28.45 32.00,27.22 36.00,26.43 40.00,25.92 44.00,25.59 48.00,25.38 52.00,25.25 56.00,25.16 60.00,25.10 64.00,25.07 68.00,25.04 72.00,25.03 76.00,25.02 80.00,25.01 84.00,25.01 88.00,25.00 92.00,25.00 96.00,25.00"/></svg><i class="pt hot" style="--x:60.0%;--y:80.0%"><em class="t">Larger model</em></i><i class="pt" style="--x:60.0%;--y:74.9%"><em class="b">Smaller model</em></i></div><p class="px">Tokens spent on the task</p></div></div><div class="pa good"><p class="ph">A hard task</p><div class="pl" role="img" aria-label="On a hard task the larger model is always higher. At medium effort it already reaches the quality that the smaller model reaches at max effort, with far fewer tokens."><p class="py">Quality of the result</p><div class="pb"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline class="hot" points="0.00,100.00 4.00,86.39 8.00,74.89 12.00,65.16 16.00,56.94 20.00,49.99 24.00,44.12 28.00,39.15 32.00,34.95 36.00,31.40 40.00,28.40 44.00,25.86 48.00,23.72 52.00,21.91 56.00,20.38 60.00,19.08 64.00,17.99 68.00,17.06 72.00,16.28 76.00,15.62 80.00,15.06 84.00,14.58 88.00,14.18 92.00,13.85 96.00,13.56"/><polyline class="" points="0.00,100.00 4.00,90.41 8.00,82.31 12.00,75.45 16.00,69.66 20.00,64.77 24.00,60.63 28.00,57.13 32.00,54.17 36.00,51.67 40.00,49.56 44.00,47.77 48.00,46.26 52.00,44.98 56.00,43.90 60.00,42.99 64.00,42.22 68.00,41.56 72.00,41.01 76.00,40.55 80.00,40.15 84.00,39.82 88.00,39.54 92.00,39.30 96.00,39.10"/><polyline class="ref" points="28.00,39.10 88.00,39.10"/></svg><i class="pt hot" style="--x:28.0%;--y:60.9%"><em class="l">medium</em></i><i class="pt hot" style="--x:88.0%;--y:85.8%"><em class="tl">Larger model</em></i><i class="pt" style="--x:88.0%;--y:60.5%"><em class="bl">Smaller model, max</em></i></div><p class="px">Tokens spent on the task</p></div></div></div></div><figcaption>On a simple task both models end at about the same quality, so the smaller one is enough. On a hard task the larger model at medium effort gets what the smaller one only gets at max effort, with fewer tokens. The curves are a sketch, not test data.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/claude-models-explained-choosing-the-best-model-for-your-use-case">original article on claude.com</a></cite></figcaption></figure>
+      </li>
+      <li>
+        <h3>Know the four model classes</h3>
+        <ul>
+          <li><b>Mythos / Fable:</b> the most capable class. Best for coding, long-running agent tasks and problems AI has not solved reliably before. It ships in two packages of the same model: Mythos for trusted organizations doing sensitive security and biology work, and Fable with extra safeguards for the general public.</li>
+          <li><b>Opus:</b> powerful reasoning for enterprise work. Rule of thumb: if your tests show Opus struggling, use Fable. If Opus already passes, its speed and price may win.</li>
+          <li><b>Sonnet:</b> the everyday class. A balance of performance, cost and speed, also used for many sub-agents in multi-agent setups.</li>
+          <li><b>Haiku:</b> the cheapest and fastest class, for high-frequency work.</li>
+        </ul>
+        <p>There is no "finance model" or "science model". Every class is trained for coding, agent tasks and knowledge work.</p>
+      </li>
+      <li>
+        <h3>Ask four questions about your task</h3>
+        <ul>
+          <li><b>How hard is it?</b> Long, many steps, or never solved before: use a more capable class.</li>
+          <li><b>How fast must it answer?</b> For high-frequency, customer-facing work, Sonnet is often the best choice.</li>
+          <li><b>What can you access?</b> Mythos is only for organizations in Project Glasswing, and some companies limit which roles get which models.</li>
+          <li><b>What are the unit economics?</b> At high volume, a lower class may fit, if your evals show it does the job.</li>
+        </ul>
+      </li>
+      <li>
+        <h3>On easy tasks, the difference disappears</h3>
+        <p>When a task is simple, both models reach the quality bar almost at once. Spending more tokens after that only buys double-checking, not a better answer.</p>
+        
+      </li>
+      <li>
+        <h3>Combine models with the advisor strategy</h3>
+        <p>A fast, cheaper <b>worker model</b> does the job, and calls a smarter model only when it needs coaching: to check its plan or judge its work. On SWE-bench Pro (a coding benchmark), Sonnet 5 with a Fable 5 advisor scored within 10% of Fable 5 alone, at 63% of the price.</p>
+      </li>
+      <li>
+        <h3>Decide with your own evals, not only benchmarks</h3>
+        <p>A <b>benchmark</b> is a fixed public test with known answers. The strongest models now solve almost every question (this is called <b>saturation</b>), so benchmarks stop showing a difference. Use real workloads, or build your own <b>evals</b>: problems taken from production, including hard ones where your tools fail today, with success rules your team defines.</p>
+        <figure class="draw"><div class="dw"><div class="fl h"><div class="n"><b>Write the test tasks</b><span>Clear tasks, with cases that should pass and cases that should not</span></div><div class="ar"></div><div class="n"><b>Build the test setup</b><span>A stable harness and graders you can trust</span></div><div class="ar"></div><div class="n hot"><b>Keep it healthy</b><span>Read the runs, and watch for tests that became too easy</span></div></div></div><figcaption>Good evals grow in three stages. The last one never ends.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/claude-models-explained-choosing-the-best-model-for-your-use-case">original article on claude.com</a></cite></figcaption></figure>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>Cost per task, not per token</h3><p>A smarter model can be cheaper overall because it needs fewer turns and less thinking.</p></li>
+      <li><h3>Model sets the ceiling, effort sets the spend</h3><p>Change the model to change how good results can get. Change effort to change how many tokens Claude uses.</p></li>
+      <li><h3>Classes differ by difficulty</h3><p>All classes do coding, agents and knowledge work. Bigger classes carry harder problems reliably.</p></li>
+      <li><h3>Mix models</h3><p>A cheap worker with a smart advisor can get close to the smart model's quality for less money.</p></li>
+      <li><h3>Your evals decide</h3><p>Public benchmarks saturate. Real tasks from your own product show the true difference.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: picking a model for a new AI feature</h2>
+    <p class="ex-intro">A realistic scenario that follows the article's advice, for a solo developer adding an AI helper to an app.</p>
+    <div class="code"><span class="lbl">Example scenario</span><pre><code>1. Collect a small set of real user requests, including hard
+   ones where your current version fails. Write a pass rule
+   for each one.
+2. Run them all on the most capable model you can access,
+   at a low effort level. Note the pass rate and total cost.
+3. If it passes: lower the effort, or try Sonnet, on the same set.
+4. Keep the cheapest setup that still passes your bar.
+5. If a smaller model only fails the hard cases, try the
+   advisor strategy: small worker, smart advisor.</code></pre></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>The advisor strategy in numbers</h2>
+    <div class="chart"><h3>A Fable 5 advisor lets Sonnet 5 get within 10% of Fable 5's score, for less money</h3>
+      <div class="row"><span>Fable 5 for the whole task</span><i style="--w:100%"></i><b>100% of price</b></div>
+      <div class="row hl"><span>Sonnet 5 + Fable 5 advisor</span><i style="--w:63%"></i><b>63% of price</b></div>
+      <p class="cap">Redrawn from numbers in the article (SWE-bench Pro).</p></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>Run your hardest AI task on the most capable model you can use, at a low effort level. Compare the total cost per task, not the token price.</li>
+        <li>Write down a small set of real problems from your app, including hard ones, with a clear pass rule for each. That is your first eval.</li>
+        <li>Move to a cheaper class or lower effort only when that eval still passes.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Effort level</dt><dd>A setting for how much thinking Claude spends. Higher effort uses more tokens, time and money.</dd></div>
+        <div><dt>Eval</dt><dd>Your own set of test tasks with success rules, used to compare models.</dd></div>
+        <div><dt>Benchmark</dt><dd>A fixed public test with known answers, like SWE-bench Pro for coding.</dd></div>
+        <div><dt>Saturation</dt><dd>When top models solve almost every benchmark question, so the test no longer shows a difference.</dd></div>
+        <div><dt>Advisor strategy</dt><dd>A cheaper worker model calls a smarter model to check its plan and work.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="best-practices-for-prompt-engineering.html"><small>Previous: note 1</small><b>Prompt engineering basics</b></a><a class="next" href="what-is-model-context-protocol.html"><small>Next: note 3</small><b>What MCP is</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

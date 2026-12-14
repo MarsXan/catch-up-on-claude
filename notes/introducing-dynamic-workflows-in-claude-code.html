@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dynamic workflows</title>
+<meta name="description" content="Claude Code can plan a big job, run many parallel subagents, and check the results before you see them.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/introducing-dynamic-workflows-in-claude-code.html">
+<meta property="og:title" content="Dynamic workflows">
+<meta property="og:description" content="Claude Code can plan a big job, run many parallel subagents, and check the results before you see them.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/introducing-dynamic-workflows-in-claude-code.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="introducing-dynamic-workflows-in-claude-code">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 37 of 100, part 4: Loops, review and shipping</span>
+  <span class="tag">Claude Code</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Introducing dynamic workflows in Claude Code</h1>
+      <p class="lede">Some jobs are too big for one agent working in one pass. With dynamic workflows, Claude Code writes its own orchestration script that runs <b>tens to hundreds of parallel subagents</b> (helper agents) in one session, and <b>checks the work</b> before it reaches you. Anthropic says work you would plan in quarters can now finish in days. The feature is generally available.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/introducing-dynamic-workflows-in-claude-code">Introducing dynamic workflows in Claude Code</a>, May 28, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>Plan</b><span>Claude reads your prompt and splits the job into subtasks.</span></li>
+        <li><b>Fan out</b><span>Subagents work on the subtasks in parallel, from independent angles.</span></li>
+        <li class="hot"><b>Check</b><span>Other agents try to refute each result before it is accepted.</span></li>
+        <li><b>Answer</b><span>You get one coordinated result. Saved progress lets a stopped run resume.</span></li>
+      </ol>
+      <figcaption>The extra checking step is why a workflow can reach answers that a single pass cannot.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>Think of a bug hunt across a whole service, a migration that touches hundreds of files in an old codebase, or a plan you want tested from every angle before you commit. One agent in one conversation struggles here: the task is too wide, and someone has to check every finding.</p>
+    <p>Before, you could start a single subagent, or build a full team of agents yourself. One early user said dynamic workflows "fill the gap" between those two. Claude designs the team for the task, runs it, and verifies the results.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: one agent, one pass</h3><p>A huge task runs inside one conversation. Complex engineering work could take weeks, and you check the findings yourself to see which are real.</p></div>
+      <div class="good"><h3>After: a checked team of agents</h3><p>Bun was ported from Zig to Rust with dynamic workflows: about <b>750,000 lines of Rust</b>, <b>99.8% of the existing tests passing</b>, eleven days from first commit to merge.</p></div>
+    </div>
+    <p class="note">Dynamic workflows use substantially more tokens than a normal Claude Code session. Start with a small, scoped task to see what it costs for your work.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: from one prompt to a coordinated answer</h2>
+    <ol class="steps">
+      <li>
+        <h3>Start a workflow</h3>
+        <p>Turn on <b>auto mode</b> first (Claude works without stopping to ask permission for each step). Then choose one of two ways:</p>
+        <ul>
+          <li>Ask Claude directly, for example "Create a workflow".</li>
+          <li>Turn on the <code>ultracode</code> setting in the effort menu. It sets effort to xhigh and lets Claude decide by itself when a task needs a workflow.</li>
+        </ul>
+        <p>The first time a workflow starts, Claude Code shows what is about to run and asks you to confirm.</p>
+      </li>
+      <li>
+        <h3>Claude plans and splits the work</h3>
+        <p>Based on your prompt, Claude writes an orchestration script: a plan that breaks the job into phases and subtasks. The plan lives in the script, <b>outside the conversation</b>, so it stays on track no matter how big the task gets.</p>
+      </li>
+      <li>
+        <h3>Subagents work in parallel</h3>
+        <p>The subtasks fan out to many subagents at once, each with its own context.</p>
+        <figure class="draw"><div class="dw"><div class="fl h"><div class="n"><b>Inventory</b><span>Done</span></div><div class="ar"></div><div class="n"><b>Pattern analysis</b><span>Done</span></div><div class="ar"></div><div class="n hot"><b>Infrastructure</b><span>Running now: 10 agents, one for each file</span></div><div class="ar"></div><div class="n off"><b>Three more phases</b><span>Wait for this one</span></div></div></div><figcaption>The article's example moves Excalidraw from React to Solid.js in six phases. After 5 minutes 30 seconds, 28 of its 35 agents were finished.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/introducing-dynamic-workflows-in-claude-code">original article on claude.com</a></cite></figcaption></figure>
+      </li>
+      <li>
+        <h3>Other agents try to break the results</h3>
+        <p>Agents attack the problem from independent angles. Then other agents try to <b>refute</b> (prove wrong) what they found. Every finding gets independent verification, and the run keeps iterating until the answers agree. Only checked results are folded into the final answer.</p>
+      </li>
+      <li>
+        <h3>Long runs survive interruptions</h3>
+        <p>Workflows can run for hours or days. Progress is saved as the run goes, so an interrupted job picks up where it stopped instead of starting over.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>Plan, fan out, check, answer</h3><p>Claude designs the agent team for each task and returns one result.</p></li>
+      <li><h3>Checking is built in</h3><p>Adversarial agents try to break findings before you see them.</p></li>
+      <li><h3>Built for big, long jobs</h3><p>Hours or days of work, with saved progress.</p></li>
+      <li><h3>It costs more</h3><p>Expect much higher token use. Start small. Admins can turn workflows off in managed settings.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: how Bun was ported from Zig to Rust</h2>
+    <p class="ex-intro">Jarred Sumner used a chain of workflows for this port. The steps below follow the article; the last block is our own example prompt.</p>
+    <div class="code"><span class="lbl">The Bun workflows, in order (from the article)</span><pre><code>1. Map the right Rust lifetime for every struct field in the Zig code.
+2. Write every .rs file as a behavior-identical port of its .zig file.
+   Hundreds of agents in parallel, two reviewers on each file.
+3. Fix loop: drive the build and test suite until both run clean.
+4. Overnight: find unnecessary data copies and open a PR for each,
+   for final human review.</code></pre></div>
+    <div class="code"><span class="lbl">Example prompt</span><pre><code>Create a workflow: hunt for bugs across the whole API service.
+Verify every finding independently, and report only the issues
+that survive review.</code></pre></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>What workflows are good for, and where to get them</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Use case</th><th>What Claude does</th></tr></thead>
+      <tbody>
+        <tr><td>Bug hunts, optimization and security audits</td><td>Searches a whole service in parallel, then verifies each finding so the report shows real issues. Works for hardening passes too: auth checks, input validation, unsafe patterns.</td></tr>
+        <tr><td>Large migrations</td><td>Framework swaps, API deprecations and language ports across thousands of files.</td></tr>
+        <tr><td>Critical work you want checked twice</td><td>Several independent attempts, plus adversarial agents that try to break the result.</td></tr>
+      </tbody>
+    </table></div>
+    <p>Available in the Claude Code CLI, Desktop and VS Code extension on Pro, Max, Ultra, Team and Enterprise plans, and on the Claude API, Amazon Bedrock, Vertex AI and Microsoft Foundry. On by default for Max, Ultra, Team, Enterprise and the API; Pro users turn it on in <code>/config</code>.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>Pick one small, scoped job in your app, like "find unused code in one folder", and ask Claude to create a workflow for it. Watch the token use.</li>
+        <li>If you are on Pro, turn workflows on in <code>/config</code> first.</li>
+        <li>For a risky change, ask for independent attempts plus reviewers that try to break the result.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Subagent</dt><dd>A helper agent with its own context that works on one part of a task.</dd></div>
+        <div><dt>Orchestration script</dt><dd>The plan Claude writes to split the job and coordinate the subagents.</dd></div>
+        <div><dt>Adversarial agent</dt><dd>An agent whose job is to find what is wrong with another agent's result.</dd></div>
+        <div><dt>Auto mode</dt><dd>Claude works without asking permission for each step.</dd></div>
+        <div><dt><code>ultracode</code></dt><dd>A setting that sets effort to xhigh and lets Claude choose when to use a workflow.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="introducing-routines-in-claude-code.html"><small>Previous: note 36</small><b>Routines in Claude Code</b></a><a class="next" href="a-field-guide-to-claude-fable-finding-your-unknowns.html"><small>Next: note 38</small><b>Finding your unknowns</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

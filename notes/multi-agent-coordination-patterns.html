@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Five multi-agent patterns</title>
+<meta name="description" content="Five ways to coordinate several agents, where each works or struggles, and why to start with orchestrator-subagent.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/multi-agent-coordination-patterns.html">
+<meta property="og:title" content="Five multi-agent patterns">
+<meta property="og:description" content="Five ways to coordinate several agents, where each works or struggles, and why to start with orchestrator-subagent.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/multi-agent-coordination-patterns.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="multi-agent-coordination-patterns">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 54 of 100, part 6: Many agents at once</span>
+  <span class="tag">Multi-agent systems</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Multi-agent coordination patterns: five approaches and when to use them</h1>
+      <p class="lede">When you use several agents, you must decide how they work together: who gives tasks, who checks work, and how findings move between them. This article describes <b>five coordination patterns</b>, where each works and where each breaks. Its advice: <b>start with orchestrator-subagent</b> and change only when you see a real problem.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/multi-agent-coordination-patterns">Multi-agent coordination patterns: Five approaches and when to use them</a>, April 10, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>Generator-verifier</b><span>One agent makes, another checks, until the check passes.</span></li>
+        <li class="hot"><b>Orchestrator-subagent</b><span>A lead splits the work and combines short results.</span></li>
+        <li><b>Agent teams</b><span>Long-lived workers take tasks from a queue.</span></li>
+        <li><b>Message bus</b><span>Agents publish and subscribe to events.</span></li>
+        <li><b>Shared state</b><span>No boss: agents read and write one shared store.</span></li>
+      </ol>
+      <figcaption>From most central control to least. Pick by the shape of your problem, not by what sounds advanced.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>This article is for teams that already decided they need more than one agent. The next question is how the agents coordinate. The authors see a common mistake: teams pick a pattern because it <b>sounds sophisticated</b>, not because it fits the problem.</p>
+    <p>Each pattern decides two things: <b>where each agent's context ends</b> (what it can see) and <b>how information flows</b> between agents. Get these wrong and details get lost, agents redo each other's work, or the system loops forever burning tokens.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: pick the fanciest pattern</h3><ul><li>A message bus or shared store for a simple, fixed pipeline.</li><li>A verifier loop with no clear criteria, so it approves everything.</li><li>No stop rule, so agents keep reacting to each other.</li></ul></div>
+      <div class="good"><h3>After: start simple, evolve on evidence</h3><ul><li>Start with orchestrator-subagent: widest range, least overhead.</li><li>Watch where it struggles.</li><li>Move to another pattern, or mix two, only for that specific need.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: the five patterns, one by one</h2>
+    <ol class="steps">
+      <li>
+        <h3>Generator-verifier: make, check, repeat</h3>
+        <p>A <b>generator</b> produces an output. A <b>verifier</b> checks it against criteria and either accepts it or rejects it with feedback. The generator tries again, until the verifier accepts or a maximum number of tries is reached.</p>
+        <figure class="draw"><div class="dw"><div class="fl h"><div class="n"><b>Task</b></div><div class="ar"></div><div class="lp h"><div class="fl h"><div class="n"><b>Generator</b></div><div class="ar"></div><div class="n hot"><b>Verifier</b></div></div><div class="bk"><em>Fails, with feedback</em></div></div><div class="ar"><em>passes</em></div><div class="n"><b>Accepted</b></div></div></div><figcaption>Generator and verifier. The feedback is what makes it work: a plain no teaches the generator nothing. Set a limit on the tries.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/multi-agent-coordination-patterns">original article on claude.com</a></cite></figcaption></figure>
+        <p><b>Good for:</b> work where quality is critical and the checks can be written down: code plus tests, fact-checking, grading with a rubric, compliance. <b>Breaks when:</b> the verifier only checks "is it good?" and approves everything, or when checking is as hard as creating. Always set a try limit with a fallback (ask a human, or return the best attempt with caveats).</p>
+      </li>
+      <li>
+        <h3>Orchestrator-subagent: a lead and its helpers</h3>
+        <p>A lead agent plans the work, does some itself, and sends bounded subtasks to <b>subagents</b>. Each subagent works in its own context and returns a short result. The lead combines them. Claude Code works this way: it sends subagents to search a big codebase while it keeps working.</p>
+        <figure class="draw"><div class="dw"><div class="fan k3"><div class="n hot"><b>Orchestrator</b><span>Plans, hands out and collects</span></div><div class="ks"><div class="k"><div class="n"><b>Subagent A</b></div></div><div class="k"><div class="n"><b>Subagent B</b></div></div><div class="k"><div class="n"><b>Subagent C</b></div></div></div></div></div><figcaption>Orchestrator and subagents. Every task and every result goes through the box on top. The subagents never talk to each other.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/multi-agent-coordination-patterns">original article on claude.com</a></cite></figcaption></figure>
+        <p><b>Good for:</b> clear splits with little overlap, like PR review (security, tests, style, architecture). <b>Breaks when:</b> one subagent finds something another needs. It must travel through the lead, and details get lost. Also, subagents run one after another unless you make them parallel, so you pay multi-agent cost without the speed.</p>
+      </li>
+      <li>
+        <h3>Agent teams: long-lived workers and a queue</h3>
+        <p>A coordinator puts tasks in a shared queue. <b>Teammates</b> claim tasks and work alone across many steps. The key difference from subagents: <b>teammates stay alive</b> across many tasks and build up knowledge about their area.</p>
+        <figure class="draw"><div class="dw"><div class="fl h"><div class="n"><b>Coordinator</b><span>Only fills the queue</span></div><div class="ar"></div><div class="n hot"><b>Task queue</b></div><div class="ar"></div><div class="bx"><div class="bt"><b>Workers take the next task</b><span>They keep their context from task to task</span></div><div class="bi c1"><div class="n"><b>Worker 1</b></div><div class="n"><b>Worker 2</b></div><div class="n"><b>Worker 3</b></div></div></div></div></div><figcaption>Agent teams. Workers live longer than one task, so they learn their part of the system.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/multi-agent-coordination-patterns">original article on claude.com</a></cite></figcaption></figure>
+        <p><b>Good for:</b> independent, long jobs, like migrating each service of a big codebase to a new framework. <b>Breaks when:</b> work overlaps. Teammates cannot easily share findings, may edit the same file, and finish at very different times (two minutes or twenty).</p>
+      </li>
+      <li>
+        <h3>Message bus: publish and subscribe</h3>
+        <p>Agents <b>publish</b> events to a shared bus and <b>subscribe</b> to the topics they care about. A router delivers matching messages. You can add a new agent without rewiring the others.</p>
+        <figure class="draw"><div class="dw"><div class="st"><div class="bx dash"><div class="bt"><b>Agents</b></div><div class="bi c3"><div class="n"><b>Triage</b></div><div class="n"><b>Enrichment</b></div><div class="n"><b>Network</b></div><div class="n"><b>Identity</b></div><div class="n"><b>Response</b></div><div class="n"><b>Alert source</b></div></div></div><div class="ly"><div class="n hot"><b>Message bus</b><span>Everyone posts here and listens here</span></div></div></div></div><figcaption>Message bus, in a security team's system. No agent knows the others. To add one, connect it to the bus.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/multi-agent-coordination-patterns">original article on claude.com</a></cite></figcaption></figure>
+        <p><b>Good for:</b> event-driven pipelines that grow, like security alerts routed to network or identity agents. <b>Breaks when:</b> you need to debug. A chain of events across five agents is hard to trace. If the router drops or misroutes an event, the system fails silently.</p>
+      </li>
+      <li>
+        <h3>Shared state: everyone writes to one store</h3>
+        <p>There is no coordinator. Agents read and write a shared database, file system or document. Findings are visible to all at once. A start step seeds the store; a stop rule ends the work.</p>
+        <figure class="draw"><div class="dw"><div class="nt"><div class="nc c2"><div class="n"><b>Academic agent</b></div><div class="n"><b>Industry agent</b></div></div><div class="nm"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="25.0" x2="50" y2="50.0"/><line x1="0" y1="75.0" x2="50" y2="50.0"/><line x1="50" y1="50.0" x2="100" y2="25.0"/><line x1="50" y1="50.0" x2="100" y2="75.0"/></svg><div class="n hot"><b>Shared store</b></div></div><div class="nc c2"><div class="n"><b>Patent agent</b></div><div class="n"><b>News agent</b></div></div></div></div><figcaption>Shared state. There is no boss. What one agent writes, the others can read at once. Decide early what ends the work.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/multi-agent-coordination-patterns">original article on claude.com</a></cite></figcaption></figure>
+        <p><b>Good for:</b> collaborative research where findings help each other, and when one failing agent must not stop the rest. <b>Breaks when:</b> agents duplicate work or fall into <b>reactive loops</b> (A writes, B replies, A replies...). You need a real stop rule: a time budget, "no new findings for N cycles", or one agent that decides the answer is good enough.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>Default: orchestrator-subagent</h3><p>It handles the widest range of problems with the least coordination work.</p></li>
+      <li><h3>A verifier needs criteria</h3><p>"Check if it is good" is not a check. Write down exactly what to test.</p></li>
+      <li><h3>Short tasks vs long work</h3><p>Subagents finish and disappear. Teammates stay and build knowledge.</p></li>
+      <li><h3>Fixed steps vs surprise events</h3><p>Known sequence: orchestrator. Work that grows from events: message bus.</p></li>
+      <li><h3>Every loop needs a stop rule</h3><p>Try limits, time budgets or a judge agent stop endless token burn.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: two scenarios from the article</h2>
+    <p class="ex-intro">These scenarios come from the article. They show what each role does in practice.</p>
+    <div class="code"><span class="lbl">Example scenario: orchestrator-subagent for PR review</span><pre><code>A pull request arrives.
+Orchestrator sends 4 bounded checks to 4 subagents:
+  1. security vulnerabilities
+  2. test coverage
+  3. code style
+  4. architectural consistency
+Each returns one clear report.
+Orchestrator combines them into one unified review.</code></pre></div>
+    <div class="code"><span class="lbl">Example scenario: generator-verifier for support emails</span><pre><code>Generator: writes a reply from product docs and the ticket.
+Verifier checks:
+  - accuracy against the knowledge base
+  - tone against brand guidelines
+  - every issue in the ticket is answered
+Failed check returns exact feedback, for example:
+  "feature misattributed to the wrong pricing tier"
+Stop: after a maximum number of tries, escalate to a human.</code></pre></div>
+    <p>Production systems often mix patterns. For example, an orchestrator for the overall flow with shared state for one research-heavy subtask, or a message bus that hands each event type to team-style workers.</p>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Which pattern should I use?</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Situation</th><th>Pattern</th></tr></thead>
+      <tbody>
+        <tr><td>Quality-critical output, explicit evaluation criteria</td><td>Generator-verifier</td></tr>
+        <tr><td>Clear task split, bounded subtasks</td><td>Orchestrator-subagent</td></tr>
+        <tr><td>Parallel work, independent long-running subtasks</td><td>Agent teams</td></tr>
+        <tr><td>Event-driven pipeline, growing number of agents</td><td>Message bus</td></tr>
+        <tr><td>Collaborative research, agents share discoveries</td><td>Shared state</td></tr>
+        <tr><td>No single point of failure allowed</td><td>Shared state</td></tr>
+      </tbody>
+    </table></div>
+    <div class="scroll"><table>
+      <thead><tr><th>Choosing between</th><th>The question to ask</th></tr></thead>
+      <tbody>
+        <tr><td>Orchestrator-subagent or agent teams</td><td>Must workers keep context across many steps? Yes: teams.</td></tr>
+        <tr><td>Orchestrator-subagent or message bus</td><td>Is the sequence known in advance? No: message bus.</td></tr>
+        <tr><td>Agent teams or shared state</td><td>Do agents need each other's findings during the work? Yes: shared state.</td></tr>
+        <tr><td>Message bus or shared state</td><td>Do events trigger the next step, or do findings pile up in a knowledge base? Pile up: shared state.</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>Take one multi-step job in your app (for example, PR review) and sketch it as orchestrator-subagent first.</li>
+        <li>If you already have a "checker" agent, write down its exact criteria and a maximum number of tries.</li>
+        <li>For any loop between agents, add a clear stop rule before you run it.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Orchestrator</dt><dd>The lead agent that splits work, sends it out and combines the results.</dd></div>
+        <div><dt>Subagent</dt><dd>A helper with its own context that does one bounded task and returns.</dd></div>
+        <div><dt>Publish / subscribe</dt><dd>Agents post events to topics; others listen only to topics they care about.</dd></div>
+        <div><dt>Single point of failure</dt><dd>One part that, if it breaks, stops the whole system.</dd></div>
+        <div><dt>Reactive loop</dt><dd>Agents keep responding to each other without getting closer to an answer.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="building-multi-agent-systems-when-and-how-to-use-them.html"><small>Previous: note 53</small><b>When to use multi-agent</b></a><a class="next" href="claude-code-desktop-redesign.html"><small>Next: note 55</small><b>Claude Code desktop redesign</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

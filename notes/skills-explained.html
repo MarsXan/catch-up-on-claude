@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Skills, MCP, subagents compared</title>
+<meta name="description" content="Learn what prompts, Projects, Skills, subagents and MCP each do, when to pick each one, and how to combine them.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/skills-explained.html">
+<meta property="og:title" content="Skills, MCP, subagents compared">
+<meta property="og:description" content="Learn what prompts, Projects, Skills, subagents and MCP each do, when to pick each one, and how to combine them.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/skills-explained.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="skills-explained">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 22 of 100, part 3: Skills, plugins and MCP</span>
+  <span class="tag">Skills, plugins &amp; MCP</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Skills explained: how Skills compares to prompts, Projects, MCP, and subagents</h1>
+      <p class="lede">Claude gives you five building blocks: prompts, Projects, Skills, subagents and MCP. They look similar, but each one does <b>a different job</b>. This guide explains what each block is for, the signal that tells you to <b>switch to a Skill</b>, and how to <b>combine all five</b> in one agent.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/skills-explained">Skills explained: How Skills compares to prompts, Projects, MCP, and subagents</a>, March 5, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>Prompt</b><span>What you type in the chat. It lasts for one conversation.</span></li>
+        <li><b>Project</b><span>A workspace with background files and instructions, always loaded.</span></li>
+        <li><b>MCP</b><span>A standard plug that connects Claude to your tools and data.</span></li>
+        <li class="hot"><b>Skill</b><span>A folder that teaches Claude how to do a task, loaded only when needed.</span></li>
+        <li><b>Subagent</b><span>A helper with its own context window and its own tool permissions.</span></li>
+      </ol>
+      <figcaption>Projects say what to know, MCP says where the data is, and Skills say how to do the work.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>Since Skills arrived, many people ask the same question: where do they fit? Claude already had prompts, Projects, subagents and MCP. If you pick the wrong block, you do extra work. You retype the same instructions, copy them into many places, or fill Claude's memory with text it does not need right now.</p>
+    <p>The article gives each block one clear job. The most useful rule is simple: <b>if you repeat yourself, it should be a Skill</b>. That is true when you type the same prompt in many chats, copy the same instructions into many Projects, or build the same expertise into several subagents.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: you repeat the same prompt</h3><p>Every time you want a security review, you paste a long prompt: check for injection flaws, give a severity level, show the line, suggest a fix, use OWASP standards. Prompts do not last across conversations, so tomorrow you paste it again, and each run may follow the steps a little differently.</p></div>
+      <div class="good"><h3>After: the steps live in a Skill</h3><p>You save the review steps once as a Skill. When you ask for a code review, Claude finds the Skill by its short description and loads the full steps by itself. You do not re-explain the procedure, and every review follows the same steps.</p></div>
+    </div>
+    <p class="note">Subagents are available only in Claude Code and the Claude Agent SDK.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: the five blocks, one by one</h2>
+    <ol class="steps">
+      <li>
+        <h3>Skills: "here is how to do things"</h3>
+        <p>A Skill is a folder with instructions, scripts and resources. Think of it as a training manual for one kind of work, like Excel formulas or your brand rules. Skills load in three steps (this is called <b>progressive disclosure</b>). First Claude sees only the metadata, about 100 tokens (a token is a small piece of text). If the task matches, the full instructions load, under 5k tokens. Bundled files or scripts load only when they are needed.</p>
+        <p>Good uses: team workflows (brand guidelines, document templates), domain expertise (PDF work, data analysis) and personal habits (coding patterns, note-taking).</p>
+      </li>
+      <li>
+        <h3>Prompts: instructions for right now</h3>
+        <p>A prompt is what you write in the chat. It is short-lived and reactive: "Summarize this article", "Make that tone more professional", "Format this as a bulleted list". Prompts are your main way to talk to Claude, but they are gone when the conversation ends.</p>
+        <p><b>Switch to a Skill</b> when you type the same prompt again and again in different conversations.</p>
+      </li>
+      <li>
+        <h3>Projects: "here is what you need to know"</h3>
+        <p>Projects are workspaces on paid plans. Each has its own chats, a knowledge base and custom instructions, with a 200K context window. Everything you upload is available in every chat of that project. When the files get close to the limit, Claude turns on RAG mode (it searches the files instead of reading all of them), which expands capacity by up to 10x.</p>
+        <p><b>Switch to a Skill</b> when you copy the same instructions into several Projects. A Project holds facts about one body of work. A Skill holds a method you use everywhere.</p>
+      </li>
+      <li>
+        <h3>Subagents: helpers that work on their own</h3>
+        <p>A subagent is a specialized assistant with its own context window, its own system prompt and its own tool permissions. It does one task and returns the result to the main agent. Claude picks a subagent by reading its description, or you ask for one by name. Uses: code review, test writing, keeping the main chat focused, running work in parallel, and limiting a helper to safe, read-only tools.</p>
+        <p><b>Switch to a Skill</b> when several agents need the same expertise. Skills are portable; a subagent is built for one workflow. Subagents can also use Skills.</p>
+      </li>
+      <li>
+        <h3>MCP: the connection to your data</h3>
+        <p>The Model Context Protocol (MCP) is an open standard for connecting AI apps to the systems where your data lives. MCP servers expose data and actions; MCP clients, like Claude, connect to them. You build against one protocol instead of one custom integration per tool.</p>
+        <figure class="draw"><div class="dw"><div class="nt"><div class="nc c3"><div class="n"><b>Claude Desktop</b></div><div class="n"><b>Claude Code</b></div><div class="n"><b>Other AI apps</b></div></div><div class="nm"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="16.7" x2="50" y2="50.0"/><line x1="0" y1="50.0" x2="50" y2="50.0"/><line x1="0" y1="83.3" x2="50" y2="50.0"/><line x1="50" y1="50.0" x2="100" y2="16.7"/><line x1="50" y1="50.0" x2="100" y2="50.0"/><line x1="50" y1="50.0" x2="100" y2="83.3"/></svg><div class="n hot"><b>MCP</b></div></div><div class="nc c3"><div class="n"><b>Databases</b></div><div class="n"><b>Dev tools</b></div><div class="n"><b>Work apps</b></div></div></div></div><figcaption>Any app on the left can use any source on the right through one standard. Data moves both ways.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/skills-explained">original article on claude.com</a></cite></figcaption></figure>
+        <p><b>Add a Skill on top</b> when you need to explain how to use the data. MCP gives access to the database. A Skill says "when querying our database, always filter by date range first".</p>
+      </li>
+      <li>
+        <h3>Combine them</h3>
+        <p>The blocks do not compete. A Project gives background, MCP gives access, Skills give the method, subagents do separate parts of the work, and your prompts steer the result. The example below shows all five in one research agent.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>Repeating yourself means "make a Skill"</h3><p>Same prompt in many chats, same instructions in many Projects, same expertise in many subagents: move it into one Skill.</p></li>
+      <li><h3>Skills are cheap to keep around</h3><p>Only about 100 tokens of metadata load at first, so you can have many Skills without filling Claude's context window.</p></li>
+      <li><h3>Projects know, Skills do</h3><p>A Project holds facts about one initiative. A Skill holds a way of working that applies in any conversation and any project.</p></li>
+      <li><h3>MCP connects, Skills explain</h3><p>MCP lets Claude reach Google Drive, GitHub or a database. A Skill tells Claude what to do with that data.</p></li>
+      <li><h3>Subagents isolate work</h3><p>Use one when a task needs its own context and limited tools, like a reviewer that can read code but never edit it.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: one research agent built from all five blocks</h2>
+    <p class="ex-intro">The article builds a competitive-analysis agent step by step. These parts come from the article, shortened.</p>
+    <div class="code"><span class="lbl">Step 1: Project instructions ("Competitive Intelligence" project)</span><pre><code>Analyze competitors through the lens of our product strategy.
+Focus on differentiation opportunities and emerging market trends.
+Present findings with specific evidence and actionable recommendations.</code></pre></div>
+    <div class="code"><span class="lbl">Step 2: MCP servers to enable</span><pre><code>Google Drive  (shared research documents)
+GitHub        (competitor open-source repositories)
+Web search    (real-time market information)</code></pre></div>
+    <div class="code"><span class="lbl">Step 3: Skill file (shortened)</span><pre><code># My Company GDrive Navigation Skill
+## Search Best Practices
+1. **Start broad, then filter** - Use folder context + keywords
+2. **Target document owners** - Sales materials from Sales/, not root
+3. **Check recency** - Prioritize documents from last 6 months
+4. **Look for "source of truth"** - Files with `_FINAL`, `_APPROVED`
+## Research Agent Workflow
+1. Identify topic category (product, market, customer)
+2. Search relevant folder with targeted keywords
+3. Retrieve 3-5 most recent/relevant documents
+4. Cross-reference with `/Strategy &amp; Planning/` for context
+5. Cite sources with file names and dates</code></pre></div>
+    <div class="code"><span class="lbl">Step 4: Subagent file (Claude Code / SDK only)</span><pre><code>name: market-researcher
+description: Research market trends, industry reports, and competitive landscape data. Use proactively for competitive analysis.
+tools: Read, Grep, Web-search
+---
+You are a market research analyst specializing in competitive intelligence.
+Present findings with citations and confidence levels.</code></pre></div>
+    <div class="code"><span class="lbl">Step 5: what happens when you ask</span><pre><code>You: "Analyze how our top three competitors are positioning their
+new AI features and identify gaps we can exploit"
+
+Project   -&gt; loads your research files and follows project instructions
+MCP       -&gt; searches Google Drive for competitor briefs, pulls GitHub data
+Skill     -&gt; gives the analytical framework
+Subagents -&gt; market-researcher gathers industry data,
+             technical-analyst reviews technical implementations
+You       -&gt; refine: "Focus especially on enterprise customers in healthcare"</code></pre></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Which one should I use?</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Block</th><th>What it gives</th><th>How long it lasts</th><th>What it contains</th><th>When it loads</th><th>Code?</th><th>Best for</th></tr></thead>
+      <tbody>
+        <tr><td>Skills</td><td>Procedural knowledge</td><td>Across conversations</td><td>Instructions + code + assets</td><td>Dynamically, as needed</td><td>Yes</td><td>Specialized expertise</td></tr>
+        <tr><td>Prompts</td><td>Moment-to-moment instructions</td><td>Single conversation</td><td>Natural language</td><td>Each turn</td><td>No</td><td>Quick requests</td></tr>
+        <tr><td>Projects</td><td>Background knowledge</td><td>Within project</td><td>Documents + context</td><td>Always in project</td><td>No</td><td>Centralized context</td></tr>
+        <tr><td>Subagents</td><td>Task delegation</td><td>Across sessions</td><td>Full agent logic</td><td>When invoked</td><td>Yes</td><td>Specialized tasks</td></tr>
+        <tr><td>MCP</td><td>Tool connectivity</td><td>Continuous connection</td><td>Tool definitions</td><td>Always available</td><td>Yes</td><td>Data access</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>Find a prompt you have typed in three or more chats this month. Turn it into a Skill.</li>
+        <li>In Claude Code, create a code-reviewer subagent with only <code>Read</code>, <code>Grep</code> and <code>Glob</code>, so it can review but never change your code.</li>
+        <li>Connect one data source with MCP, then write a short Skill that says how your app's data should be queried.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Progressive disclosure</dt><dd>Load a little first (the description), then more only when the task needs it.</dd></div>
+        <div><dt>Context window</dt><dd>The amount of text Claude can keep in mind at one time, counted in tokens.</dd></div>
+        <div><dt>MCP</dt><dd>Model Context Protocol. An open standard that connects AI apps to outside tools and data.</dd></div>
+        <div><dt>Subagent</dt><dd>A specialized helper with its own context window, system prompt and tool permissions.</dd></div>
+        <div><dt>RAG</dt><dd>Retrieval Augmented Generation. Claude searches your files and reads only the relevant parts.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="auto-mode-in-production.html"><small>Previous: note 21</small><b>Auto mode in production</b></a><a class="next" href="complete-guide-to-building-skills-for-claude.html"><small>Next: note 23</small><b>Building skills guide</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

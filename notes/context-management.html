@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Context editing and memory</title>
+<meta name="description" content="Learn how context editing and the memory tool keep long-running agents inside the context window and remember what matters.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/context-management.html">
+<meta property="og:title" content="Context editing and memory">
+<meta property="og:description" content="Learn how context editing and the memory tool keep long-running agents inside the context window and remember what matters.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/context-management.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="context-management">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 6 of 100, part 1: Models, prompts and context</span>
+  <span class="tag">Claude Platform &amp; API</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Managing context on the Claude Developer Platform</h1>
+      <p class="lede">An agent that works for a long time collects a lot of tool results: file reads, test output, search results. Soon its context window is full. Two features fix this: <b>context editing</b> automatically removes old tool results, and the <b>memory tool</b> lets Claude save important facts in files that last across sessions. Together they let agents <b>run longer, more accurately, with fewer tokens</b>.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/context-management">Managing context on the Claude Developer Platform</a>, September 29, 2025.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>Agent works</b><span>Every tool call adds its result to the context.</span></li>
+        <li><b>Context fills up</b><span>Old results take space and distract the model.</span></li>
+        <li class="hot"><b>Context editing</b><span>Stale tool results are cleared automatically near the limit.</span></li>
+        <li><b>Memory tool</b><span>Key facts are saved to files and read again in later sessions.</span></li>
+      </ol>
+      <figcaption>Forget the noise automatically, and save the lessons on purpose.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>The context window is everything the model can see in one request, and it has a fixed size. Real work does not. As agents take on bigger tasks, they make more tool calls, and each result stays in the context. The article says developers then got stuck with a bad choice: <b>cut the agent's transcript</b> (and lose information) or <b>let performance drop</b> as the context gets crowded.</p>
+    <p>Context management gives a third way. Only relevant data stays in the context, and valuable insights are saved outside it so they survive into the next session. The features launched with Claude Sonnet 4.5, which also has built-in <b>context awareness</b>: it keeps track of how many tokens it has left during a conversation.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: a full window</h3><ul><li>Old file reads and search results pile up.</li><li>You trim the transcript by hand, or quality drops.</li><li>Long workflows fail when the context runs out.</li><li>Each new session starts from zero.</li></ul></div>
+      <div class="good"><h3>After: a managed window</h3><ul><li>Stale tool results are cleared automatically.</li><li>The conversation flow stays intact.</li><li>In a 100-turn web search test, workflows finished and used 84% fewer tokens.</li><li>Key learnings live in memory files across sessions.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: clear the old, keep the important</h2>
+    <ol class="steps">
+      <li>
+        <h3>See the problem: tool results pile up</h3>
+        <p>An agent works in a loop: it calls a tool (read a file, run tests, search the web), gets a result, and decides what to do next. Every call and result is added to the context. After many steps, most of the context is old results the agent no longer needs.</p>
+      </li>
+      <li>
+        <h3>Context editing removes stale results</h3>
+        <p>When the context gets close to its token limit, context editing automatically clears stale tool calls and their results. It keeps the flow of the conversation, so the agent still knows what it was doing. This lets the agent run much longer without you stepping in. It also improves quality, because Claude focuses only on relevant context.</p>
+        <figure class="draw"><div class="dw"><div class="pr c2"><div class="pa"><p class="ph">Before clearing</p><div class="wi"><div class="wb"><div style="--w:20" class="n"><b>Tool use 1 and its result</b></div><div style="--w:20" class="n"><b>Tool use 2 and its result</b></div><div style="--w:20" class="n"><b>Tool use 3 and its result</b></div><div style="--w:20" class="n"><b>Tool use 4 and its result</b></div></div><p>The window is full.</p></div></div><div class="pa good"><p class="ph">After clearing</p><div class="wi"><div class="wb"><div style="--w:3" class="n off"><b>Tool uses 1 and 2, cleared</b></div><div style="--w:20" class="n"><b>Tool use 3 and its result</b></div><div style="--w:20" class="n"><b>Tool use 4 and its result</b></div><div style="--w:40" class="n hot"><b>Free space for new work</b></div></div><p>The old results are gone, the recent ones stay.</p></div></div></div></div><figcaption>Old tool results take space long after Claude has used them. Clearing the oldest ones opens the window again.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/context-management">original article on claude.com</a></cite></figcaption></figure>
+      </li>
+      <li>
+        <h3>The memory tool saves what matters</h3>
+        <p>Clearing context means forgetting, so important facts need a safe place. With the memory tool, Claude can <b>create, read, update and delete files</b> in a dedicated memory directory. This directory lives in <b>your</b> infrastructure and persists across conversations. Agents can build up a knowledge base, keep the state of a project between sessions, and look up earlier lessons without holding everything in context.</p>
+      </li>
+      <li>
+        <h3>You control the storage</h3>
+        <p>The memory tool runs fully client-side, through tool calls. Claude asks to read or write a memory file; your code does the actual work. You choose the storage backend, so you decide where the data is stored and how long it is kept.</p>
+      </li>
+      <li>
+        <h3>Use both together</h3>
+        <p>The article gives three patterns:</p>
+        <ul>
+          <li><b>Coding:</b> context editing clears old file reads and test results; memory keeps debugging insights and architecture decisions.</li>
+          <li><b>Research:</b> memory stores key findings; context editing removes old search results.</li>
+          <li><b>Data processing:</b> memory holds intermediate results; context editing clears the raw data.</li>
+        </ul>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>More context is not always better</h3><p>Old tool results waste tokens and distract the model. Removing them can raise accuracy.</p></li>
+      <li><h3>Two jobs, two tools</h3><p>Context editing forgets automatically. The memory tool remembers on purpose.</p></li>
+      <li><h3>Memory is just files</h3><p>Claude creates, reads, updates and deletes files in a memory folder that you host and control.</p></li>
+      <li><h3>The gains are measurable</h3><p>Both together: 39% better on agentic search. Editing alone: 29%. In a 100-turn test: 84% fewer tokens.</p></li>
+      <li><h3>Available widely</h3><p>Public beta on the Claude Developer Platform, Amazon Bedrock and Google Cloud's Vertex AI.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: a coding agent across two days</h2>
+    <p class="ex-intro">The article has no code, so this is an example scenario written for this note. It follows the article's coding pattern.</p>
+    <div class="code"><span class="lbl">Example scenario: day 1 (one long session)</span><pre><code>1. Agent reads many files and runs the test suite again and again.
+2. Context nears its limit -&gt; context editing clears the oldest
+   file reads and test outputs. The agent keeps working.
+3. Before it ends, the agent writes what it learned to a memory file.</code></pre></div>
+    <div class="code"><span class="lbl">Example memory file the agent might write</span><pre><code>Project: checkout service
+- Decision: store prices as integer cents, never floats
+- Bug found: wrong time zone in invoice dates (fixed in invoices.py)
+- Next step: add a test for leap-year dates</code></pre></div>
+    <div class="code"><span class="lbl">Example scenario: day 2 (a fresh session)</span><pre><code>1. Context is empty, but the agent reads its memory file first.
+2. It knows the decisions and the next step without re-reading
+   the whole codebase.</code></pre></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>The numbers from Anthropic's tests</h2>
+    <div class="chart"><h3>Memory plus context editing gave the biggest gain on agentic search</h3>
+      <div class="row"><span>Context editing alone</span><i style="--w:74%"></i><b>+29%</b></div>
+      <div class="row hl"><span>Memory tool + context editing</span><i style="--w:100%"></i><b>+39%</b></div>
+      <p class="cap">Improvement over baseline on an internal agentic search evaluation. Redrawn from numbers in the article.</p></div>
+    <p>In a separate 100-turn web search evaluation, context editing let agents complete workflows that would otherwise fail from running out of context, and it cut token use by 84%.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>If your app runs an agent with many tool calls, read the context editing docs and turn it on for one long task.</li>
+        <li>Add the memory tool and decide where its files live in your own storage.</li>
+        <li>Try the memory cookbook from the article to see a working example.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Context window</dt><dd>Everything the model can see in one request. It has a fixed token limit.</dd></div>
+        <div><dt>Tool result</dt><dd>The output a tool sends back to Claude, like a file's text or search results.</dd></div>
+        <div><dt>Context editing</dt><dd>Automatic removal of stale tool calls and results when the context nears its limit.</dd></div>
+        <div><dt>Memory tool</dt><dd>A file-based tool that lets Claude save and read notes across sessions.</dd></div>
+        <div><dt>Client-side</dt><dd>Runs in your code and your systems, not on Anthropic's servers.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="structured-outputs-on-the-claude-developer-platform.html"><small>Previous: note 5</small><b>Structured outputs for Claude</b></a><a class="next" href="eight-trends-defining-how-software-gets-built-in-2026.html"><small>Next: note 7</small><b>Eight coding trends 2026</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sessions and 1M context</title>
+<meta name="description" content="When to continue, rewind, compact, clear or use a subagent so long Claude Code sessions stay sharp.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/using-claude-code-session-management-and-1m-context.html">
+<meta property="og:title" content="Sessions and 1M context">
+<meta property="og:description" content="When to continue, rewind, compact, clear or use a subagent so long Claude Code sessions stay sharp.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/using-claude-code-session-management-and-1m-context.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="using-claude-code-session-management-and-1m-context">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 13 of 100, part 2: Claude Code every day</span>
+  <span class="tag">Claude Code</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Using Claude Code: session management and 1M context</h1>
+      <p class="lede">Claude Code can now hold <b>1 million tokens</b> of context. But a fuller window makes the model a bit less sharp. After every reply you can choose to continue, rewind, compact, clear or hand work to a subagent. <b>Picking the right one</b> shapes your results more than you might expect.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/using-claude-code-session-management-and-1m-context">Using Claude Code: session management and 1M context</a>, April 15, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>Continue</b><span>Everything stays in context.</span></li>
+        <li><b>Rewind</b><span>Keep the useful start, cut the failed attempt.</span></li>
+        <li><b>Subagent</b><span>Noisy work happens elsewhere; only the result comes back.</span></li>
+        <li><b>Compact</b><span>Claude writes a summary and keeps going.</span></li>
+        <li class="hot"><b>Clear</b><span>Fresh session with a short brief you write.</span></li>
+      </ol>
+      <figcaption>Each option carries less of the old context forward. Choose how much you still need.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>Anthropic talked with many customers while building the <code>/usage</code> command. They found people manage sessions in very different ways: one session that stays open for days, or a new session for every prompt. Almost all the difference in results comes from how you manage the <b>context window</b>: everything the model can "see" when it writes its next answer.</p>
+    <p>A bigger window lets you do longer tasks, like building a full-stack app from scratch. But more context is not free. As the window fills, older and unrelated content starts to distract the model. So the skill is not "use all 1M tokens". The skill is <b>keeping only what helps</b>.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: one long session, fixed by typing</h3><ul><li>Claude tries approach A, it fails, you type "that didn't work, try B".</li><li>Failed attempts and corrections pile up in context.</li><li>Autocompact fires at a random moment and drops details you needed.</li></ul></div>
+      <div class="good"><h3>After: you steer the context on purpose</h3><ul><li>You rewind to just after the file reads and re-prompt with what you learned.</li><li>You run <code>/compact</code> early, with a hint about what comes next.</li><li>New task: <code>/clear</code> with a short brief. Noisy search: a subagent.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: five ways to handle context after each turn</h2>
+    <ol class="steps">
+      <li>
+        <h3>Know what fills the window, and why it rots</h3>
+        <p>The context window holds the system prompt, the conversation, every tool call and its output, and every file read. In Claude Code it is one million tokens, and that is a <b>hard cutoff</b>.</p>
+        <figure class="draw"><div class="dw"><div class="wi"><p>0 tokens</p><div class="wb"><div style="--w:6" class="n"><b>System prompt</b></div><div style="--w:6" class="n"><b><code>CLAUDE.md</code></b></div><div style="--w:20" class="n"><b>The chat so far</b></div><div style="--w:26" class="n"><b>Tool calls and their output</b></div><div style="--w:20" class="n"><b>Files Claude read</b></div><div style="--w:22" class="n off"><b>Free space</b></div></div><p>1,000,000 tokens: a hard stop</p></div></div><figcaption>Everything shares one window. Only the dashed part is still free. The sizes are an example.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/using-claude-code-session-management-and-1m-context">original article on claude.com</a></cite></figcaption></figure>
+        <p><b>Context rot</b> means the model performs worse as the window grows, because its attention is spread over more tokens. Near the end, Claude Code automatically summarizes the work and continues in a new window. This is <b>compaction</b>. You can also start it yourself.</p>
+        <p class="seen"><b>In the article's picture:</b> the model is sharp at the start of the window and "rotting" near the end. At the cutoff, compaction turns everything into a short summary, and work continues in a mostly empty window. <a href="https://claude.com/resources/articles/using-claude-code-session-management-and-1m-context">See it in the article</a></p>
+      </li>
+      <li>
+        <h3>Every turn is a branching point</h3>
+        <p>When Claude finishes, you have five options. <b>Continue</b> (send another message), <b>rewind</b> (<code>/rewind</code> or Esc Esc), <b>clear</b> (<code>/clear</code>, a new session), <b>compact</b> (summarize and continue), or a <b>subagent</b> (a helper agent with its own clean context).</p>
+        <figure class="draw"><div class="dw"><div class="tb c2"><table><thead><tr><th>Your next move</th><th>What stays in context</th></tr></thead><tbody><tr><th>Fresh session</th><td>Only the brief you write</td></tr><tr><th><code>/compact</code></th><td>A summary, with some detail lost</td></tr><tr><th>Subagent</th><td>Everything, plus the subagent's result</td></tr><tr><th>Rewind</th><td>Everything before the point you go back to</td></tr><tr><th>Continue</th><td>Everything</td></tr></tbody></table></div></div><figcaption>Five ways to go on after a turn. They differ in how much of the old context comes along.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/using-claude-code-session-management-and-1m-context">original article on claude.com</a></cite></figcaption></figure>
+        <p>Rule of thumb: <b>new task, new session</b>. But for a related task, like writing docs for a feature you just built, staying is fine. A new session would have to read the same files again, which is slower and costs more.</p>
+      </li>
+      <li>
+        <h3>Rewind instead of correcting</h3>
+        <p>Double-tap Esc (or run <code>/rewind</code>) to jump back to any earlier message and prompt again. Everything after that point leaves the context.</p>
+        <figure class="draw"><div class="dw"><div class="pr c2"><div class="pa"><p class="ph">You correct Claude</p><div class="fl"><div class="n"><b>File reads</b></div><div class="ar"></div><div class="n off"><b>Attempt A fails</b></div><div class="ar"></div><div class="n off"><b>"No, try B"</b></div><div class="ar"></div><div class="n off"><b>Attempt B fails</b></div><div class="ar"></div><div class="n off"><b>"No, try C"</b></div><div class="ar"></div><div class="n"><b>Attempt C works</b></div></div></div><div class="pa good"><p class="ph">You rewind</p><div class="fl"><div class="n"><b>File reads</b></div><div class="ar"></div><div class="n hot"><b>"Use C. A and B do not work, because..."</b></div><div class="ar"></div><div class="n"><b>Attempt C works</b></div></div></div></div></div><figcaption>Both end with a working fix. When you correct, four useless steps stay in context. When you rewind (press Esc twice), they are cut away.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/using-claude-code-session-management-and-1m-context">original article on claude.com</a></cite></figcaption></figure>
+        <p>You can also ask Claude to "summarize from here" before rewinding. It writes a handoff message, like a note from its future self that already tried something and failed.</p>
+      </li>
+      <li>
+        <h3>Compact or clear: two ways to shrink a long session</h3>
+        <p><code>/compact</code> asks Claude to summarize the conversation and replaces the history with that summary. It is <b>lossy</b> (some detail is lost), but it is no work for you. You can steer it with instructions.</p>
+        <p><code>/clear</code> starts clean. You write the brief yourself: the goal, the limits, the files that matter, what you ruled out. More work, but you decide exactly what carries forward.</p>
+        <figure class="draw"><div class="dw"><div class="tb c3"><table><thead><tr><th></th><th><code>/compact</code></th><th><code>/clear</code> and a brief</th></tr></thead><tbody><tr><th>Who writes the summary</th><td>Claude</td><td>You</td></tr><tr><th>Your effort</th><td>Almost none</td><td>A few minutes</td></tr><tr><th>What you risk</th><td>A lost detail</td><td>Nothing you wrote down</td></tr><tr><th>Best when</th><td>You are in the middle of a task</td><td>The next step must be right</td></tr></tbody></table></div></div><figcaption>Compact is fast and a bit fuzzy. A fresh session with your own brief is slower and exact.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/using-claude-code-session-management-and-1m-context">original article on claude.com</a></cite></figcaption></figure>
+        <p><b>Why autocompact goes wrong:</b> it fails when the model cannot guess where your work goes next. After a long debugging session, the summary may drop "that other warning in bar.ts" you wanted to fix next. And because of context rot, the model is at its least sharp when it compacts. With 1M tokens you have time to compact early, with a hint.</p>
+      </li>
+      <li>
+        <h3>Use a subagent for noisy work</h3>
+        <p>A subagent gets its own fresh context window. It can read many files and search a lot, then send back only a short report. The test Anthropic uses: <b>will I need this tool output again, or just the conclusion?</b></p>
+        <figure class="draw"><div class="dw"><div class="fl"><div class="n hot"><b>Main session</b><span>Asks: how does login work?</span></div><div class="ar"><em>one question</em></div><div class="bx"><div class="bt"><b>Subagent, in its own window</b></div><div class="bi c3"><div class="n off"><b>20 file reads</b></div><div class="n off"><b>12 searches</b></div><div class="n off"><b>3 dead ends</b></div></div></div><div class="ar"><em>one line</em></div><div class="n hot"><b>Main session</b><span>Gets: uses JWT, middleware in <code>auth.ts:40</code></span></div></div></div><figcaption>The messy search stays in the subagent's window. Only the answer comes back.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/using-claude-code-session-management-and-1m-context">original article on claude.com</a></cite></figcaption></figure>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>More context is not always better</h3><p>Context rot makes the model less sharp as the window fills. Keep only what helps.</p></li>
+      <li><h3>Rewind beats "no, try again"</h3><p>Cut the failed attempt and re-prompt with what you learned.</p></li>
+      <li><h3>Compact early, with a hint</h3><p>Do not wait for autocompact. Tell Claude what to keep and what to drop.</p></li>
+      <li><h3>New task, new session</h3><p>Use <code>/clear</code> and write a short brief of what matters.</p></li>
+      <li><h3>Only the conclusion? Use a subagent</h3><p>Searches, checks and doc writing can happen in a separate context.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: prompts and commands from the article</h2>
+    <p class="ex-intro">Copy these and change the details to fit your own project.</p>
+    <div class="code"><span class="lbl">After a rewind: re-prompt with what you learned</span><pre><code>Don't use approach A, the foo module doesn't expose that—go straight to B.</code></pre></div>
+    <div class="code"><span class="lbl">Steer a compact</span><pre><code>/compact focus on the auth refactor, drop the test debugging</code></pre></div>
+    <div class="code"><span class="lbl">A brief to paste after /clear</span><pre><code>We're refactoring the auth middleware, the constraint is X,
+the files that matter are A and B, we've ruled out approach Y.</code></pre></div>
+    <div class="code"><span class="lbl">Ask for a subagent explicitly</span><pre><code>Spin up a subagent to verify the result of this work based on the following spec file
+
+Spin off a subagent to read through this other codebase and summarize how it implemented
+the auth flow, then implement it yourself in the same way
+
+Spin off a subagent to write the docs on this feature based on my git changes</code></pre></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Which one should I use?</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Situation</th><th>Reach for</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td>Same task, context still useful</td><td>Continue</td><td>Everything in the window still matters; do not pay to rebuild it.</td></tr>
+        <tr><td>Claude went down a wrong path</td><td>Rewind (Esc Esc)</td><td>Keep the useful file reads, drop the failed attempt, re-prompt with what you learned.</td></tr>
+        <tr><td>Mid-task, but full of old debugging or exploration</td><td><code>/compact &lt;hint&gt;</code></td><td>Low effort; Claude decides what mattered. Steer it if needed.</td></tr>
+        <tr><td>Starting a truly new task</td><td><code>/clear</code></td><td>Zero rot; you control exactly what carries forward.</td></tr>
+        <tr><td>Next step makes lots of output you only need the conclusion of</td><td>Subagent</td><td>Tool noise stays in the child's context; only the result comes back.</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>Next time Claude takes a wrong path, press Esc Esc instead of typing a correction.</li>
+        <li>In a long session, run <code>/compact</code> yourself with a hint about your next step, before autocompact does it.</li>
+        <li>When you switch to a new feature in your app, run <code>/clear</code> and paste a three-line brief.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Context window</dt><dd>Everything the model can see at once: prompt, chat, tool outputs, files.</dd></div>
+        <div><dt>Token</dt><dd>A small piece of text, about part of a word. Context size is counted in tokens.</dd></div>
+        <div><dt>Context rot</dt><dd>The model gets less sharp as the window fills with more and older content.</dd></div>
+        <div><dt>Compaction</dt><dd>Replacing the history with a summary so work can continue. Lossy.</dd></div>
+        <div><dt>Subagent</dt><dd>A helper agent with its own fresh context that returns only its result.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="claude-model-and-effort-level-in-claude-code.html"><small>Previous: note 12</small><b>Model versus effort level</b></a><a class="next" href="maximizing-the-value-of-your-claude-code-sessions.html"><small>Next: note 14</small><b>Efficient Claude Code sessions</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

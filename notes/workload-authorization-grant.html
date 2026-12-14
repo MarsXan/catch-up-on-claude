@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Workload Authorization Grant</title>
+<meta name="description" content="Learn how WAG gives each agent its own short-lived credential, replacing shared API keys with traceable, scoped access.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/workload-authorization-grant.html">
+<meta property="og:title" content="Workload Authorization Grant">
+<meta property="og:description" content="Learn how WAG gives each agent its own short-lived credential, replacing shared API keys with traceable, scoped access.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/workload-authorization-grant.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="workload-authorization-grant">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 76 of 100, part 8: Security</span>
+  <span class="tag">Security &amp; safety</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Workload Authorization Grant: an open standard for secure agent access</h1>
+      <p class="lede">Workload Authorization Grant (WAG) is an open standard, built on OAuth, for how AI agents sign in to tools and systems. Each agent gets <b>its own short-lived credential</b> instead of a shared API key. Systems can then see <b>which agent</b> is calling and give it <b>only the access it needs</b>. Anthropic co-wrote it, and it is in beta in Claude Tag and Claude Managed Agents.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/workload-authorization-grant">Workload Authorization Grant: an open standard for secure agent access</a>, December 8, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>Platform issues a WAG</b><span>Claude Tag or Claude Managed Agents signs a short-lived credential for one agent.</span></li>
+        <li><b>Agent presents it</b><span>It sends the WAG to the system's authorization server.</span></li>
+        <li class="hot"><b>Server checks the source</b><span>It confirms the WAG came from a trusted platform.</span></li>
+        <li><b>Agent gets a scoped token</b><span>It calls the MCP server or API with access limited to its own permissions.</span></li>
+      </ol>
+      <figcaption>No shared keys: every request ties back to one agent, and you can cut off one agent without touching the others.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>Most sign-in systems today assume <b>a person</b> is behind every request. That works when an agent acts for one person: it can use that person's sign-in. But many agents now work for a whole team or company. Then they usually share one <b>API key</b> (a secret string that unlocks a system) or a <b>service account</b> (a shared login for software, not a person).</p>
+    <p>When a credential is not tied to one agent, three things go wrong. The system cannot tell which agent is calling. Agents often get more access than they need. And to cut off one agent, you have to replace the key for all of them. WAG fixes this by giving every agent its own identity, so a company can trace it and control it.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: a shared API key or service account</h3><ul><li>The system sees one key and cannot tell the agents apart.</li><li>Every agent gets the same access, often more than it needs.</li><li>Revoking one agent means replacing the key for all of them.</li></ul></div>
+      <div class="good"><h3>After: one WAG per agent</h3><ul><li>Each agent can be traced across systems.</li><li>Each agent gets only the access it requires.</li><li>With no shared key, you revoke one agent without affecting other deployments.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: from platform to system</h2>
+    <ol class="steps">
+      <li>
+        <h3>Set up trust once</h3>
+        <p>The system's <b>authorization server</b> (the part that checks credentials and hands out access) is told to trust the agent platform's signing keys. This server can be the system's own, or a company <b>identity provider</b> (IdP). You do this one time, not per agent.</p>
+      </li>
+      <li>
+        <h3>The platform gives each agent its own WAG</h3>
+        <p>The agent platform, such as Claude Tag or Claude Managed Agents, signs a short-lived credential for each agent. In Claude Managed Agents they come from a <b>credential vault</b>. An agent that runs for a long time can then use an MCP server, and no API key is saved anywhere.</p>
+      </li>
+      <li>
+        <h3>The agent trades its WAG for an access token</h3>
+        <p>The agent presents its WAG to the authorization server. The server checks that it came from a trusted platform and returns an <b>access token</b>. The token is scoped: it only allows what this agent is permitted to do.</p>
+        <figure class="draw"><div class="dw"><div class="fl"><div class="n"><b>The platform signs a grant</b><span>A short-lived pass for this agent</span></div><div class="ar"></div><div class="n"><b>The agent shows it to the sign-in server</b></div><div class="ar"></div><div class="n hot"><b>It gets an access token</b></div><div class="ar"></div><div class="n"><b>It calls the system</b><span>An MCP server or an API</span></div></div></div><figcaption>Set up the trust between platform and sign-in server once. After that, no key is stored or shared anywhere.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/workload-authorization-grant">original article on claude.com</a></cite></figcaption></figure>
+      </li>
+      <li>
+        <h3>The agent calls the system with the token</h3>
+        <p>The agent calls the MCP server or API with its token. Every request is tied to a specific agent, so the system's logs show exactly who did what.</p>
+      </li>
+      <li>
+        <h3>Admins choose who can reach what</h3>
+        <p>In Claude Tag, admins use <b>federated agent access</b> to choose which Slack channels can reach a system. An identity provider in the middle means an MCP server only needs to trust the company's IdP, not every agent platform separately.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>One agent, one credential</h3><p>WAG gives each agent its own short-lived credential from its platform. There are no shared keys.</p></li>
+      <li><h3>Scoped and traceable</h3><p>Access is limited to the agent's permissions, and every request can be traced back to one agent.</p></li>
+      <li><h3>Three kinds of adopters</h3><p>Agent platforms issue WAGs, MCP servers accept them, and identity providers sit in between.</p></li>
+      <li><h3>Open and built on OAuth</h3><p>It is an IETF draft co-written by engineers from Anthropic, Defakto, Okta, OpenAI and Ping Identity. It builds on OAuth, which most apps already use.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: who uses WAG today</h2>
+    <p class="ex-intro">The article names real adopters. Here is the flow from the diagram as text, then how two companies use it.</p>
+    <div class="code"><span class="lbl">The WAG flow, step by step (from the article's diagram)</span><pre><code>Set up once:  auth server trusts the agent platform's keys
+Platform  -&gt; Agent:        issues a WAG (signed, short-lived)
+Agent     -&gt; Auth server:  presents the WAG
+Auth server -&gt; Agent:      returns an access token (scoped)
+Agent     -&gt; System:       calls the MCP server or API with the token</code></pre></div>
+    <h3>Datadog: an MCP server that accepts WAGs</h3>
+    <p>Datadog and PostHog support WAG in their MCP servers. Datadog also uses it itself: its agents run on Claude Managed Agents and sign in to the Datadog MCP server with WAG.</p>
+    <h3>CVS Health: agents across a big company</h3>
+    <p>CVS Health uses WAG to connect agents built on Claude Managed Agents to its internal MCP servers. It added this setup to its supported reference architecture (the approved design every team follows). Now teams across the company can build agents without an administrator setting each one up by hand.</p>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Who does what, and where it is available</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Role</th><th>What it does with WAG</th><th>Named in the article</th></tr></thead>
+      <tbody>
+        <tr><td>Agent platform</td><td>Issues WAGs to its agents</td><td>Claude Tag (public beta), Claude Managed Agents (private beta, hosted and self-hosted)</td></tr>
+        <tr><td>MCP server</td><td>Accepts WAGs, so each request is tied to one agent</td><td>Datadog, PostHog</td></tr>
+        <tr><td>Identity provider</td><td>Sits between agents and servers, so a server trusts one IdP</td><td>Defakto (supports it today), Okta (building support)</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>List every place where your agents use a shared API key or service account. Those are the weak spots WAG is meant to fix.</li>
+        <li>If you run an MCP server, read the Managed Agents docs on how to accept WAGs, or the MCP protocol extension for any agent platform.</li>
+        <li>Using Claude Managed Agents? Request access to the private beta through the form linked in the article.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>OAuth</dt><dd>The standard most apps use to grant one app access to another.</dd></div>
+        <div><dt>Credential</dt><dd>Proof that lets a caller in, like a key, a password or a signed token.</dd></div>
+        <div><dt>Access token</dt><dd>A short-lived pass the authorization server gives out. It says what the caller may do.</dd></div>
+        <div><dt>Identity provider (IdP)</dt><dd>A service that proves who or what is calling. Okta is one example.</dd></div>
+        <div><dt>IETF draft</dt><dd>A proposed internet standard, published for review before it becomes final.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="enterprise-guide-to-securing-coding-agents.html"><small>Previous: note 75</small><b>Securing coding agents</b></a><a class="next" href="the-founders-playbook.html"><small>Next: note 77</small><b>AI-native startup playbook</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Memory for Managed Agents</title>
+<meta name="description" content="How Managed Agents store memory as files you control, share across agents, audit and roll back.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/claude-managed-agents-memory.html">
+<meta property="og:title" content="Memory for Managed Agents">
+<meta property="og:description" content="How Managed Agents store memory as files you control, share across agents, audit and roll back.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/claude-managed-agents-memory.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="claude-managed-agents-memory">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 61 of 100, part 7: Running agents in production</span>
+  <span class="tag">Claude Platform &amp; API</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Built-in memory for Claude Managed Agents</h1>
+      <p class="lede">Claude Managed Agents are agents that Anthropic runs in the cloud for you. Now they have <b>built-in memory</b>: an agent can save what it learns in one session and use it in the next. The memories are <b>plain files</b>, so you can read, export, edit and undo them. It is in <b>public beta</b>.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/claude-managed-agents-memory">Built-in memory for Claude Managed Agents</a>, April 23, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>Agent works a session</b><span>It uses bash and code, as it always does.</span></li>
+        <li class="hot"><b>It writes memory files</b><span>The memory store is mounted as a folder, so notes are saved as files.</span></li>
+        <li><b>Next session reads them</b><span>The agent starts with the lessons it already learned.</span></li>
+        <li><b>You stay in control</b><span>Every change is logged. You can roll back or redact.</span></li>
+      </ol>
+      <figcaption>Memory is just files, so the agent uses tools it already knows and you can see everything it keeps.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>A normal agent forgets everything when a session ends. If it learned a useful fact, or a human corrected it in the middle of a conversation, that lesson is gone next time. Teams worked around this by <b>updating prompts and skills by hand</b>, or by building their own memory system (storage, search, retrieval). That is extra infrastructure to build and maintain.</p>
+    <p>Built-in memory moves this job into the platform. The agent keeps its own notes between sessions. Several agents can share notes. And because the notes are files with a full change history, you can check what the agent "knows" and fix it when it is wrong.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: every session starts from zero</h3><ul><li>The agent makes the same mistake again.</li><li>A person explains the same correction again.</li><li>Developers copy lessons into prompts by hand, or build custom retrieval.</li></ul></div>
+      <div class="good"><h3>After: the agent learns across sessions</h3><ul><li>It saves insights and corrections as memory files.</li><li>The next session reads them first.</li><li>Rakuten reports 97% fewer first-pass errors; Wisedocs reports 30% faster verification.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: memory as a shared, tracked folder</h2>
+    <ol class="steps">
+      <li>
+        <h3>Memory is mounted as a filesystem</h3>
+        <p>Anthropic found that agents use memory best when it builds on tools they already use. Claude is already good with <b>bash and code execution</b>. So the memory store appears as a folder of files. The agent reads and writes notes there like any other files.</p>
+        <p>The article says the latest models, used this way, save more complete and better organized memories, and are more careful about what is worth remembering for a task.</p>
+        <p class="seen"><b>In the article's picture:</b> the Claude Console page for a memory store called "Scout Memory", used by an inbox agent. On the left is a normal folder tree (notes, email drafts, tasks). On the right, the file <code>user_preferences.md</code> holds plain-text rules the agent learned, like "Never auto-send drafts; always ask before sending". You can edit or delete any file. <a href="https://claude.com/resources/articles/claude-managed-agents-memory">See it in the article</a></p>
+      </li>
+      <li>
+        <h3>Stores are shared, with different access levels</h3>
+        <p>A <b>memory store</b> is one set of memory files. One store can serve many agents, and each agent can have a different <b>scope</b> (what it is allowed to do). For example:</p>
+        <ul><li>an org-wide store that agents can only <b>read</b>;</li><li>per-user stores that agents can <b>read and write</b>.</li></ul>
+        <p>Many agents can work on the same store at the same time without overwriting each other.</p>
+      </li>
+      <li>
+        <h3>Every change is logged</h3>
+        <p>An <b>audit log</b> records each change, so you can tell which agent and which session wrote a memory. You can <b>roll back</b> to an earlier version, or <b>redact</b> (remove) content from history. Updates also appear in the Claude Console as session events, so you can trace what an agent learned and where it came from.</p>
+      </li>
+      <li>
+        <h3>You manage it from the API or the Console</h3>
+        <p>Memories are files you can export and manage through the API. To start, open the memory stores page in the Claude Console, or use the new CLI to deploy a first agent with memory.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>Memory = files</h3><p>The agent reads and writes notes with bash and code. Nothing magic or hidden.</p></li>
+      <li><h3>Scopes keep it safe</h3><p>Shared rules can be read-only. Personal notes can be read and write.</p></li>
+      <li><h3>You can always undo</h3><p>The audit log shows the source of each memory. Roll back or redact when something is wrong.</p></li>
+      <li><h3>It replaces custom memory code</h3><p>Teams stopped building their own retrieval and memory infrastructure and focused on their product.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: what teams built with memory</h2>
+    <p class="ex-intro">These are the four customer stories from the article. Each shows a technique you can copy.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Team</th><th>What memory does</th><th>Result reported</th></tr></thead>
+      <tbody>
+        <tr><td>Netflix</td><td>Agents carry insights that took many turns to find, plus human corrections from mid-conversation, to the next session.</td><td>No more updating prompts and skills by hand</td></tr>
+        <tr><td>Rakuten</td><td>Long-running task agents learn from every session so they do not repeat past mistakes, inside workspace-scoped, observable limits.</td><td>97% fewer first-pass errors, 27% lower cost, 34% lower latency</td></tr>
+        <tr><td>Wisedocs</td><td>A document verification pipeline remembers recurring document issues, including ones the team had not thought of.</td><td>Verification 30% faster</td></tr>
+        <tr><td>Ando</td><td>A workplace messaging platform captures how each organization works.</td><td>No memory infrastructure to build</td></tr>
+      </tbody>
+    </table></div>
+    <div class="code"><span class="lbl">Example memory file (shortened from the article's screenshot)</span><pre><code># User preferences
+
+- Prefers concise replies; bullet points over paragraphs
+- Timezone: America/Los_Angeles
+- Never auto-send drafts; always ask before sending
+- Daily inbox digest at 8:00am</code></pre></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>The numbers teams reported</h2>
+    <div class="chart"><h3>Memory cut Rakuten's first-pass errors by 97%</h3>
+      <div class="row hl"><span>Rakuten: fewer first-pass errors</span><i style="--w:100%"></i><b>97%</b></div>
+      <div class="row"><span>Rakuten: lower latency</span><i style="--w:35%"></i><b>34%</b></div>
+      <div class="row"><span>Wisedocs: faster verification</span><i style="--w:31%"></i><b>30%</b></div>
+      <div class="row"><span>Rakuten: lower cost</span><i style="--w:28%"></i><b>27%</b></div>
+      <p class="cap">Redrawn from numbers in the article.</p></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>If you run agents on Managed Agents, open the memory stores page in the Claude Console (or use the new CLI) and give one agent memory.</li>
+        <li>Plan your scopes: shared rules for all users as read-only, notes per user as read and write.</li>
+        <li>After a few sessions, open the memory files and the audit log. Redact or roll back anything wrong.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Managed Agents</dt><dd>A Claude Platform service that hosts and runs your agents in the cloud.</dd></div>
+        <div><dt>Memory store</dt><dd>A folder of memory files that one or more agents can share.</dd></div>
+        <div><dt>Scope</dt><dd>What an agent may do with a store: read only, or read and write.</dd></div>
+        <div><dt>Audit log</dt><dd>A record of every memory change, with the agent and session that made it.</dd></div>
+        <div><dt>Redact</dt><dd>Remove content from the history so it is no longer kept.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="building-with-claude-managed-agents.html"><small>Previous: note 60</small><b>Why Managed Agents</b></a><a class="next" href="whats-new-in-claude-managed-agents.html"><small>Next: note 62</small><b>Schedules and vaults</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

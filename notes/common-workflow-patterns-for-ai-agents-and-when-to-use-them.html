@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Three agent workflow patterns</title>
+<meta name="description" content="Learn the sequential, parallel and evaluator-optimizer patterns, their tradeoffs, and why to start with the simplest one.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/common-workflow-patterns-for-ai-agents-and-when-to-use-them.html">
+<meta property="og:title" content="Three agent workflow patterns">
+<meta property="og:description" content="Learn the sequential, parallel and evaluator-optimizer patterns, their tradeoffs, and why to start with the simplest one.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/common-workflow-patterns-for-ai-agents-and-when-to-use-them.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="common-workflow-patterns-for-ai-agents-and-when-to-use-them">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 43 of 100, part 5: Building your own agents</span>
+  <span class="tag">Building agents</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Common workflow patterns for AI agents, and when to use them</h1>
+      <p class="lede">An agent makes its own decisions. A workflow gives those decisions <b>a planned shape</b>. After working with dozens of teams, Anthropic sees three patterns cover most production cases: <b>sequential, parallel and evaluator-optimizer</b>. Each one costs you something, so the advice is to <b>start with the simplest one that works</b>.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/common-workflow-patterns-for-ai-agents-and-when-to-use-them">Common workflow patterns for AI agents—and when to use them</a>, March 5, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li class="hot"><b>One agent first</b><span>Put all steps in one prompt. If the result is good enough, stop here.</span></li>
+        <li><b>Sequential</b><span>Agents work in a fixed order. Step B needs step A's output.</span></li>
+        <li><b>Parallel</b><span>Independent tasks run at the same time, then the results are merged.</span></li>
+        <li><b>Evaluator-optimizer</b><span>One agent writes, another checks, and the writer improves.</span></li>
+      </ol>
+      <figcaption>Move to the next pattern only when you can show the simpler one is not enough.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>A fully autonomous agent decides everything: which tools to use, in what order, and when to stop. That is flexible, but hard to predict. A workflow adds structure. It fixes the overall flow, sets checkpoints, and draws boundaries. Inside each step, the agent can still reason and use tools.</p>
+    <p>The article compares it to an assembly line. Each worker makes decisions at their own station, but the line itself is designed ahead of time. The catch: <b>picking the wrong pattern costs you in latency (waiting time), tokens or reliability</b>. So the real skill is matching the pattern to the problem.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: build the fancy setup first</h3><p>You split the job into many agents because you can. Now you wait for each hand-off, pay for extra API calls, and run review loops that never end. You also have no way to tell if all this helped.</p></div>
+      <div class="good"><h3>After: one agent, then fix the weak spot</h3><p>You try the task as one agent call first and keep it as a baseline. If it falls short, you look at <b>where</b> it fails. That tells you which pattern to add. Because the patterns are modular, you can add more later without a rewrite.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: the three patterns and how to choose</h2>
+    <ol class="steps">
+      <li>
+        <h3>Sequential: one step after another</h3>
+        <p>Each agent takes an input, does its work, makes tool calls if needed, and passes the result to the next agent. You trade some speed for accuracy, because each agent focuses on one subtask instead of everything at once.</p>
+        <figure class="draw"><div class="dw"><div class="fl h"><div class="n"><b>Request</b></div><div class="ar"></div><div class="n"><b>Agent 1</b></div><div class="ar"></div><div class="n"><b>Agent 2</b></div><div class="ar"></div><div class="n"><b>Agent 3</b></div><div class="ar"></div><div class="n"><b>Result</b></div></div></div><figcaption>Sequential. Use it when each step needs the one before. It is simple, but it is only as fast as all the steps together.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/common-workflow-patterns-for-ai-agents-and-when-to-use-them">original article on claude.com</a></cite></figcaption></figure>
+        <p><b>Good for:</b> generating marketing copy, then translating it; extracting data, validating it against a schema, then loading it into a database; content moderation (extract, classify, apply rules, route). <b>Avoid</b> it when one agent can do the whole job. Tip: first put all the steps inside one prompt. Split only if that is not reliable.</p>
+      </li>
+      <li>
+        <h3>Parallel: many agents at once</h3>
+        <p>Independent tasks go to several agents that run at the same time. Then you merge their outputs. This is the <b>fan-out / fan-in</b> idea from distributed systems. The agents do not hand work to each other. A bonus: different engineers can own and improve different agents without getting in each other's way.</p>
+        <figure class="draw"><div class="dw"><div class="fan k2 m"><div class="n"><b>Agent 1</b><span>Splits the work</span></div><div class="ks"><div class="k"><div class="n"><b>Agent 2</b></div><i></i><i></i></div><div class="k"><div class="n"><b>Agent 3</b></div><i></i><i></i></div></div><div class="n hot"><b>Agent 4</b><span>Puts the parts together</span></div></div></div><figcaption>Parallel. Use it when the parts do not need each other. Plan the last box first: joining results is the hard part.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/common-workflow-patterns-for-ai-agents-and-when-to-use-them">original article on claude.com</a></cite></figcaption></figure>
+        <p><b>Good for:</b> code review where each agent checks a different vulnerability category; document analysis (themes, sentiment and fact-checking at once); voting, where several agents judge the same content. <b>Avoid</b> it when agents must build on each other's work, or when you have no rule for conflicting answers. Tip: decide the <b>aggregation strategy</b> before you build: majority vote, average confidence, or trust the most specialized agent.</p>
+      </li>
+      <li>
+        <h3>Evaluator-optimizer: write, check, improve</h3>
+        <p>Two agents work in a cycle. A generator produces content. An evaluator checks it against clear criteria and gives feedback. The generator revises. This repeats until the output meets your quality bar or reaches a maximum number of rounds. The key idea: writing and judging are different tasks, so each agent can specialize.</p>
+        <figure class="draw"><div class="dw"><div class="fl h"><div class="n"><b>Request</b></div><div class="ar"></div><div class="lp h"><div class="fl h"><div class="n"><b>Agent 1</b><span>Writes</span></div><div class="ar"></div><div class="n hot"><b>Agent 2</b><span>Judges</span></div></div><div class="bk"><em>Not good enough yet</em></div></div><div class="ar"></div><div class="n"><b>Result</b></div></div></div><figcaption>Evaluator and optimizer. Use it when you can say clearly what good looks like. Set a limit on the rounds.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/common-workflow-patterns-for-ai-agents-and-when-to-use-them">original article on claude.com</a></cite></figcaption></figure>
+        <p><b>Good for:</b> API docs checked against the codebase, customer emails checked for tone and policy, SQL queries checked for efficiency and security. <b>Avoid</b> it when the first draft is already good, for real-time answers, for simple classification, or when a deterministic tool like a linter can do the check.</p>
+      </li>
+      <li>
+        <h3>Choose with four questions</h3>
+        <ul>
+          <li>Can a single agent do this well? Then use no workflow at all.</li>
+          <li>Does each step need the previous result? Use sequential.</li>
+          <li>Are the subtasks independent, and would speed help? Consider parallel.</li>
+          <li>Does quality improve meaningfully with rounds of feedback? Consider evaluator-optimizer.</li>
+        </ul>
+        <p>Then plan for failure (fallbacks and retries for each step), check your latency and cost limits, and measure against the single-agent baseline.</p>
+      </li>
+      <li>
+        <h3>Combine only when it pays</h3>
+        <p>Patterns can be nested. A sequential chain can run a parallel step in the middle. An evaluator-optimizer loop can use several evaluators in parallel, each checking one quality. But add parallel work only when running at once clearly helps, and add a loop only when you can measure the gain.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>Workflows shape autonomy</h3><p>The flow is planned; each step still uses the agent's reasoning and tools.</p></li>
+      <li><h3>Sequential: accuracy for latency</h3><p>Each step waits for the last one, but a focused agent can be more accurate.</p></li>
+      <li><h3>Parallel: speed for cost</h3><p>More API calls at once. Plan how to merge results before you build it.</p></li>
+      <li><h3>Evaluator-optimizer: quality for tokens</h3><p>Always set a quality threshold and a maximum number of rounds, or quality stops rising while the bill keeps growing.</p></li>
+      <li><h3>Baseline first</h3><p>Run the task as one agent and measure it, so you know whether a workflow really helps.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: picking a pattern for three real jobs</h2>
+    <p class="ex-intro">These scenarios use the article's own example jobs. The step lists and limits are an illustration of how you could set them up.</p>
+    <div class="code"><span class="lbl">Example scenario: sequential data import</span><pre><code>Agent 1: extract data from the uploaded documents
+Agent 2: validate it against the schema
+Agent 3: load it into the database
+Why sequential: each step needs the output of the step before.</code></pre></div>
+    <div class="code"><span class="lbl">Example scenario: parallel code review</span><pre><code>Fan out:  agent A checks injection flaws
+          agent B checks authentication issues
+          agent C checks sensitive data exposure
+Fan in:   merge the findings; on conflicts, trust the most
+          specialized agent (decided before building)</code></pre></div>
+    <div class="code"><span class="lbl">Example scenario: evaluator-optimizer for SQL</span><pre><code>1. Generator: write the SQL query for the report.
+2. Evaluator: check it for efficiency and security issues.
+   Reply "pass" or list what to fix.
+3. Generator: apply the fixes.
+4. Stop at "pass" or after a set maximum number of rounds.</code></pre></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>The three patterns side by side</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Pattern</th><th>Problem it solves</th><th>When to use</th><th>Tradeoff</th><th>Benefit</th></tr></thead>
+      <tbody>
+        <tr><td>Sequential</td><td>Step B needs step A's output</td><td>Multi-stage processes, data pipelines, draft-review-polish cycles</td><td>Adds latency: each step waits</td><td>Better accuracy, each agent focuses on one thing</td></tr>
+        <tr><td>Parallel</td><td>Tasks are independent, but one at a time is slow</td><td>Evaluations across several dimensions, code review, document analysis</td><td>Costs more (concurrent API calls), needs an aggregation strategy</td><td>Faster, and clean separation of concerns across teams</td></tr>
+        <tr><td>Evaluator-optimizer</td><td>First-draft quality is not good enough</td><td>Technical docs, customer communications, code against specific standards</td><td>Multiplies token use and adds iteration time</td><td>Better output through structured feedback loops</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>Pick one multi-step AI job in your app. Run all steps as one prompt to one agent, and save the result as your baseline.</li>
+        <li>If it fails, find the exact step that fails. Split into a sequential chain only at that point.</li>
+        <li>Before adding an evaluator loop, check if a linter, a test or a schema check can do the job for free.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Workflow</dt><dd>A planned flow of steps that agents follow, with checkpoints and limits.</dd></div>
+        <div><dt>Latency</dt><dd>How long you wait for the final answer.</dd></div>
+        <div><dt>Fan-out / fan-in</dt><dd>Send work to many agents at once, then collect and merge the results.</dd></div>
+        <div><dt>Aggregation strategy</dt><dd>Your rule for merging results, like majority vote or average confidence.</dd></div>
+        <div><dt>Deterministic tool</dt><dd>A program that gives the same answer every time, like a linter.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="building-agents-with-the-claude-agent-sdk.html"><small>Previous: note 42</small><b>Claude Agent SDK basics</b></a><a class="next" href="harnessing-claudes-intelligence.html"><small>Next: note 44</small><b>Agent harness design</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

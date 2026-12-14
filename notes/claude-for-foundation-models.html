@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Claude in Apple apps</title>
+<meta name="description" content="Use Apple&#x27;s on-device models for quick tasks and hand harder requests to Claude through a new Swift package.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/claude-for-foundation-models.html">
+<meta property="og:title" content="Claude in Apple apps">
+<meta property="og:description" content="Use Apple&#x27;s on-device models for quick tasks and hand harder requests to Claude through a new Swift package.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/claude-for-foundation-models.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="claude-for-foundation-models">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 98 of 100, part 10: Events and extras</span>
+  <span class="tag">Claude Platform &amp; API</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Building intelligent apps for Apple platforms with Claude in the Foundation Models framework</h1>
+      <p class="lede">Apple's Foundation Models framework lets Swift apps use models that run on the device. A new Swift package lets that same framework <b>call Claude</b> when a request needs more, like multi-step reasoning. Your app uses the <b>right model for each step</b>, and the user sees one smooth experience.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/claude-for-foundation-models">Building intelligent apps for Apple platforms with Claude in the Foundation Models framework</a>, June 8, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>On-device first</b><span>Apple's local model handles fast tasks like summarizing or extracting.</span></li>
+        <li><b>Typed output</b><span><code>@Generable</code> turns the result into typed Swift values, not raw text.</span></li>
+        <li class="hot"><b>Hand off to Claude</b><span>Harder requests go to Claude: reasoning, code, web search, data analysis.</span></li>
+        <li><b>Stream back</b><span>Claude's answer streams into the same SwiftUI view.</span></li>
+      </ol>
+      <figcaption>The small local model does the quick steps and Claude does the hard ones, inside one session.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>Apple's framework is easy to use. With <b>guided generation</b>, a model can return typed Swift values in as few as three lines of code. Apps already use the on-device models for features like personalized journaling prompts, contract summaries, or explaining a concept at a student's level. These local models are fast and run on the device itself.</p>
+    <p>Some requests need more: multi-step reasoning, code generation, current information from the web, or running code to analyze data. Now the app can hand those requests to Claude <b>through the same Apple framework</b>, with only a few added lines of code.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: one small model for every step</h3><p>A study app defines a term on-device. Then the student asks "why does this matter for everything else we've covered?" Without a hand-off, that deeper question stays with the on-device model, which is meant for fast, local tasks.</p></div>
+      <div class="good"><h3>After: the right model for each step</h3><p>The definition still comes from the device. For the follow-up, the app hands its typed result to Claude and streams the answer back into the same screen. The student sees one app.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: adding Claude to a Foundation Models session</h2>
+    <ol class="steps">
+      <li>
+        <h3>Keep using the on-device model for quick work</h3>
+        <p>You mark a Swift type with <code>@Generable</code>, and the on-device model fills it in. This is guided generation: the model must return data in your type's shape, so you get clean values instead of free text. Good for summaries and extraction.</p>
+      </li>
+      <li>
+        <h3>Add the package and create a Claude model</h3>
+        <p>Add the Swift package to your project and sign in with an <b>Anthropic API key</b>. Then create a <code>ClaudeLanguageModel</code> with a model name and your key.</p>
+        <p class="seen"><b>In the article's picture:</b> the green lines are the only new code. One import, one <code>ClaudeLanguageModel</code> (here <code>.sonnet46</code> with an API key), and <code>model: claude</code> in the session. The rest is normal Foundation Models code. <a href="https://claude.com/resources/articles/claude-for-foundation-models">See it in the article</a></p>
+      </li>
+      <li>
+        <h3>Pass Claude to the same session</h3>
+        <p>A <code>LanguageModelSession</code> is the object you send prompts to. Give it <code>model: claude</code> and it talks to Claude instead of the device model. Your instructions and <code>respond(to:)</code> calls stay the same.</p>
+        <p class="seen"><b>In the article's picture:</b> left, the on-device session writes "a short prompt for today's entry". Right, the same session with Claude added answers a harder question: "What themes connect my entries from this spring?" <a href="https://claude.com/resources/articles/claude-for-foundation-models">See it in the article</a></p>
+      </li>
+      <li>
+        <h3>Hand off clean, typed inputs</h3>
+        <p>Because the on-device pass returns typed Swift values, you reach the Claude call with <b>clean inputs instead of raw user text</b>. Claude can then reason over several steps, write code, search the web for current information, or run code to analyze data.</p>
+      </li>
+      <li>
+        <h3>Stream the answer back into your view</h3>
+        <p>The package handles <b>streaming</b> (showing the answer as it arrives), tool calls and structured responses, and sends them back into your SwiftUI view.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>Local for quick, Claude for hard</h3><p>On-device for summaries and extraction; Claude for reasoning, code, web search and data analysis.</p></li>
+      <li><h3>A few lines of change</h3><p>An import, a <code>ClaudeLanguageModel</code>, and <code>model: claude</code> in the session.</p></li>
+      <li><h3>Typed values in, structure out</h3><p><code>@Generable</code> gives Claude clean inputs, and the package returns structured responses.</p></li>
+      <li><h3>Apple's 27 releases</h3><p>Works on iOS 27, iPadOS 27, macOS 27, visionOS 27 and watchOS 27.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: a journaling app that uses both models</h2>
+    <p class="ex-intro">This code is copied from the article's screenshot. The first call stays on the device; the second goes to Claude.</p>
+    <div class="code"><span class="lbl">On-device: a quick daily prompt</span><pre><code>import FoundationModels
+
+let session = LanguageModelSession(
+  instructions: "You are a thoughtful journaling companion."
+)
+
+let response = try await session.respond(
+  to: "Write a short prompt for today's entry."
+)</code></pre></div>
+    <div class="code"><span class="lbl">With Claude: find themes across months of entries</span><pre><code>import FoundationModels
+import ClaudeFoundationModelsSDK
+
+let claude = ClaudeLanguageModel(
+  name: .sonnet46,
+  auth: .apiKey(key)
+)
+
+let session = LanguageModelSession(
+  model: claude,
+  instructions: "You are a thoughtful journaling companion."
+)
+
+let response = try await session.respond(
+  to: "What themes connect my entries from this spring?"
+)</code></pre></div>
+    <p>The article's idea in one line: write daily prompts on-device, then ask Claude to find threads across months of entries. <b>One experience for the user, backed by the right model for each step.</b></p>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>Find one place in your Apple app where a follow-up question needs more than a summary. That is your hand-off point.</li>
+        <li>Create an Anthropic API key so you can sign in when you add the package.</li>
+        <li>Define a <code>@Generable</code> type for what your on-device pass returns, so Claude gets clean inputs.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Foundation Models framework</dt><dd>Apple's Swift framework for calling AI models in your app.</dd></div>
+        <div><dt>On-device model</dt><dd>A model that runs on the phone or Mac itself, for fast local tasks.</dd></div>
+        <div><dt>Guided generation</dt><dd>The model must fill in a typed Swift structure, marked with <code>@Generable</code>.</dd></div>
+        <div><dt>LanguageModelSession</dt><dd>The object your app sends prompts to and gets answers from.</dd></div>
+        <div><dt>Streaming</dt><dd>Showing the reply as it arrives, instead of waiting for all of it.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="code-w-claude-london-2026-rethinking-how-we-build.html"><small>Previous: note 97</small><b>Code w/ Claude London</b></a><a class="next" href="artifacts-in-claude-code.html"><small>Next: note 99</small><b>Artifacts in Claude Code</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

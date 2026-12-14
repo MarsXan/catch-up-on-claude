@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MCP 2026-07-28 update</title>
+<meta name="description" content="Learn what the new MCP spec changes (stateless core, extensions, stronger auth) and which MCP features Claude adds.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/bringing-mcp-2026-07-28-to-claude.html">
+<meta property="og:title" content="MCP 2026-07-28 update">
+<meta property="og:description" content="Learn what the new MCP spec changes (stateless core, extensions, stronger auth) and which MCP features Claude adds.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/bringing-mcp-2026-07-28-to-claude.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="bringing-mcp-2026-07-28-to-claude">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 30 of 100, part 3: Skills, plugins and MCP</span>
+  <span class="tag">Skills, plugins &amp; MCP</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Bringing MCP 2026-07-28 to Claude</h1>
+      <p class="lede">MCP (Model Context Protocol) is the standard way to connect AI agents like Claude to apps, tools and data. Its fifth spec release moves to a <b>stateless core</b>, makes extensions like MCP Apps and Tasks <b>official</b>, and aligns login with <b>standard OAuth</b>. If you build or plan an MCP server for your app, it becomes simpler to deploy and scale.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/bringing-mcp-2026-07-28-to-claude">Bringing MCP 2026-07-28 to Claude</a>, July 28, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li class="hot"><b>Stateless core</b><span>Plain request and response. Servers run on serverless and edge.</span></li>
+        <li><b>Extensions</b><span>MCP Apps and Tasks ship under a versioned framework.</span></li>
+        <li><b>Auth hardening</b><span>Matches real OAuth 2.0 and OIDC setups like Entra or Okta.</span></li>
+        <li><b>In Claude</b><span>Support rolls out across Claude products, with new MCP features on top.</span></li>
+      </ol>
+      <figcaption>The spec makes servers easier to build and scale; Claude makes them easier to use.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>MCP has become the industry standard for connecting AI agents to applications. It recently passed 400M monthly SDK downloads, a 4x increase this year, and Claude's connectors directory lists over 950 MCP servers used by millions of people every day. A <b>spec</b> is the official rulebook every MCP client and server follows; a new spec version changes what all of them can do.</p>
+    <p>Until now, MCP was a two-way, <b>stateful</b> protocol: the client and server kept a session open and both remembered its state. That made servers harder to host and scale. Login also did not always fit the identity systems companies already use. This release fixes both, and gives new features a formal place to live.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: stateful and custom</h3><ul><li>Servers had to manage long-lived sessions.</li><li>New capabilities had no formal path outside the core protocol.</li><li>Enterprise login (Entra, Okta) needed workarounds.</li></ul></div>
+      <div class="good"><h3>After: MCP 2026-07-28</h3><ul><li>Request/response on standard HTTP; serverless and edge hosting work.</li><li>Apps and Tasks ship as versioned extensions.</li><li>Auth aligns with production OAuth 2.0 and OIDC.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: three spec changes, four Claude features</h2>
+    <ol class="steps">
+      <li>
+        <h3>Stateless core</h3>
+        <p>MCP moves from a bidirectional stateful protocol to a <b>request/response</b> model: each request carries what it needs, and the server answers it. So servers can deploy on <b>serverless</b> (functions that start per request) and <b>edge</b> infrastructure. Netlify calls it "a first-class HTTP workload with no session management to work around." Zoom says it makes MCP servers far easier to deploy and scale on standard HTTP infrastructure.</p>
+      </li>
+      <li>
+        <h3>Standardized extensions</h3>
+        <p><b>MCP Apps</b> (interactive UIs) and <b>Tasks</b> (long-running work) now ship under a versioned extensions framework. Developers get a formal way to add capabilities without changing the core protocol, so the core stays small and stable.</p>
+      </li>
+      <li>
+        <h3>Auth hardening</h3>
+        <p>Authorization now aligns with production <b>OAuth 2.0</b> and <b>OIDC</b> deployments, the standards behind most "log in with" systems. MCP servers can connect to enterprise identity systems like Entra or Okta without workarounds.</p>
+      </li>
+      <li>
+        <h3>What Claude adds on top</h3>
+        <ul>
+          <li><b>MCP Apps in Claude:</b> servers render interactive UI directly in the conversation, so users see what a connector is doing without switching tabs.</li>
+          <li><b>Enterprise-managed auth:</b> an admin authorizes a connector once through the identity provider (IdP); users inherit access through their IdP groups and are connected on first login.</li>
+          <li><b>Observability:</b> published connectors get a dashboard for adoption, errors, latency and usage by product.</li>
+          <li><b>MCP tunnels</b> (research preview): connect Claude to MCP servers inside a private network, with no inbound firewall rules, no public endpoints and no IP allowlisting.</li>
+        </ul>
+      </li>
+      <li>
+        <h3>Get started</h3>
+        <p>Read the 2026-07-28 spec and the SDKs. Support is rolling out across Claude products. If you want your server in Claude's connectors directory, there is a submission guide.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>Stateless = easier hosting</h3><p>No sessions to manage; serverless and edge work.</p></li>
+      <li><h3>Extensions are versioned</h3><p>Apps and Tasks grow without changing the core.</p></li>
+      <li><h3>Standard login</h3><p>OAuth 2.0 and OIDC, so enterprise identity just works.</p></li>
+      <li><h3>Private tools, no public door</h3><p>MCP tunnels reach servers inside your network.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: an MCP server for your own app</h2>
+    <p class="ex-intro">An example scenario showing what the new spec and Claude features change for one developer who wants Claude to work with their app's data.</p>
+    <div class="code"><span class="lbl">Example scenario</span><pre><code>Goal:    let Claude read and update tasks in my app
+Old way: a stateful MCP server that keeps sessions open,
+         on a server I keep running
+New way: a stateless request/response MCP server
+         deployed as a serverless function on standard HTTP
+Login:   standard OAuth 2.0 / OIDC, no custom workaround
+UI:      an MCP App shows the task list inline in Claude
+Long job (bulk import): offered as a Task
+Internal-only admin tool: reached through an MCP tunnel,
+         no public endpoint</code></pre></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Spec change vs Claude feature</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Name</th><th>Type</th><th>What it gives you</th></tr></thead>
+      <tbody>
+        <tr><td>Stateless core</td><td>Spec</td><td>Simpler hosting on serverless, edge, standard HTTP</td></tr>
+        <tr><td>Extensions framework</td><td>Spec</td><td>Versioned home for MCP Apps and Tasks</td></tr>
+        <tr><td>Auth hardening</td><td>Spec</td><td>OAuth 2.0 / OIDC with Entra, Okta</td></tr>
+        <tr><td>MCP Apps in Claude</td><td>Claude</td><td>Interactive UI inside the conversation</td></tr>
+        <tr><td>Enterprise-managed auth</td><td>Claude</td><td>Authorize once, users connected on first login</td></tr>
+        <tr><td>Connector observability</td><td>Claude</td><td>Adoption, errors, latency, usage by product</td></tr>
+        <tr><td>MCP tunnels</td><td>Claude (research preview)</td><td>Reach private-network servers safely</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>If you run an MCP server, read the 2026-07-28 spec and check where you depend on sessions.</li>
+        <li>Browse Claude's connectors directory before building your own integration: over 950 servers are listed.</li>
+        <li>Planning to publish your server? Read the connector submission guide first.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>MCP</dt><dd>Model Context Protocol: an open standard for connecting AI agents to tools and data.</dd></div>
+        <div><dt>Stateless</dt><dd>Each request stands alone; the server does not keep a session between calls.</dd></div>
+        <div><dt>Serverless / edge</dt><dd>Hosting where code runs on demand, often close to the user, with no server you manage.</dd></div>
+        <div><dt>OAuth 2.0 / OIDC</dt><dd>Standards for letting an app act for a user and for logging users in.</dd></div>
+        <div><dt>IdP</dt><dd>Identity provider, like Entra or Okta, that manages company logins and groups.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="building-agents-that-reach-production-systems-with-mcp.html"><small>Previous: note 29</small><b>Agents and MCP in production</b></a><a class="next" href="skills-over-mcp-tasks-and-more.html"><small>Next: note 31</small><b>Skills, Tasks, Elicitation in MCP</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

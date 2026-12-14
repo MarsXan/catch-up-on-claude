@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Artifacts in Claude Code</title>
+<meta name="description" content="Claude Code can turn your session into a live web page that updates itself and can be shared with your team.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/artifacts-in-claude-code.html">
+<meta property="og:title" content="Artifacts in Claude Code">
+<meta property="og:description" content="Claude Code can turn your session into a live web page that updates itself and can be shared with your team.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/artifacts-in-claude-code.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="artifacts-in-claude-code">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 99 of 100, part 10: Events and extras</span>
+  <span class="tag">Claude Code</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Claude Code now supports artifacts</h1>
+      <p class="lede">An artifact is a <b>live web page</b> that Claude Code builds from everything your session knows: your code, your connected tools and the chat itself. The page <b>updates itself</b> while the work goes on, and you can share the link with your team. For you, this means less time writing status updates and explaining "what the agent found".</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/artifacts-in-claude-code">Claude Code now supports artifacts</a>, June 18, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>Ask</b><span>Ask your session for an artifact, or just for something visual.</span></li>
+        <li><b>Build</b><span>Claude Code makes the page from your code, connectors and conversation.</span></li>
+        <li><b>Share</b><span>You get a link and share it from the page header.</span></li>
+        <li class="hot"><b>Republish</b><span>New versions go to the same link, and open pages refresh by themselves.</span></li>
+      </ol>
+      <figcaption>You do not wire up data or build a server: you ask for a page and get one link that stays current.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>A Claude Code session can do big jobs: investigate an incident, refactor a service, or analyze months of data. But the result lives inside a terminal chat. To tell other people about it, someone had to copy parts of the chat, write a summary, or explain it in a meeting.</p>
+    <p>Artifacts turn that work into a <b>web page anyone in your organization can open and explore</b>. Examples from the article: a pull request walkthrough, a dashboard you can filter and sort, or a release checklist that fills itself out as work gets done. The goal is simple: teams spend more time building and less time reporting status.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: you explain the agent's work</h3><p>An engineer starts an incident investigation before standup. At the meeting, she has to "walk us through what the agent found" from memory, screenshots or copied logs. Everyone hears a summary, not the evidence.</p></div>
+      <div class="good"><h3>After: everyone sees the same page</h3><p>Claude Code reads the logs and publishes an artifact: a timeline, the suspect commits and an error-rate chart. She shares the link. By the time standup starts, Claude has republished it twice with the latest findings.</p></div>
+    </div>
+    <p class="note">Artifacts are in beta for Claude Team and Enterprise organizations only, from the Claude Code CLI and desktop app. Pages can be viewed in any browser, but only by signed-in members of your organization.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: from a session to a shared page</h2>
+    <ol class="steps">
+      <li>
+        <h3>You ask for a page</h3>
+        <p>In a Claude Code session, ask for an artifact. You can also just ask for something visual, like "map how this service fits together". You do not need to set up data sources or hosting.</p>
+      </li>
+      <li>
+        <h3>Claude builds it from your session context</h3>
+        <p>Claude Code uses the <b>full context</b> of the session: your codebase, your connectors (links to outside tools, like a monitoring service) and the conversation itself.</p>
+        <p>So one page about an incident can join three sources. Your code gives the test that fails and the function it checks. The monitoring tool gives the jump in errors. The session gives the reason why it happened.</p>
+      </li>
+      <li>
+        <h3>You get a link</h3>
+        <p>Claude Code gives you a link. Open it in your browser or in the desktop app. Every artifact is <b>private to its author</b> at first.</p>
+      </li>
+      <li>
+        <h3>Claude republishes as the work moves on</h3>
+        <p>When Claude Code updates an artifact, any open copy of the page <b>refreshes in place</b>. Teammates see the change the moment it is published.</p>
+        <p>Every publish is a new version at the same link. Version history lets you restore an older version at any time, and a gallery shows all the artifacts you have made.</p>
+      </li>
+      <li>
+        <h3>You share it inside your organization</h3>
+        <p>When you are ready, share the page with teammates or your whole organization from the page header. Only authenticated (signed-in) members of your organization can view it. <b>An artifact cannot be made public.</b></p>
+        <p>Admins control access with an organization-wide on/off switch and role-based scoping, set retention policies, and see all artifacts through the compliance API.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>A page, not a chat log</h3><p>Artifacts turn a session's work into a page people can open, filter and explore.</p></li>
+      <li><h3>Built from what already exists</h3><p>Code, connectors and conversation feed the page. No data wiring, no infrastructure.</p></li>
+      <li><h3>One link, many versions</h3><p>Republishing keeps the same URL. Open pages refresh, and you can restore old versions.</p></li>
+      <li><h3>Debugging is a top use</h3><p>In Anthropic's own testing, incident pages were one of the most common uses. They grow during the investigation and can become the postmortem.</p></li>
+      <li><h3>Private by default, never public</h3><p>Only you see it at first. You can share it inside your organization, but not with the public web.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: prompts that build useful pages</h2>
+    <p class="ex-intro">These prompts come straight from the article. Type one into a Claude Code session and change the details to fit your project.</p>
+    <div class="code"><span class="lbl">Software engineers: a PR walkthrough reviewers can follow</span><pre><code>Make an artifact walking through this PR — the diff, the reasoning, and what I tested.</code></pre></div>
+    <div class="code"><span class="lbl">On-call: an incident page that keeps growing</span><pre><code>Turn this incident into an artifact — timeline, suspect commits, error spike from our monitoring — and republish as I work through it.</code></pre></div>
+    <div class="code"><span class="lbl">Designers and frontend: compare real UI options</span><pre><code>Give me an artifact with 5 UX variations of this signup form, built from our component library.</code></pre></div>
+    <div class="code"><span class="lbl">Architects: see how a service really fits together</span><pre><code>Map how the payments service fits together into an artifact, from the code.</code></pre></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Ideas by role, from the article</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Role</th><th>Artifact idea</th></tr></thead>
+      <tbody>
+        <tr><td>Legal / open source</td><td>A license audit of every dependency, flagging copyleft licenses.</td></tr>
+        <tr><td>Privacy</td><td>A map of where personal data is collected, stored and logged in the code.</td></tr>
+        <tr><td>Security</td><td>Review findings, each linked to the exact line of code.</td></tr>
+        <tr><td>FinOps / platform finance</td><td>Cloud resources and big cost drivers, mapped from the Terraform files.</td></tr>
+        <tr><td>Software engineers</td><td>A PR or bug walkthrough built from the diff and the code around it.</td></tr>
+        <tr><td>Designers &amp; frontend engineers</td><td>Several UX directions built from real components, so the chosen one can ship.</td></tr>
+        <tr><td>Staff engineers &amp; architects</td><td>A service map drawn from the real import graph, not a whiteboard.</td></tr>
+        <tr><td>SRE &amp; on-call</td><td>An incident page that grows during the investigation and becomes the postmortem.</td></tr>
+        <tr><td>Engineering managers</td><td>What shipped this week, built from merged PRs and grouped by project.</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>Check your plan: artifacts need a Claude Team or Enterprise organization, in the Claude Code CLI or desktop app.</li>
+        <li>On your next pull request, ask for a walkthrough artifact (the diff, your reasoning, what you tested) before you ask for a review.</li>
+        <li>On your next bug, ask for an incident artifact and tell Claude to republish as you learn more.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Artifact</dt><dd>A live, shareable web page that Claude Code builds from your session.</dd></div>
+        <div><dt>Connector</dt><dd>A link from Claude to another tool, such as a monitoring service.</dd></div>
+        <div><dt>Republish</dt><dd>Send a new version to the same link. Open pages refresh by themselves.</dd></div>
+        <div><dt>Retention policy</dt><dd>An admin rule for how long artifacts are kept.</dd></div>
+        <div><dt>Compliance API</dt><dd>An admin interface that gives organization-wide visibility into what was made.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="claude-for-foundation-models.html"><small>Previous: note 98</small><b>Claude in Apple apps</b></a><a class="next" href="install-as-app.html"><small>Next: note 100</small><b>Install artifacts as apps</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

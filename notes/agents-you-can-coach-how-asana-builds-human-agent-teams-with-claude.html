@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Coaching agents at Asana</title>
+<meta name="description" content="How Asana gives agents roles, scoped access, shared memory and visible work so people can coach them like teammates.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/agents-you-can-coach-how-asana-builds-human-agent-teams-with-claude.html">
+<meta property="og:title" content="Coaching agents at Asana">
+<meta property="og:description" content="How Asana gives agents roles, scoped access, shared memory and visible work so people can coach them like teammates.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/agents-you-can-coach-how-asana-builds-human-agent-teams-with-claude.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="agents-you-can-coach-how-asana-builds-human-agent-teams-with-claude">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 84 of 100, part 9: Lessons from real teams</span>
+  <span class="tag">Teams &amp; case studies</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Agents you can coach: how Asana builds human-agent teams with Claude</h1>
+      <p class="lede">Asana treats AI agents like new colleagues. Each one gets a <b>role</b>, <b>scoped access</b>, a <b>shared memory</b> that a few experts can train, and its work appears where the whole team can see it. Arnab Bose, Asana's Chief Product Officer, explains the setup and three jobs agents now do. The ideas work for any app where people and agents share work.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/agents-you-can-coach-how-asana-builds-human-agent-teams-with-claude">Agents you can coach: how Asana builds human-agent teams with Claude</a>, September 29, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>Structure the work</b><span>Talk ideas through with Claude, then log tasks in projects.</span></li>
+        <li><b>Give a role and access</b><span>A purpose, skills, integrations and limited permissions.</span></li>
+        <li class="hot"><b>Separate using from training</b><span>Anyone gives feedback. Only experts change its memory.</span></li>
+        <li><b>Keep the work visible</b><span>The agent posts its plan and steps on the shared task.</span></li>
+      </ol>
+      <figcaption>An agent becomes a teammate when its role, its access and its learning are as clear as a person's.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>Most people use AI one-on-one: they prompt, get a document, and paste it somewhere. The result may be good, but colleagues who review it do not know the prompt or the back-and-forth. If they disagree with the guidance, it is hard to align. And what the AI learned disappears when the chat ends.</p>
+    <p>Asana already had the <b>Work Graph</b>: a model that links every task, project, goal and conversation, with owners, contributors and dependencies. Instead of building something new for AI, Asana put agents into this same model. Agents get assigned tasks, read and write messages, and show up in activity feeds next to people, with extra limits on what they can access and share.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: people do the glue work</h3><ul><li>The same product questions were posted in Slack again and again, and experts were @-mentioned each time.</li><li>A weekly at-risk renewals briefing was built by hand from thousands of customers' updates, so problems were found late.</li></ul></div>
+      <div class="good"><h3>After: AI teammates</h3><ul><li>An agent turns each Slack question into a task, answers with source links, and flags product gaps.</li><li>An agent writes a daily digest of renewal risk and pushes it to leaders each morning. Leaders coach it, so it improves each run.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: four rules for agents as teammates</h2>
+    <ol class="steps">
+      <li>
+        <h3>Think and structure before agents act</h3>
+        <p>At Asana, Claude is the default AI tool, connected to Google Drive, Slack and Asana. People bring the messy parts of their day (an idea, a Slack thread, notes in docs) to Claude and talk them through until the next steps are clear. Then they log the actionable items as projects and tasks. Once that structure exists, agents can act on it.</p>
+      </li>
+      <li>
+        <h3>Give every agent a role, tools and limited access</h3>
+        <p>Agents are built around roles: content writer, insights analyst, project manager, work intake specialist, campaign analyst. Each comes with pre-built skills and the integrations that role needs, such as HubSpot or a document drive. Each also has a <b>profile page</b>: name, purpose, who can use it, admins, instructions, skills, integrations and permissions.</p>
+        <p class="seen"><b>In the article's picture:</b> Asana's AI Teammates page. You can describe a new teammate in plain words at the top, or pick a ready-made role below. Each card shows what the agent does, the apps it connects to, and its skills, like "Brand Voice Writing" or "Milestone Tracking". <a href="https://claude.com/resources/articles/agents-you-can-coach-how-asana-builds-human-agent-teams-with-claude">See it in the article</a></p>
+        <p>Access is scoped: you pick which projects, documents and apps it can use. One extra safeguard: an agent's effective access is limited by the permissions of the person who triggers it. So private information an agent saw in one context does not leak to someone else.</p>
+      </li>
+      <li>
+        <h3>Separate working with an agent from training it</h3>
+        <p>Asana's AI teammates have <b>shared memory</b>: they keep what they learned from earlier instructions, and everyone who uses them benefits. Anyone can give feedback on a task, but that feedback only applies to the current task. Only <b>admins and editors</b> can save feedback to permanent memory, or undo and delete it.</p>
+        <p>The editors are the team that owns the standard. For a writing agent, that is the communications team, who own the company's voice. Arnab can draft with it but cannot change how it behaves. Usually one or two people become the experts, and everyone else gets the benefit.</p>
+      </li>
+      <li>
+        <h3>Keep the agent's work where everyone can see it</h3>
+        <p>When a task goes to an AI teammate, everyone can see that an agent is doing it. The agent posts its research plan and the steps it took. Anyone with access can read it, comment and steer it. Example: Arnab @-mentioned an agent on a briefing task and asked it to use his earlier talk track. A colleague from communications saw the request and the reply, and worked with the agent at the same time.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>Write the job before the agent</h3><p>Purpose, instructions and owned jobs, like a new hire's first-quarter plan.</p></li>
+      <li><h3>Access follows the person</h3><p>The agent can never do more than the person who triggered it is allowed to.</p></li>
+      <li><h3>Many users, few trainers</h3><p>Name users and admins separately. Only the owners of a standard can change the agent's memory.</p></li>
+      <li><h3>Visible work can be coached</h3><p>Request, steps and output in one place, so reviewers can fix the instructions, not just the result.</p></li>
+      <li><h3>Code is not the bottleneck now</h3><p>Planning, decisions and refinement are. Asana manages its coding loop with a planning tool.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: three jobs Asana gave to agents</h2>
+    <p class="ex-intro">These are the article's three real cases, written as flows you could copy in your own app.</p>
+    <div class="code"><span class="lbl">Example scenario: product questions from a Slack channel</span><pre><code>Seller asks a question in Slack
+-> an Asana app turns it into a task; an agent picks it up
+   approved answer exists?   reply with source links
+   no answer, product gap?   create a task in the product team's
+                             intake project (backlog)
+   same question again and again?  create a task for the
+                             enablement team to update training</code></pre></div>
+    <div class="code"><span class="lbl">Example scenario: the At-Risk Renewal agent</span><pre><code>Reads:   every at-risk renewal task, with each CSM's updates,
+         status notes and comments
+Writes:  a daily digest in 3 buckets:
+         positive momentum / negative momentum / recommended follow-ups
+         global view first, then by region
+Sends:   each morning to the Chief Customer Officer, the Chief
+         Revenue Officer and every regional customer success leader
+Learns:  leaders ask follow-ups and coach it to remember things</code></pre></div>
+    <div class="code"><span class="lbl">Example scenario: planning engineering cycles with Command</span><pre><code>Team space: 10 to 12 engineers on one product
+Agents:     fill the "unplanned" board with tickets from customer
+            feedback and the team's Slack feedback channel
+People:     decide what moves into the cycle
+Command:    predicts completion (optimistic / balanced / conservative)
+Tickets:    go to a person or to a coding agent
+Claude:     reads it all through Asana's MCP server</code></pre></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Who can do what with an agent</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Action</th><th>Users (anyone with access)</th><th>Admins and editors</th></tr></thead>
+      <tbody>
+        <tr><td>Assign tasks and work with the agent</td><td>Yes</td><td>Yes</td></tr>
+        <tr><td>Give feedback on the current task</td><td>Yes</td><td>Yes</td></tr>
+        <tr><td>Save feedback to permanent memory</td><td>No</td><td>Yes</td></tr>
+        <tr><td>Undo or delete memory</td><td>No</td><td>Yes</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>Before you build an agent in your app, write its role card: purpose, instructions, jobs it owns, who uses it, who can change it.</li>
+        <li>Make the agent's access depend on the user who triggers it, not on a broad service account.</li>
+        <li>Have your agent post its plan and steps where others can read and comment, not only the final answer.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Work Graph</dt><dd>Asana's model that links tasks, projects, goals and conversations with owners and dependencies.</dd></div>
+        <div><dt>AI teammate</dt><dd>Asana's name for an agent with a role, access and shared memory.</dd></div>
+        <div><dt>Shared memory</dt><dd>What an agent keeps from past instructions, reused by everyone who works with it.</dd></div>
+        <div><dt>CSM</dt><dd>Customer success manager: the person who looks after a customer account.</dd></div>
+        <div><dt>MCP server</dt><dd>A connection that lets an assistant like Claude read and use another app's data.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="building-effective-human-agent-teams.html"><small>Previous: note 83</small><b>Human-agent teams</b></a><a class="next" href="how-warp-builds-self-improving-agents-on-claude.html"><small>Next: note 85</small><b>Warp&#x27;s self-improving agents</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

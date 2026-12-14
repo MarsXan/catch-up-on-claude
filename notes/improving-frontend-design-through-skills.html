@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Frontend design with Skills</title>
+<meta name="description" content="Learn why AI-built pages look generic and how a Skill loads design guidance on demand to give your UI its own look.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/improving-frontend-design-through-skills.html">
+<meta property="og:title" content="Frontend design with Skills">
+<meta property="og:description" content="Learn why AI-built pages look generic and how a Skill loads design guidance on demand to give your UI its own look.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/improving-frontend-design-through-skills.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="improving-frontend-design-through-skills">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 25 of 100, part 3: Skills, plugins and MCP</span>
+  <span class="tag">Skills, plugins &amp; MCP</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Improving frontend design through Skills</h1>
+      <p class="lede">Ask an AI for a landing page with no guidance and you almost always get the Inter font, a purple gradient on white, and very little animation. Claude can do much better, but only when you tell it how. A <b>frontend design skill</b> gives Claude that guidance <b>only when it builds UI</b>, so your app gets its own look without making every other prompt longer.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/improving-frontend-design-through-skills">Improving frontend design through Skills</a>, November 12, 2025.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>Generic default</b><span>Without direction, Claude picks the safest design: Inter, purple gradients, little motion.</span></li>
+        <li><b>Targeted prompts</b><span>Name what to avoid and what to prefer: fonts, themes, motion, backgrounds.</span></li>
+        <li class="hot"><b>One skill, loaded on demand</b><span>A ~400-token prompt that Claude reads only for frontend tasks.</span></li>
+        <li><b>Better tools too</b><span>The web-artifacts-builder skill lets Claude use React, Tailwind CSS and shadcn/ui.</span></li>
+      </ol>
+      <figcaption>Claude knows more about design than it shows by default; the right context at the right time brings it out.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>Why do AI-made pages look the same? The article calls it <b>distributional convergence</b>. A model writes by predicting likely next tokens from patterns in its training data. On the web, "safe" design choices that work everywhere and offend no one are the most common. So without direction, Claude picks from that most likely center. For a product with customers, this generic look hurts your brand, and people recognize it at once as AI-made and ignore it.</p>
+    <p>The good news: Claude is very easy to steer. Say "avoid Inter and Roboto" or "use atmospheric backgrounds instead of solid colors" and the result improves right away. The problem is size. Good design guidance covers typography, color, animation and backgrounds. If you put all of it in the system prompt, every request (debugging Python, writing an email) carries design text it does not need, and too many tokens in the context window can make the model perform worse. A skill solves this: the guidance is loaded only when the task needs it.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: generic output, or a bloated prompt</h3><ul><li>No guidance: Inter font, purple gradient on white, standard layout.</li><li>Or: long design rules pasted into every prompt, even for unrelated work.</li><li>In claude.ai, artifacts squeezed into one HTML file with plain CSS and JS.</li></ul></div>
+      <div class="good"><h3>After: a skill that loads when needed</h3><ul><li>Distinctive fonts, one cohesive color theme, layered backgrounds, planned motion.</li><li>Unrelated tasks keep a lean context.</li><li>Artifacts built with React, Tailwind CSS and shadcn/ui, then bundled into one file.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: from generic to designed</h2>
+    <ol class="steps">
+      <li>
+        <h3>Think like a frontend engineer</h3>
+        <p>The key idea: describe design in terms that turn into code. The article found four areas where targeted prompts work well: <b>typography, themes, motion and backgrounds</b>. You do not need detailed technical rules. Aim at the "right altitude": not too low (exact hex codes) and not too high (vague advice that assumes Claude knows what you mean).</p>
+      </li>
+      <li>
+        <h3>Steer one area: typography</h3>
+        <p>A short prompt tells Claude which fonts never to use (Inter, Roboto, Open Sans, Lato, default system fonts), gives good examples for different styles, and asks for strong contrast: weights like 100/200 against 800/900, and size jumps of 3x or more. The full prompt is in the Example below.</p>
+        <p class="seen">The article shows the same admin page made twice. With only the base prompt you get a plain font, white cards and a purple gradient. With the typography section added you get a bold title font, code-style labels and a dark theme. A rule about fonts also made the rest of the design better. <a href="https://claude.com/resources/articles/improving-frontend-design-through-skills">See the pictures in the article</a></p>
+        
+      </li>
+      <li>
+        <h3>Or steer the whole look with a theme</h3>
+        <p>Claude knows many well-known styles, so you can name one. The article's RPG (fantasy game) theme prompt asks for dramatic fantasy colors, ornate borders, parchment and leather textures, dramatic lighting and medieval-style serif headings.</p>
+        <p class="seen"><b>In the article's picture:</b> the RPG theme applied to a landing page. Gold serif headings, a dark dramatic background and framed buttons, which match the items in the theme prompt. <a href="https://claude.com/resources/articles/improving-frontend-design-through-skills">See it in the article</a></p>
+      </li>
+      <li>
+        <h3>Combine everything into one prompt and make it a skill</h3>
+        <p>Writing each area by hand every time is tedious. So the team wrote one general prompt of about 400 tokens. It first explains the problem ("you tend to converge toward generic outputs"), then gives advice for typography, color and theme, motion and backgrounds, then lists the "AI slop" patterns to avoid. It ends with a warning: even with these rules, Claude may settle on a new favorite (like Space Grotesk), so it must keep varying its choices.</p>
+        <p>A <b>skill</b> is a document (often markdown) with instructions and knowledge, stored in a folder Claude can read. When you ask for a landing page or a React component, Claude finds the frontend skill and loads it just in time.</p>
+        <figure class="draw"><div class="dw"><div class="tb c3"><table><thead><tr><th>Page</th><th>Without the skill</th><th class="hl">With the skill</th></tr></thead><tbody><tr><th>Landing page</th><td>Common font, purple gradient</td><td class="hl">Wide title font, layered glow</td></tr><tr><th>Blog</th><td>System font, flat white</td><td class="hl">Editorial serif, warm paper</td></tr><tr><th>Dashboard</th><td>Standard cards and table</td><td class="hl">One dark theme, teal accent</td></tr><tr><th>Whiteboard</th><td>One toolbar, only free drawing</td><td class="hl">Shapes, text, colour grid</td></tr><tr><th>Task list</th><td>One field and a few filters</td><td class="hl">Search, counters, due dates</td></tr></tbody></table></div></div><figcaption>Five before and after pairs from the article, in words. Same prompts each time. Only the skill was added.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/improving-frontend-design-through-skills">original article on claude.com</a></cite></figcaption></figure>
+        
+      </li>
+      <li>
+        <h3>Give Claude better tools, not only better taste</h3>
+        <p>In claude.ai, an artifact (interactive content shown next to the chat) must be a single HTML file. So Claude used to write everything in one file with plain CSS and JS, which limits what it can build. The <b>web-artifacts-builder</b> skill lets Claude work with several files and modern tools: React, Tailwind CSS and shadcn/ui. The skill includes scripts that (1) set up a basic React project and (2) bundle everything into one HTML file with Parcel when Claude is done. Scripts for boilerplate save tokens and make the result more reliable.</p>
+        
+        
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>Generic is the default, not the limit</h3><p>Claude picks the most common design unless you steer it. It has more design skill than it shows.</p></li>
+      <li><h3>Turn taste into code words</h3><p>Fonts, CSS variables, animation delays and layered gradients are things Claude can write. Vague taste words are not.</p></li>
+      <li><h3>Skills keep context lean</h3><p>Guidance loads only for the tasks that need it, instead of sitting in every prompt.</p></li>
+      <li><h3>Block the next default too</h3><p>After you ban Inter, Claude may overuse another font. Ask it to vary its choices on purpose.</p></li>
+      <li><h3>Encode your own design system</h3><p>Your fonts, components and UI rules in a skill become shared team knowledge, with the same quality on every project.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: the article's prompts and more before/after pairs</h2>
+    <p class="ex-intro">Anthropic's full prompts are in the article. These two are our own short versions of the same idea. Save the second one as a skill and ask Claude to rebuild one screen of your app.</p>
+    <div class="code"><span class="lbl">Typography prompt</span><pre><code>&lt;fonts&gt;
+Choose the font before anything else on the page.
+
+- Do not use Inter, Roboto, Arial or the system font.
+- Pick one font with character and use it for every title.
+- Add one quiet font for long text. The two must look clearly different.
+- Make big jumps in size and weight. A title can be three times the text size.
+
+Tell me which font you picked and why it fits this product.
+&lt;/fonts&gt;</code></pre></div>
+    <div class="code"><span class="lbl">A general frontend prompt, our short version</span><pre><code>&lt;frontend_style&gt;
+Without help you build the same average page every time. Do not do that here.
+
+- Font: one that fits this product, not a default one.
+- Colour: one strong main colour and one accent, kept as CSS variables.
+- Motion: one good moment when the page opens, not ten small effects.
+- Background: some depth, like a soft gradient or a pattern.
+
+Do not use purple gradients on white, or rows of equal cards.
+Before you write code, say in two sentences what makes this page
+different from a template.
+&lt;/frontend_style&gt;</code></pre></div>
+    
+    
+    
+    
+    
+    
+    
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>Save the general prompt above as a skill (or try the frontend design plugin for Claude Code). Rebuild one screen of your app and compare it with the old one.</li>
+        <li>Write your own design skill with your app's fonts, colors and components, so every new screen matches. The article points to its skill-creator to help.</li>
+        <li>In claude.ai, enable web-artifacts-builder and ask Claude to "use the web-artifacts-builder skill" for your next prototype.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Distributional convergence</dt><dd>A model drifting to the most common, "safe" choices in its training data when you give no direction.</dd></div>
+        <div><dt>Skill</dt><dd>A document of instructions and knowledge (often markdown, sometimes with scripts) that Claude loads only when a task needs it.</dd></div>
+        <div><dt>Context window</dt><dd>Everything the model reads for one request. Too much unrelated text in it can lower quality.</dd></div>
+        <div><dt>Prompt altitude</dt><dd>How specific a prompt is. Too low: exact hex codes. Too high: vague hints. Aim between.</dd></div>
+        <div><dt>Artifact</dt><dd>Interactive, editable content (like an app or document) that Claude shows next to the chat in claude.ai.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="building-agents-with-skills-equipping-agents-for-specialized-work.html"><small>Previous: note 24</small><b>Equipping agents with Skills</b></a><a class="next" href="improving-skill-creator-test-measure-and-refine-agent-skills.html"><small>Next: note 26</small><b>Testing skills with evals</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

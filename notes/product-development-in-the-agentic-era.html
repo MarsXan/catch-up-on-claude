@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agentic product development</title>
+<meta name="description" content="See how a product manager prototypes with Claude Code and builds small Managed Agents to automate chores and free up time.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/product-development-in-the-agentic-era.html">
+<meta property="og:title" content="Agentic product development">
+<meta property="og:description" content="See how a product manager prototypes with Claude Code and builds small Managed Agents to automate chores and free up time.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/product-development-in-the-agentic-era.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="product-development-in-the-agentic-era">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 80 of 100, part 9: Lessons from real teams</span>
+  <span class="tag">Teams &amp; case studies</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Product development in the agentic era</h1>
+      <p class="lede">Jess Yan is the product manager for Claude Managed Agents. She explains how her job changed: she now <b>builds a working prototype in an afternoon</b> instead of debating a spec for weeks, and she <b>builds small cloud agents for her chores</b>. Even if you are a solo developer, not a PM, the same pattern frees your time for the work that matters.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/product-development-in-the-agentic-era">Product development in the agentic era</a>, April 29, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>Explore</b><span>Use Claude and Claude Cowork for open-ended research while the problem is still unclear.</span></li>
+        <li><b>Prototype</b><span>Use Claude Code to build against the real API and find design problems early.</span></li>
+        <li class="hot"><b>Build an agent for the job</b><span>Load the Managed Agents skill, describe the job, and let Claude build it.</span></li>
+        <li><b>Walk away</b><span>Sessions run in the cloud. Come back later to finished work.</span></li>
+      </ol>
+      <figcaption>Build first, then automate: the same skill shapes the product and clears the backlog.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>Product management mixes two things: <b>craft</b> (deciding what to build and making it good) and <b>alignment</b> (getting everyone to agree). For most of her career, alignment ate her week: meetings, status reports and ticket backlogs. She made quick decisions and then fought uphill to get people and resources. Shipping felt more like trading than creating.</p>
+    <p>Two things changed. First, Claude Code lets her test an idea by building it, not just by writing about it. Second, Managed Agents, a set of APIs (currently in beta) for building and running agents in the cloud, lets her hand recurring chores to small custom agents. The time she gets back goes to users, her team and real product thinking.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: work lives in documents</h3><ul><li>API design lived in docs and comment threads.</li><li>Problems showed up late, through user feedback, after weeks of review.</li><li>Chores crawled through staffing requests and messy spreadsheets.</li><li>Many ideas stayed half-baked because there was never time to try them.</li></ul></div>
+      <div class="good"><h3>After: work lives in prototypes and agents</h3><ul><li>She sketches an agent against pre-production API specs and runs it end to end within an afternoon.</li><li>The team reshaped the API and the Claude Console several times based on what these prototypes showed.</li><li>Recurring chores run as custom agents in the cloud.</li><li>Her time goes to customers, engineers and new ideas.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: from idea to a working agent</h2>
+    <ol class="steps">
+      <li>
+        <h3>Build with what you ship</h3>
+        <p>A spec that reads well in a document can fall apart the first time someone builds against it. So she builds early. With Claude Code she sketches an agent against unreleased versions of the API, and within an afternoon she has a real prototype running from start to finish.</p>
+        <p>She still runs raw <code>curl</code> requests to check the low-level experience. But Claude Code takes her from a basic "hello world" test to a working agent in the same sitting. Building also helps her see how the harness (the system that runs the model, its tools and loops) and the API should grow for future models.</p>
+      </li>
+      <li>
+        <h3>Pick the tool by the stage of the work</h3>
+        <p><b>Early and unclear:</b> she uses Claude and Claude Cowork for research and discovery, where she wants an ongoing conversation.</p>
+        <p><b>Clear job to be done:</b> she uses Claude Code to write and ship a custom agent for it, built on Managed Agents.</p>
+      </li>
+      <li>
+        <h3>Let Claude build the agent</h3>
+        <p>She loads the Managed Agents skill in Claude Code and writes a quick sketch of what she wants. Developers can do the same with the latest Claude Code and its built-in <code>claude-api</code> skill: prompt "start onboarding for managed agents in Claude API".</p>
+        <p>Claude then builds the agent and explains each integration step as it goes, so she can change direction at any point.</p>
+      </li>
+      <li>
+        <h3>Give each agent one job and the right access</h3>
+        <p>Her agents are small and focused. One studies product adoption, one watches developer feedback, one builds demos (see the table below). Each gets only the data and tools it needs, plus extras like memory or helper agents when the job needs them.</p>
+      </li>
+      <li>
+        <h3>Walk away while it runs</h3>
+        <p>Managed Agents sessions run in the cloud, not on her laptop. She can start a run, leave, and come back to the finished work. Processes that never scaled, because every launch had its own quirks, are now easy to automate.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>A prototype beats a review</h3><p>Building for an afternoon finds problems that a multi-week document review would miss.</p></li>
+      <li><h3>Research in chat, build in Claude Code</h3><p>Use conversation while the problem is fuzzy; switch to building once the job is clear.</p></li>
+      <li><h3>Two payoffs from one skill</h3><p>Building against your own product shows what to ship next, and the same skill automates the long tail of chores.</p></li>
+      <li><h3>Small agents, one job each</h3><p>Analytics, feedback and demos each got their own agent with the right access.</p></li>
+      <li><h3>Cloud runs free your attention</h3><p>You do not need to watch the agent; come back when it is done.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: start your first Managed Agent</h2>
+    <p class="ex-intro">The first prompt is from the article. The second is an example prompt written for this note, applying her "developer sentiment" agent idea to a solo app.</p>
+    <div class="code"><span class="lbl">Prompt from the article (latest Claude Code, built-in claude-api skill)</span><pre><code>start onboarding for managed agents in Claude API</code></pre></div>
+    <div class="code"><span class="lbl">Example prompt (written for this note)</span><pre><code>Build a Managed Agent that scans a fixed list of sites where
+users talk about my app, collects the newest feedback, and
+reports the common themes. The content is large, so split the
+research across several agents in parallel, wait for all of
+them, then write one combined summary.</code></pre></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Her three agents, side by side</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Agent</th><th>What it can use</th><th>Special feature</th><th>What it produces</th></tr></thead>
+      <tbody>
+        <tr><td>Adoption analytics</td><td>Internal databases and skills that explain the data schemas</td><td>Memory of earlier runs, so it builds on past findings</td><td>Interesting outliers and patterns in product use</td></tr>
+        <tr><td>Developer sentiment</td><td>Pre-built web search tool, a list of domains and focus areas</td><td>Fans out research to several agents in parallel, then combines it</td><td>Common themes in the latest developer feedback</td></tr>
+        <tr><td>Demo building</td><td>Demo GitHub repos, branding assets and an event deck</td><td>Starts from prebuilt templates</td><td>A polished demo for a conference or customer meeting</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>Update Claude Code and send the onboarding prompt above to see how Claude builds a Managed Agent step by step.</li>
+        <li>Pick one chore you keep postponing, like reading user reviews, and describe it as a single "job to be done" for an agent.</li>
+        <li>Before writing a long spec for your next feature, build a rough prototype in one afternoon and note what changes.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Managed Agents</dt><dd>Claude APIs for building and running agents in the cloud, at scale.</dd></div>
+        <div><dt>Job to be done</dt><dd>The one clear task you want something (here, an agent) to do for you.</dd></div>
+        <div><dt>Fan out</dt><dd>Send parts of a task to several agents at once, then combine their results.</dd></div>
+        <div><dt>Harness</dt><dd>The system around the model that runs its tools and loops.</dd></div>
+        <div><dt>Pre-production spec</dt><dd>A design of an API that is not released yet.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="how-a-non-technical-project-manager-built-and-shipped-a-stress-management-app-with-claude-code-in-six-weeks.html"><small>Previous: note 79</small><b>Building Respiro with Claude</b></a><a class="next" href="the-ai-native-sdlc-playbook.html"><small>Next: note 81</small><b>AI-native SDLC playbook</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

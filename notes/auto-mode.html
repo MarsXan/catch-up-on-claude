@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Auto mode in Claude Code</title>
+<meta name="description" content="How auto mode uses a classifier to approve safe actions so long tasks need fewer permission prompts.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/auto-mode.html">
+<meta property="og:title" content="Auto mode in Claude Code">
+<meta property="og:description" content="How auto mode uses a classifier to approve safe actions so long tasks need fewer permission prompts.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/auto-mode.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="auto-mode">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 20 of 100, part 2: Claude Code every day</span>
+  <span class="tag">Claude Code</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Auto mode for Claude Code</h1>
+      <p class="lede">Auto mode is a permissions mode where <b>Claude makes approval decisions for you</b>, with a safety check on every action before it runs. Safe actions go ahead; risky ones are blocked. It sits <b>between the careful default and skipping all checks</b>, so you can start a long task and walk away. Since July 10, 2026 it is generally available to all Claude Code users.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/auto-mode">Auto mode for Claude Code</a>, March 24, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>Claude wants to act</b><span>Write a file, run a bash command, call a tool.</span></li>
+        <li class="hot"><b>A classifier checks it</b><span>Looks for destructive or risky actions first.</span></li>
+        <li><b>Safe: it runs</b><span>No prompt, no waiting for you.</span></li>
+        <li><b>Risky: it is blocked</b><span>Claude tries another way. If it keeps insisting, you get asked.</span></li>
+      </ol>
+      <figcaption>A second check replaces most of your clicks, but not your judgment on edge cases.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>Claude Code's default permissions are careful on purpose: <b>every file write and every bash command asks for your approval</b>. That is safe, but you cannot start a big task and leave. Claude stops again and again to wait for you.</p>
+    <p>Some developers turn off all checks with <code>--dangerously-skip-permissions</code>. That can lead to dangerous and destructive results, and should only be used in isolated environments (like a throwaway container). Auto mode is the <b>middle path</b>: fewer interruptions than the default, less risk than skipping everything.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: two bad choices</h3><ul><li>Default mode: approve every write and command; you must stay at your desk.</li><li>Skip permissions: no stops, but nothing prevents a destructive action.</li></ul></div>
+      <div class="good"><h3>After: auto mode</h3><ul><li>A classifier reviews each tool call before it runs.</li><li>Safe steps run alone; risky steps are blocked and Claude changes approach.</li><li>You are asked only if Claude keeps hitting blocks.</li></ul></div>
+    </div>
+    <p class="note">Auto mode reduces risk but does not remove it. Anthropic still recommends using it in isolated environments.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: a safety check before every action</h2>
+    <ol class="steps">
+      <li>
+        <h3>A classifier reviews each tool call</h3>
+        <p>Before any tool call runs, a <b>classifier</b> (a model that sorts actions into "safe" or "risky") checks it. It looks for potentially destructive actions, such as <b>mass deleting files, leaking sensitive data, or running malicious code</b>.</p>
+      </li>
+      <li>
+        <h3>Safe actions run, risky ones are redirected</h3>
+        <p>If the classifier judges an action safe, it runs automatically. If it is risky, it is blocked, and Claude is sent to find a different approach. If Claude keeps trying actions that get blocked, it eventually shows you a normal permission prompt.</p>
+      </li>
+      <li>
+        <h3>Know the limits</h3>
+        <ul>
+          <li>It may <b>allow some risky actions</b>, for example when your intent is unclear, or when Claude does not know enough about your environment to see the risk.</li>
+          <li>It may sometimes <b>block harmless actions</b>.</li>
+          <li>It can add a little to <b>token use, cost and latency</b> for tool calls.</li>
+        </ul>
+      </li>
+      <li>
+        <h3>Turn it on as a developer</h3>
+        <p>In the terminal, run <code>claude --enable-auto-mode</code>, then press <b>Shift+Tab</b> to cycle to auto mode. On Desktop and in the VS Code extension, first turn it on in Settings, Claude Code, then pick it from the permission mode drop-down in a session. It works with Claude Sonnet 4.6 and Opus 4.6.</p>
+      </li>
+      <li>
+        <h3>Control it as an admin</h3>
+        <p>To disable auto mode for the CLI and the VS Code extension, set <code>"disableAutoMode": "disable"</code> in managed settings. On the Claude desktop app it is off by default; admins can turn it on in Organization Settings, Claude Code.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>Middle path</h3><p>Fewer prompts than the default, less risk than skipping all permissions.</p></li>
+      <li><h3>Checked before it runs</h3><p>A classifier reviews every tool call for destructive actions.</p></li>
+      <li><h3>Blocked means redirected</h3><p>Claude tries another way; you are asked only if it keeps getting blocked.</p></li>
+      <li><h3>Not risk-free</h3><p>Some risky actions may slip through. Prefer isolated environments.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: a long refactor you can walk away from</h2>
+    <p class="ex-intro">The commands and setting are from the article. The scenario shows what changes during a real task.</p>
+    <div class="code"><span class="lbl">Developer: enable auto mode, then press Shift+Tab to select it</span><pre><code>claude --enable-auto-mode</code></pre></div>
+    <div class="code"><span class="lbl">Admin: disable it in managed settings</span><pre><code>"disableAutoMode": "disable"</code></pre></div>
+    <div class="code"><span class="lbl">Example scenario</span><pre><code>Task: refactor the data layer of your app, then run the tests.
+
+Default mode:  Claude asks before each file write and each test run.
+               You leave for lunch; Claude waits at the first prompt.
+
+Auto mode:     File edits and test runs pass the classifier and run.
+               One step would delete a whole folder: blocked.
+               Claude picks a safer approach and continues.
+               You come back to finished work and a test result.</code></pre></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>The permission modes, compared</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Mode</th><th>Who approves actions</th><th>Good for</th><th>Main risk</th></tr></thead>
+      <tbody>
+        <tr><td>Default</td><td>You, for every write and bash command</td><td>Careful, hands-on work</td><td>Constant interruptions</td></tr>
+        <tr><td>Auto mode</td><td>A classifier; you only after repeated blocks</td><td>Longer tasks with fewer stops</td><td>Some risky actions may pass; some safe ones blocked</td></tr>
+        <tr><td><code>--dangerously-skip-permissions</code></td><td>Nobody</td><td>Isolated environments only</td><td>Dangerous, destructive outcomes</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>Run <code>claude --enable-auto-mode</code>, press Shift+Tab to select it, and give Claude a medium-size task in your app.</li>
+        <li>If you use <code>--dangerously-skip-permissions</code> on your real machine, switch to auto mode instead.</li>
+        <li>Watch which actions get blocked. Add clearer intent to your prompt if harmless steps are stopped.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Permissions mode</dt><dd>The rule for when Claude Code must ask you before acting.</dd></div>
+        <div><dt>Classifier</dt><dd>A model that sorts each action into safe or risky.</dd></div>
+        <div><dt>Data exfiltration</dt><dd>Sending private data out of your system without permission.</dd></div>
+        <div><dt>Isolated environment</dt><dd>A separate machine or container where mistakes cannot harm your real files.</dd></div>
+        <div><dt>Managed settings</dt><dd>Settings an admin controls for everyone in the organization.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="beyond-permission-prompts-making-claude-code-more-secure-and-autonomous.html"><small>Previous: note 19</small><b>Claude Code sandboxing</b></a><a class="next" href="auto-mode-in-production.html"><small>Next: note 21</small><b>Auto mode in production</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

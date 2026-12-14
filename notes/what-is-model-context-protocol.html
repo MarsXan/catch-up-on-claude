@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What MCP is</title>
+<meta name="description" content="Learn what MCP is, how clients and servers work, and how Connectors let Claude use your tools without custom code.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/what-is-model-context-protocol.html">
+<meta property="og:title" content="What MCP is">
+<meta property="og:description" content="Learn what MCP is, how clients and servers work, and how Connectors let Claude use your tools without custom code.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/what-is-model-context-protocol.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="what-is-model-context-protocol">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 3 of 100, part 1: Models, prompts and context</span>
+  <span class="tag">Skills, plugins &amp; MCP</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>What is Model Context Protocol? Connect AI to your world</h1>
+      <p class="lede">An AI assistant is only as useful as the data and tools it can reach. The Model Context Protocol (MCP) is <b>an open standard for how AI models talk to outside systems</b>: your docs, issue tracker, design files or error logs. An app builds one MCP connection, and <b>every compatible AI can use it</b>. In Claude, these connections are called Connectors.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/what-is-model-context-protocol">What is Model Context Protocol? Connect AI to your world</a>, October 31, 2025.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>Your request</b><span>You ask Claude to do something that lives in another app.</span></li>
+        <li><b>MCP client</b><span>Claude's side of the connection, built once by the AI app.</span></li>
+        <li class="hot"><b>MCP server</b><span>The app's side (Notion, Figma, Linear...), built once by the app maker.</span></li>
+        <li><b>Real action</b><span>Claude reads the data and takes actions, with no copy and paste.</span></li>
+      </ol>
+      <figcaption>Because both sides speak one standard, any MCP client can talk to any MCP server.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>Without access to your tools, you become the bridge. You copy text from Google Drive, a Slack thread or your code editor and paste it into the chat. The article calls this slow, manual, and risky, because it is easy to leave out important context.</p>
+    <p>On the builder side, the problem was worse. Every app needed custom code for every AI: one integration for Google Drive, another for Slack, another for Figma. MCP started at Anthropic: David Soria Parra was tired of copying code between Claude Desktop and his IDE (code editor). He saw a classic <b>M×N problem</b> (many apps times many AI tools = too many integrations) and, with Justin Spahr-Summers, designed MCP based on the Language Server Protocol. It was open-sourced in November 2024, and other AI providers now use it too.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: custom code and copy-paste</h3><ul><li>You paste context from tab to tab by hand.</li><li>Each AI needs its own integration with each app.</li><li>3 models and 3 data sources = 9 custom connections.</li></ul></div>
+      <div class="good"><h3>After: one shared standard</h3><ul><li>Claude reads and acts in your apps directly.</li><li>An app builds one MCP server; an AI builds one MCP client.</li><li>3 models and 3 data sources = 6 connections.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: one standard in the middle</h2>
+    <ol class="steps">
+      <li>
+        <h3>Think of MCP as USB-C for AI</h3>
+        <p>Before USB-C, every device had its own cable. As devices moved to USB-C, one cable worked everywhere. MCP does the same for AI: one standard format to connect models with apps, files and the web.</p>
+        <figure class="draw"><div class="dw"><div class="pr c2"><div class="pa"><p class="ph">Without MCP: 9 connections</p><div class="nt"><div class="nc c3"><div class="n"><b>Model A</b></div><div class="n"><b>Model B</b></div><div class="n"><b>Model C</b></div></div><div class="nm"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="16.7" x2="100" y2="16.7"/><line x1="0" y1="16.7" x2="100" y2="50.0"/><line x1="0" y1="16.7" x2="100" y2="83.3"/><line x1="0" y1="50.0" x2="100" y2="16.7"/><line x1="0" y1="50.0" x2="100" y2="50.0"/><line x1="0" y1="50.0" x2="100" y2="83.3"/><line x1="0" y1="83.3" x2="100" y2="16.7"/><line x1="0" y1="83.3" x2="100" y2="50.0"/><line x1="0" y1="83.3" x2="100" y2="83.3"/></svg></div><div class="nc c3"><div class="n"><b>Apps</b></div><div class="n"><b>Files</b></div><div class="n"><b>Web</b></div></div></div></div><div class="pa good"><p class="ph">With MCP: 6 connections</p><div class="nt"><div class="nc c3"><div class="n"><b>Model A</b></div><div class="n"><b>Model B</b></div><div class="n"><b>Model C</b></div></div><div class="nm"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="16.7" x2="50" y2="50.0"/><line x1="0" y1="50.0" x2="50" y2="50.0"/><line x1="0" y1="83.3" x2="50" y2="50.0"/><line x1="50" y1="50.0" x2="100" y2="16.7"/><line x1="50" y1="50.0" x2="100" y2="50.0"/><line x1="50" y1="50.0" x2="100" y2="83.3"/></svg><div class="n hot"><b>MCP</b></div></div><div class="nc c3"><div class="n"><b>Apps</b></div><div class="n"><b>Files</b></div><div class="n"><b>Web</b></div></div></div></div></div></div><figcaption>Without a standard, each model needs its own line to each source: 3 times 3. With MCP, everyone connects once: 3 plus 3. Add a fourth model, and you need one new line, not three.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/what-is-model-context-protocol">original article on claude.com</a></cite></figcaption></figure>
+      </li>
+      <li>
+        <h3>Two sides: clients and servers</h3>
+        <p>AI apps like Claude build an <b>MCP client</b>. Apps like Notion, Canva or Figma offer their tools and data through an <b>MCP server</b>. Once an AI has a client, it can reach thousands of servers built by the community. Once a company has a server, it works with every compatible AI. Because MCP is open source, anyone can build either side. Agents can even reach MCP servers behind your company firewall through MCP tunnels.</p>
+      </li>
+      <li>
+        <h3>In Claude, servers are called Connectors</h3>
+        <p>Open the directory in Claude, browse the available connectors, and click to add one. Each takes a few seconds to set up. Examples from the article: Notion (documentation), Linear (issue tracking), Stripe (payment data), Canva and Figma (design), Hubspot (CRM tasks) and Sentry (error tracking). Outside Claude, the open-source MCP Registry lists more servers.</p>
+      </li>
+      <li>
+        <h3>You stay in control of access</h3>
+        <p>Each server asks for specific permissions. You can approve or deny access, and revoke it at any time. Using connectors needs no technical knowledge: browse, install, authenticate.</p>
+      </li>
+      <li>
+        <h3>It is built for real workloads</h3>
+        <p>Local servers use <b>stdio</b> (the program's standard input and output), which adds very little overhead. Remote servers use Server-sent events (SSE) or Streamable HTTP, which keep the connection open. Responses can stream, so large jobs do not time out, and the protocol supports pagination, filtering and partial responses for big datasets.</p>
+      </li>
+      <li>
+        <h3>No server yet? Build one</h3>
+        <p>If you know TypeScript or Python, building your own server "takes some work, but isn't too complex". The MCP quickstart at modelcontextprotocol.io has working examples you can change for your needs.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>Context is the limit</h3><p>An AI can only help with what it can see and reach. MCP gives it a standard way in.</p></li>
+      <li><h3>N+M, not N×M</h3><p>Each AI and each app connects once to the standard, not once to every partner.</p></li>
+      <li><h3>Beyond chat</h3><p>With MCP, Claude can read an email thread and reply, or open a design brief and draft from it.</p></li>
+      <li><h3>Open, not Claude-only</h3><p>MCP is open source and other AI providers use it, so a server you build reaches the whole ecosystem.</p></li>
+      <li><h3>Permissions are yours</h3><p>Every server asks for specific access, and you can take it back at any time.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: connectors doing real work</h2>
+    <p class="ex-intro">The article describes three uses. The prompts below are example prompts written for this note to show each idea.</p>
+    <div class="code"><span class="lbl">Example prompt: Notion and Linear connectors (notes into tickets)</span><pre><code>Read my Notion page "Launch checklist" and create a Linear ticket
+for each open item, with a short description and a due date.</code></pre></div>
+    <div class="code"><span class="lbl">Example prompt: Figma in Claude Code (design into prototype)</span><pre><code>Look at the "Onboarding" frames in my Figma file and build a working
+prototype of these screens in my app.</code></pre></div>
+    <div class="code"><span class="lbl">Example prompt: Canva connector (new design)</span><pre><code>Create a launch announcement graphic in Canva for my app's new
+dark mode feature.</code></pre></div>
+    <p>In the article's words, the Notion and Linear pair turns "unstructured context into organized tickets in a separate project management system". The Figma connector lets Claude Code create working prototypes from designs, and the Canva connector lets Claude generate designs directly on the Canva canvas.</p>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Two ways to start</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Path</th><th>What you do</th><th>What you need</th></tr></thead>
+      <tbody>
+        <tr><td>Use a Connector in Claude</td><td>Browse the directory, add it, authenticate</td><td>No technical knowledge; a few seconds per connector</td></tr>
+        <tr><td>Build your own MCP server</td><td>Follow the MCP docs and quickstart examples</td><td>TypeScript or Python</td></tr>
+      </tbody>
+    </table></div>
+    <div class="scroll"><table>
+      <thead><tr><th>Who</th><th>What MCP gives them</th></tr></thead>
+      <tbody>
+        <tr><td>Developers</td><td>Build an integration once; it works with any compatible AI</td></tr>
+        <tr><td>Enterprises</td><td>Secure, IT-controlled AI connectivity across the company</td></tr>
+        <tr><td>Consumers</td><td>Connect favorite tools to AI instantly, no copy and paste</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>Add one connector you use every day (for example Sentry or Linear) and ask Claude a question that needs its data.</li>
+        <li>List the tabs you copy from most often while building your app. Check the directory or MCP Registry for a server for each.</li>
+        <li>If your app has an API others might want to use from AI, read the MCP quickstart and try a small server.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>MCP</dt><dd>Model Context Protocol: an open standard for how AI models connect to outside tools and data.</dd></div>
+        <div><dt>MCP client</dt><dd>The AI app's side of the connection, such as Claude.</dd></div>
+        <div><dt>MCP server</dt><dd>A program that offers an app's tools and data to AI, such as a Notion or Figma server.</dd></div>
+        <div><dt>Connector</dt><dd>Claude's name for an MCP server you add with a click.</dd></div>
+        <div><dt>M×N problem</dt><dd>When every one of M apps needs custom code for every one of N AI tools.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="claude-models-explained-choosing-the-best-model-for-your-use-case.html"><small>Previous: note 2</small><b>Choosing a Claude model</b></a><a class="next" href="prompt-caching.html"><small>Next: note 4</small><b>Prompt caching basics</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

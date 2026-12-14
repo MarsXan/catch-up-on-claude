@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>From agent idea to production</title>
+<meta name="description" content="Learn the five-phase playbook for taking an AI agent from idea to production: prioritize, design, evaluate, go live, sustain.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/how-anthropics-engineers-turn-ideas-into-ai-agents.html">
+<meta property="og:title" content="From agent idea to production">
+<meta property="og:description" content="Learn the five-phase playbook for taking an AI agent from idea to production: prioritize, design, evaluate, go live, sustain.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/how-anthropics-engineers-turn-ideas-into-ai-agents.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="how-anthropics-engineers-turn-ideas-into-ai-agents">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 52 of 100, part 5: Building your own agents</span>
+  <span class="tag">Building agents</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>How Anthropic's engineers turn ideas into AI agents</h1>
+      <p class="lede">A team can build a working agent prototype in days. Getting it into production takes much longer, and <b>most of that time goes to the work around the agent</b>: system access, expert review and sign-off. Anthropic's forward deployed engineers (engineers who work inside customer companies) use a playbook of <b>5 phases and 13 steps</b> to make that path predictable. The same ideas help with a small app: what to check before you build, and how to prove the agent works.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents">How Anthropic's engineers turn ideas into AI agents</a>, December 7, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>1. Prioritize</b><span>Is the work agent-shaped, worth building, and ready to build?</span></li>
+        <li><b>2. Discover and design</b><span>Learn how the work is done today. Design the agent and agree how it will be judged.</span></li>
+        <li class="hot"><b>3. Build, evaluate, prove</b><span>Prototype, build evals, improve against them, then run beside the real team.</span></li>
+        <li><b>4. Go live</b><span>Make the go/no-go call from the evidence.</span></li>
+        <li><b>5. Sustain</b><span>Roll out, reduce human review as trust grows, keep measuring.</span></li>
+      </ol>
+      <figcaption>The build itself is rarely the long part. Agree on the finish line early and measure against it.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>Before an agent goes live, the team needs access to the systems it uses, time from subject matter experts (SMEs, the people who know the work) to check its answers, and sign-off from the risk and compliance people who own the outcome.</p>
+    <p>Different groups expect different things from the agent. Without a plan, problems show up late. A repeatable playbook lets the team see those steps coming.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: no playbook</h3><ul><li>Access requests and security reviews start late and block the launch.</li><li>Approvers see results, then raise the bar or bring up new edge cases.</li><li>Experts spend their time writing test cases by hand.</li><li>Go-live stalls because nobody owns the decision.</li></ul></div>
+      <div class="good"><h3>After: the 13-step playbook</h3><ul><li>Access, environments and security reviews start on day one, in parallel with the build.</li><li>The acceptance bar is agreed in writing before the build and locked before production testing.</li><li>Evals come from snapshots of real production data; experts review output instead.</li><li>Go-live becomes a near-mechanical go/no-go call.</li></ul></div>
+    </div>
+    <p class="note">In the article's experience, most of the schedule risk sits in readiness: systems, process knowledge, data access, people, and security review. Not in the build.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: the 13-step build loop</h2>
+    <ol class="steps">
+      <li>
+        <h3>See the whole loop</h3>
+        <p>A use case enters at Prioritize, goes through design, build and go-live, then stays in Sustain. The next use case starts again at Step 1, but on the <b>same platform</b>.</p>
+        <figure class="draw"><div class="dw"><div class="fl"><div class="lp"><div class="fl"><div class="n"><b>Prioritize</b><span>Step 1</span></div><div class="ar"></div><div class="n"><b>Discover and design</b><span>Steps 2 to 5</span></div><div class="ar"></div><div class="n hot"><b>Build</b><span>Steps 6 to 10</span></div><div class="ar"></div><div class="n"><b>Go live</b><span>Step 11</span></div></div><div class="bk"><em>Next use case, same platform</em></div></div><div class="ar"></div><div class="n"><b>Sustain</b><span>Steps 12 and 13, for as long as the agent runs</span></div></div></div><figcaption>Every new use case goes through the same four phases. Looking after a live agent never ends.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents">original article on claude.com</a></cite></figcaption></figure>
+      </li>
+      <li>
+        <h3>Phase 1: prioritize with two checkpoints</h3>
+        <p>Each idea goes through two questions. <b>Is it agent-shaped?</b> (Does it need reasoning, and does it bring real business value?) <b>Is it ready to build?</b> (Are systems, process knowledge, data access, people and the security review in place or dated?)</p>
+        <p>First rule out simpler tools: an ML model for prediction, plain code for fixed rules, or one API call for a simple classification. A common failure is building an agent for work that is fully rule-based once someone writes the rules down.</p>
+        <figure class="draw"><div class="dw"><div class="dt"><div class="q"><div class="n"><b>Is it agent-shaped, and ready to build?</b></div></div><div class="y"><em>Yes</em></div><div class="a"><div class="n hot"><b>Build</b></div></div><div class="no"><em>No</em></div><div class="q"><div class="n"><b>Agent-shaped, but not ready?</b></div></div><div class="y"><em>Yes</em></div><div class="a"><div class="n"><b>Delay</b><span>Get access, data and people first</span></div></div><div class="no"><em>No</em></div><div class="q"><div class="n"><b>Would another tool do?</b></div></div><div class="y"><em>Yes</em></div><div class="a"><div class="n"><b>Redirect</b><span>For example to Claude Code</span></div></div><div class="no"><em>No</em></div><div class="q"><div class="n"><b>Backlog</b></div></div></div></div><figcaption>Two questions sort every idea: is this work for an agent, and is everything in place? Only a double yes gets built.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents">original article on claude.com</a></cite></figcaption></figure>
+      </li>
+      <li>
+        <h3>Phase 2: discover and design (steps 02 to 05)</h3>
+        <p><b>Discover:</b> watch the work end to end with experts and record baseline numbers (volume, cycle time, error rate). Start an <b>Agent Requirement Document</b> (ARD, a product spec for an agent) on day one; its gaps set the agenda for each expert session.</p>
+        <p><b>Design:</b> reimagine the process with an agent in it, then design the architecture (triggers, tools, decision points, escalation paths) and the platform: MCP servers (usually one per source system, with tools shaped around the agent's tasks), a sandboxed runtime, storage and observability. Build one platform per company or business unit, not one per use case.</p>
+        <p><b>Acceptance criteria:</b> accuracy targets, critical errors the agent must never make, human checkpoints, what it may read and write, and business metrics. Agree them in writing before the build, then lock them before production testing.</p>
+        <figure class="draw"><div class="dw"><div class="pr c2"><div class="pa"><p class="ph">The bar comes after the results</p><div class="lp"><div class="fl"><div class="n"><b>Improve the agent</b></div><div class="ar"></div><div class="n"><b>Reach the bar</b></div><div class="ar"></div><div class="n off"><b>The approvers move the bar</b></div></div><div class="bk"><em>Start again</em></div></div></div><div class="pa good"><p class="ph">The bar comes first</p><div class="fl"><div class="n"><b>Agree on the bar, in writing</b></div><div class="ar"></div><div class="n"><b>Collect proof against it</b></div><div class="ar"></div><div class="n hot"><b>Go or no go</b></div></div></div></div></div><figcaption>If people set the target after seeing results, the target moves. Agree early, and the last step is a short meeting.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents">original article on claude.com</a></cite></figcaption></figure>
+      </li>
+      <li>
+        <h3>Phase 3: build, create evals, hillclimb (steps 06 to 08)</h3>
+        <p>Build a quick prototype from the process document and the ARD: system prompt, skills, tools and knowledge. Experts react to a demo much faster than to a written spec.</p>
+        <p>Then build a <b>golden dataset</b>: real cases with the inputs the agent sees and the right outputs. Best source: snapshots of production systems, served through mock MCP servers. Turn the acceptance criteria into graders: code checks, or a model score against an expert-written rubric. Weight graders by what an error costs.</p>
+        <p><b>Hillclimbing</b> means improving the agent step by step until it meets the bar. The team uses Claude Code to read many runs and group the failures.</p>
+        <figure class="draw"><div class="dw"><div class="lp h"><div class="fl h"><div class="n"><b>Run every case</b></div><div class="ar"></div><div class="n"><b>Read the runs</b></div><div class="ar"></div><div class="n"><b>Group the failures</b></div><div class="ar"></div><div class="n hot"><b>Fix the biggest group</b><span>In the prompt, the tools or the skills</span></div></div><div class="bk"><em>New version, run again</em></div></div></div><figcaption>Each round gives a new version that is a little closer to the bar. Fix one group at a time, so you know what helped.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents">original article on claude.com</a></cite></figcaption></figure>
+      </li>
+      <li>
+        <h3>Prove it in production (steps 09 and 10)</h3>
+        <p>Move the stack to production, point tools at real systems, add the trigger, the UI and the agent's permissions, and run a smoke test. Then run in <b>production shadow mode</b>: the agent works on live cases next to the current team, but nobody acts on its output. Experts grade both on the same rubric, and every agent error becomes a new eval case.</p>
+      </li>
+      <li>
+        <h3>Go live and sustain (steps 11 to 13)</h3>
+        <p>Go-live should be close to mechanical: approvers confirm a bar they set, with evidence they asked for. Two common blockers: no single decision owner, and operations not ready (no owner, no rollback trigger, no trained team).</p>
+        <p>Roll out first to the case types where the agent did best in shadow mode, and reduce human review as it earns trust. Name an owner who checks samples of live output, runs regression evals on every change (including model upgrades), and keeps the agent and the written procedure in step.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>Not every task needs an agent</h3><p>Where fixed rules are enough, write code. Use an agent for the steps that need judgment.</p></li>
+      <li><h3>Start the slow things on day one</h3><p>Access requests, test environments and security reviews often take longer than the build itself.</p></li>
+      <li><h3>Agree the bar before you build</h3><p>A bar that keeps moving is a common reason go-live is delayed. The bar is a gate, not a ceiling.</p></li>
+      <li><h3>Evals from real, messy data</h3><p>Freeze inputs as the agent sees them, match real proportions, keep the reasoning, and hold out a set you never tune on.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: "should this be an agent?"</h2>
+    <p class="ex-intro">The team runs each idea through this checklist. If the answers are yes, or mostly yes, they advise an agent build.</p>
+    <div class="code"><span class="lbl">The checklist (shortened from the article)</span><pre><code>Technical shape: can an agent do this work well?
+- Orchestration:  many steps and systems, with reasoning between them?
+- Judgment:       needs interpretation of context or policy, not fixed rules?
+- Steerability:   is there a written SOP or template, or could one be written in days?
+- Verifiable:     is the output structured and checkable (report, filing, memo)?
+- Definability:   can you name the trigger, inputs and "done" in one sentence each?
+
+Commercial shape: should we build it?
+- Business value: a measurable outcome (cost, cycle time, revenue, risk)?
+- Volume:         high enough to clear the ROI bar, cost per case included?
+- Error tolerance: can the workflow live with the agent's error mode?
+- Controls:       are checks layered, so one miss does not reach the output?
+- Durability:     still worth having in a year?</code></pre></div>
+    <figure class="draw"><div class="dw"><div class="pr c2"><div class="pa"><p class="ph">Plain code</p><div class="fl"><div class="n"><b>Step 1</b></div><div class="ar"></div><div class="n"><b>Step 2</b></div><div class="ar"></div><div class="n"><b>Step 3</b></div><div class="ar"></div><div class="n"><b>Same order, every time</b></div></div></div><div class="pa good"><p class="ph">An agent</p><div class="fan k4 m"><div class="n hot"><b>A new case</b><span>The agent picks what it needs</span></div><div class="ks"><div class="k"><div class="n"><b>Read documents</b></div><i></i><i></i></div><div class="k"><div class="n"><b>Query systems</b></div><i></i><i></i></div><div class="k"><div class="n"><b>Check the policy</b></div><i></i><i></i></div><div class="k"><div class="n"><b>Ask a person</b></div><i></i><i></i></div></div><div class="n"><b>Answer, with reasons</b></div></div></div></div></div><figcaption>Rules that never change belong in code. Use an agent when each case needs a different way.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents">original article on claude.com</a></cite></figcaption></figure>
+    <figure class="draw"><div class="dw"><div class="qd"><p class="yl">Is it worth building?</p><span class="y1">High value</span><div class="n"><b>Prove the tech first</b></div><div class="n hot"><b>Build this first</b></div><span class="y0">Low value</span><div class="n"><b>Leave it</b></div><div class="n"><b>Prove the business value first</b></div><span class="x0">Low technical fit</span><span class="x1">High technical fit</span><p class="xl">Can an agent do it well?</p></div></div><figcaption>The checklist above gives each idea a place here. Two corners are easy, the other two must prove the missing half.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents">original article on claude.com</a></cite></figcaption></figure>
+    <p>The article's example: a claim review mixes fixed steps, a few judgment calls, and a lot of fetching and formatting. So judge the process <b>step by step</b> and use code for the rule-based parts.</p>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>Take one agent idea for your app and write the trigger, the inputs and what "done" looks like, one sentence each. If you cannot, it is not ready.</li>
+        <li>Collect real, messy cases with the right answer and the reason behind it. Keep some aside as a held-out set you never tune on.</li>
+        <li>Before you change the prompt again, write your acceptance bar and the mistakes the agent must never make.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Eval / golden dataset</dt><dd>A fixed set of real cases with correct answers, used to score the agent the same way every time.</dd></div>
+        <div><dt>Hillclimbing</dt><dd>Improving the agent in small rounds (run, read, group failures, patch) until it meets the bar.</dd></div>
+        <div><dt>Shadow mode</dt><dd>The agent works on live cases next to people, but its output is not used yet.</dd></div>
+        <div><dt>Acceptance criteria</dt><dd>The written bar the agent must meet to go live: accuracy, critical errors, checkpoints, access.</dd></div>
+        <div><dt>SOP and DRI</dt><dd>A standard operating procedure (the written way work is done), and the one person who has the final say.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="improved-web-search-with-dynamic-filtering.html"><small>Previous: note 51</small><b>Web search dynamic filtering</b></a><a class="next" href="building-multi-agent-systems-when-and-how-to-use-them.html"><small>Next: note 53</small><b>When to use multi-agent</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

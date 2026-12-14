@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Block's Fable migrations</title>
+<meta name="description" content="How Block uses one planning model and many smaller worker models for big code migrations, with humans approving every deploy.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/how-block-orchestrates-claude-fable-across-thousands-of-pull-requests.html">
+<meta property="og:title" content="Block's Fable migrations">
+<meta property="og:description" content="How Block uses one planning model and many smaller worker models for big code migrations, with humans approving every deploy.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/how-block-orchestrates-claude-fable-across-thousands-of-pull-requests.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="how-block-orchestrates-claude-fable-across-thousands-of-pull-requests">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 58 of 100, part 6: Many agents at once</span>
+  <span class="tag">Multi-agent systems</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>How Block orchestrates Claude Fable across thousands of pull requests</h1>
+      <p class="lede">Block (the company behind Square and Cash App) now runs its big code migrations with AI. Claude Fable acts as the <b>orchestrator</b>: it plans the work and directs up to dozens of <b>smaller, cheaper models</b> that make the actual edits. Bradley Axen, Block's Head of AI Capabilities, explains how they pick models, and why <b>humans still approve every deploy</b>.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/how-block-orchestrates-claude-fable-across-thousands-of-pull-requests">How Block orchestrates Claude Fable across thousands of pull requests</a>, October 8, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>A human steers</b><span>An engineer sets the direction for the migration.</span></li>
+        <li><b>Fable plans</b><span>It does the design work: data models, API specs, algorithms.</span></li>
+        <li class="hot"><b>Smaller models do the work</b><span>Up to dozens of Opus or Sonnet models edit files and run tests.</span></li>
+        <li><b>People approve</b><span>Changes pass security checks, then two humans approve the deploy.</span></li>
+      </ol>
+      <figcaption>The frontier model does the big design, cheaper models do the details, and humans keep the final gate.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>A <b>migration</b> is a big change across a codebase, like moving everything to a new library or API. At Block, one migration can mean hundreds or thousands of pull requests (PRs) across many repositories and millions of lines of code. In 2025, doing this with AI rarely worked: models needed a very well-shaped problem, and could only handle one or a few PRs at a time.</p>
+    <p>With Claude Fable 5, that changed. Fable can coordinate the work across many sessions. This is the first time, Axen says, that the answer was not "use the most powerful model 100% of the time". The best result comes from mixing models: a strong one to plan, cheaper ones to do the routine parts.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: humans coordinate</h3><ul><li>Humans split up and track the migration work.</li><li>Models take on one or a few PRs at a time.</li><li>Engineers spend time on mechanical edits.</li></ul></div>
+      <div class="good"><h3>After: Fable orchestrates</h3><ul><li>Fable plans and directs the work across many sessions.</li><li>In one migration, Block might merge a thousand PRs orchestrated by Fable.</li><li>Engineers focus on the hard design decisions.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: Block's model orchestration</h2>
+    <ol class="steps">
+      <li>
+        <h3>One planner, many workers</h3>
+        <p>A human engineer steers. Fable focuses on higher-level design: data models, API specs and algorithms. Then it hands out the small tasks, like editing files or running tests. Cheaper models such as Opus or Sonnet do those, sometimes dozens at once.</p>
+        <p>The money side works too. Early results show the orchestrator spends frontier tokens on complex planning up front, then a higher share of tokens goes to the smaller workers, without a drop in quality.</p>
+      </li>
+      <li>
+        <h3>A workspace built for many agents</h3>
+        <p>Many tools are built for one conversation. They do not keep up when you have 45 agents working with you. Block runs the whole setup in <b>Buzz</b>, its open-source workspace where humans and agents work side by side in shared channels and threads. It shows how the work is progressing.</p>
+      </li>
+      <li>
+        <h3>Pick the model and the effort level together</h3>
+        <p>Everyone in a technical role gets full access to frontier models. But using Fable to fix a typo in a README is "a very bad use of resources". So Block is building an <b>auto-selector</b> that suggests which model to use for a task.</p>
+        <p><b>Effort level</b> is a setting for how hard a model thinks (for example low, medium, high, xhigh). Axen treats each model and effort pair as a different option: "Fable on low might just be better than another model on xhigh." For every use case, Block benchmarks every model at every effort level, then gives a clear default, like "use this model on high for this kind of task".</p>
+      </li>
+      <li>
+        <h3>Agents also clean up tech debt</h3>
+        <p>People now ship more PRs than ever, so tech debt (messy code that slows future work) grows faster too. Block runs agents that make daily or weekly passes over a whole codebase, around a million lines, asking: "What do we need to clean up and consolidate?"</p>
+      </li>
+      <li>
+        <h3>Safeguards: humans own the last step</h3>
+        <ul>
+          <li>Merges to main, deploys to production and feature flag changes stay with people.</li>
+          <li>Agent changes must pass security checks, then <b>two humans</b> approve the deploy. An LLM cannot push those changes alone.</li>
+          <li>Many guardrails run outside the model: cheap checks, sometimes just a regex, and more and more small classifiers.</li>
+          <li>Secure by default: a network allow list instead of a deny list, and remote workstations that are easier to secure.</li>
+        </ul>
+        <p>Some things are allowed on purpose because blocking them costs too much speed: opening PRs, reviewing code, and querying logs and analytics databases. Here the model's own safeguards matter. In Block's tests, when asked to "hack around" the dual-approval system, Claude refuses.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>Big model plans, small models build</h3><p>Spend frontier tokens on the plan, and send most of the routine work to cheaper models.</p></li>
+      <li><h3>Model and effort form a grid</h3><p>Test each model at each effort level. A strong model on low can beat a weaker one on xhigh.</p></li>
+      <li><h3>Keep the final gate human</h3><p>Two people approve deploys. Agents can propose, but not push to production alone.</p></li>
+      <li><h3>Cheap checks first</h3><p>A regex or small classifier is fast, cheap, and does not need the model.</p></li>
+      <li><h3>Save what people learn</h3><p>Put skills and lessons into a shared system, so every agent run gets the best context, not just one person's laptop.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: one migration, split by role</h2>
+    <p class="ex-intro">This scenario follows the setup Block describes. The steps are a plain-words summary, not Block's code.</p>
+    <div class="code"><span class="lbl">Example scenario: a large migration</span><pre><code>Engineer:      sets the goal and steers
+Fable:         designs data models, API specs, algorithms;
+               splits the work into tasks
+Worker models: (Opus, Sonnet) make the file edits, run tests,
+               open the PRs
+Checks:        security checks run on every change
+People:        two humans approve the deploy;
+               merges to main and feature flags stay with people</code></pre></div>
+    <div class="code"><span class="lbl">Example prompt: a weekly tech-debt pass</span><pre><code>Look across this whole codebase. How's it going in here?
+What do we need to clean up and consolidate?
+List the top items and open small PRs for the safe ones.</code></pre></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Who does what</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Role</th><th>Does</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td>Claude Fable (orchestrator)</td><td>Plans, designs, directs the workers</td><td>Frontier intelligence is most useful on the big problem</td></tr>
+        <tr><td>Opus or Sonnet (workers)</td><td>File edits, running tests</td><td>More cost-effective for detailed, routine tasks</td></tr>
+        <tr><td>Regex and small classifiers</td><td>Cheap guardrail checks</td><td>Fast, and no model call needed</td></tr>
+        <tr><td>Humans</td><td>Steer, merge to main, approve deploys</td><td>Some things need guarantees</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>For your next big refactor, let your strongest model write the plan and a cheaper model such as Sonnet make the small edits.</li>
+        <li>Test one task at two effort levels on two models, and pick a default per task type.</li>
+        <li>Keep merge and deploy as human steps, and add a cheap check that needs no model, like a regex.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Orchestrator</dt><dd>A model that plans the work and directs other models to do it.</dd></div>
+        <div><dt>Migration</dt><dd>A big change across many files or repos, like moving to a new library.</dd></div>
+        <div><dt>Effort level</dt><dd>A setting for how hard a model works: low, medium, high, xhigh.</dd></div>
+        <div><dt>Tech debt</dt><dd>Messy or duplicated code that makes future changes slower.</dd></div>
+        <div><dt>Allow list</dt><dd>A list of what is permitted. Everything else is blocked.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="how-coderabbit-used-claude-to-build-an-agent-orchestration-system.html"><small>Previous: note 57</small><b>Plan before you code</b></a><a class="next" href="claude-managed-agents.html"><small>Next: note 59</small><b>Claude Managed Agents</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

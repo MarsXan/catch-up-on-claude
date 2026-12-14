@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Claude on-call for CI</title>
+<meta name="description" content="See how Anthropic&#x27;s CI team uses Claude Tag to detect, triage and resolve CI failures, and how to copy the setup.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/ai-ci-cd-on-call.html">
+<meta property="og:title" content="Claude on-call for CI">
+<meta property="og:description" content="See how Anthropic&#x27;s CI team uses Claude Tag to detect, triage and resolve CI failures, and how to copy the setup.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/ai-ci-cd-on-call.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="ai-ci-cd-on-call">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 87 of 100, part 9: Lessons from real teams</span>
+  <span class="tag">Building agents</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Claude on call: How Claude Tag serves as Anthropic's first responder for CI/CD failures</h1>
+      <p class="lede">An engineer on Anthropic's CI team explains the on-call agent he built. <b>Claude Tag</b> (Claude as a member of a Slack channel) watches alerts, investigates failures and posts its first analysis a <b>median of 14 minutes</b> after an incident opens. It runs on a few markdown files and connectors, and the setup took hours, not days.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/ai-ci-cd-on-call">Claude on call: How Claude Tag serves as Anthropic's first responder for CI/CD failures</a>, August 18, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>Detect</b><span>Claude reads every alert and decides: page a human now, or log it for the morning.</span></li>
+        <li class="hot"><b>Triage</b><span>Subagents check Grafana, logs, PagerDuty, GitHub and more in parallel, then one report.</span></li>
+        <li><b>Resolve</b><span>Most often, Claude writes a fix as a PR the on-call reviews and merges.</span></li>
+        <li><b>Verify and hand off</b><span>Claude checks the fix, writes a post-mortem and posts reports for people.</span></li>
+      </ol>
+      <figcaption>Claude takes the first pass at every stage; a human stays in charge of the decisions.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>CI/CD is the system that builds, tests and ships code on every change. When it breaks, someone "on call" must investigate, often at night. Anthropic's engineers now ship about 8x as much code per quarter as they did from 2021 to 2025, and every change still goes through the same CI gates. The author's conclusion: the only way to keep up with agentic coding is agentic CI.</p>
+    <p>Two problems made on-call hard: humans cannot set perfect alert rules up front, and checking every alert causes <b>alert fatigue</b>. Claude does not get tired, can read many sources at once, and keeps notes on every past incident.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: the on-call does everything</h3><p>A 10pm message says 44 tests stopped running. The engineer stops what he is doing, opens his laptop, and starts an hour-long investigate-and-fix process.</p></div>
+      <div class="good"><h3>After: Claude is first responder</h3><p>From his phone he asks <code>@Claude</code> what it sees. Claude finds the cause (a feature flag turned on that morning) and says a revert is safe. A colleague reverts; 3 minutes later Claude confirms the error rate is back to normal.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: from alert to handoff</h2>
+    <ol class="steps">
+      <li>
+        <h3>Set up the four things an on-call agent needs</h3>
+        <ul>
+          <li><b>Memory</b> and <b>schedules:</b> Claude Tag remembers across the on-call channel and runs routines from plain prompts like "run CI handoff every Monday at 9:00am EST".</li>
+          <li><b>Connections and access:</b> its own service account, with tools like Datadog and Grafana. It also watches other channels for alerts, config changes and PR updates.</li>
+          <li><b>Instructions:</b> markdown skills in a GitHub repo, so teammates edit them like code. They hold routing rules, policies and a lessons log.</li>
+        </ul>
+      </li>
+      <li>
+        <h3>Detect: Claude sorts the alerts</h3>
+        <p>For a new service, Claude studies the first few days of data and alerts and suggests better alert rules. Then it checks every alert against the criteria in <code>oncall.md</code>: page a human now, or write it down for later.</p>
+        <figure class="draw"><div class="dw"><div class="fl"><div class="bx"><div class="bt"><b>Three ways in</b></div><div class="bi c1"><div class="n"><b>An alert</b></div><div class="n"><b>A teammate's message</b></div><div class="n"><b>A filed incident</b></div></div></div><div class="ar"></div><div class="n hot"><b>Claude checks <code>oncall.md</code></b><span>Your rules for what is serious</span></div><div class="ar"></div><div class="fan k2"><div class="n"><b>Is it serious?</b></div><div class="ks"><div class="k"><div class="n"><b>Yes</b><span>Call the engineer, with the facts ready</span></div></div><div class="k"><div class="n"><b>No</b><span>Write it in <code>lessons.md</code></span></div></div></div></div></div></div><figcaption>All reports go through the same written rules. People wake up less often, and know more when they do.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/ai-ci-cd-on-call">original article on claude.com</a></cite></figcaption></figure>
+      </li>
+      <li>
+        <h3>Triage: many subagents, one report</h3>
+        <p>Claude starts a <b>dynamic workflow</b>: an orchestrator agent starts one executor subagent per source of truth (Grafana, log store, PagerDuty, Kubernetes, GitHub, incident channels), all connected through MCP. They chase leads in parallel and report back. The orchestrator writes one <b>SITREP</b> (situation report). In the fastest cases, it names the root cause within 4 minutes.</p>
+        <figure class="draw"><div class="dw"><div class="fan k4 m"><div class="n"><b>Six sources, read-only</b></div><div class="ks"><div class="k"><div class="n"><b>Agent 1</b></div><i></i><i></i></div><div class="k"><div class="n"><b>Agent 2</b></div><i></i><i></i></div><div class="k"><div class="n"><b>Agent 3</b></div><i></i><i></i></div><div class="k"><div class="n"><b>And 3 more</b></div><i></i><i></i></div></div><div class="n hot"><b>One report</b><span>For you, or for the next shift</span></div></div></div><figcaption>Each agent reads one source and cannot change it. The workflow joins what they found into a single page.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/ai-ci-cd-on-call">original article on claude.com</a></cite></figcaption></figure>
+        <p>The agents are guided by an <b>investigation skill</b> per bug class. One, 617 lines long, was written by Claude after the author debugged an incident with it turn by turn. A <code>lessons.md</code> file logs every past incident; Claude adds to it and reads it first.</p>
+        <p class="seen"><b>In the article's picture:</b> "multi-player mode". A human pushes back with another idea, Claude checks it and explains why it still recommends the revert, then confirms the error rate fell from 4.2% to 0.3%. <a href="https://claude.com/resources/articles/ai-ci-cd-on-call">See it in the article</a></p>
+      </li>
+      <li>
+        <h3>Resolve: fixes stay reviewed</h3>
+        <p>Most often Claude proposes a fix as a PR that the on-call reviews, merges and deploys. It also says when to drain or cordon parts of the Kubernetes cluster, or how to scale up for a demand surge. A separate agent in Claude Code, with the author's permissions, handles gradual rollouts behind feature flags.</p>
+      </li>
+      <li>
+        <h3>Verify, communicate, hand off</h3>
+        <p>Claude checks the fix with the same tools it used to investigate, writes a post-mortem to <code>lessons.md</code> and prepares a handoff report. Daily and weekly summaries let the next person continue.</p>
+        <figure class="draw"><div class="dw"><div class="fl h"><div class="bx"><div class="bt"><b>Signals</b></div><div class="bi c1"><div class="n"><b>Incidents</b></div><div class="n"><b>Build numbers</b></div><div class="n"><b>Merge queue</b></div><div class="n"><b>Deploy delay</b></div></div></div><div class="ar"></div><div class="n hot"><b>Claude Tag</b><span>Keeps one report fresh</span></div><div class="ar"></div><div class="n"><b><code>/ci-weather</code></b><span>Anyone can read it</span></div></div></div><figcaption>Engineers stop asking what is wrong with CI. The hard part was not the wiring, but making the report pleasant to read.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/ai-ci-cd-on-call">original article on claude.com</a></cite></figcaption></figure>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>Instructions live in files</h3><p>Skills and rules in git, so the team improves them like code.</p></li>
+      <li><h3>Detection stays deterministic</h3><p>Alerts follow fixed rules; Claude helps tune them and decides who to wake.</p></li>
+      <li><h3>Parallel subagents save time</h3><p>One agent per source, one combined report.</p></li>
+      <li><h3>Memory makes it better</h3><p><code>lessons.md</code> grows with every incident; repeated patterns move into the investigation skill.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: the 44 missing tests</h2>
+    <p class="ex-intro">The incident from the article's opening, and the plain-language files that drive the agent.</p>
+    <p class="seen"><b>In the article's picture:</b> the whole incident in seven minutes of chat. Claude names the exact flag and the safe value, a human makes the change, and Claude verifies the result without being asked again. <a href="https://claude.com/resources/articles/ai-ci-cd-on-call">See it in the article</a></p>
+    <div class="code"><span class="lbl">A rule in oncall.md: page now, or log for later</span><pre><code>If the error rate is greater than 2% for longer than 5 minutes
+AND it's not a known deploy window, page the on-call
+otherwise write it to lessons.md.</code></pre></div>
+    <div class="code"><span class="lbl">An entry Claude wrote in lessons.md</span><pre><code>query the data first, then theorize. Config tells you what could
+go wrong; metrics tell you what did.</code></pre></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>Write your app's "wake me up" rules in one markdown file, in plain words with numbers.</li>
+        <li>Start a <code>lessons.md</code>: after each bug, note what happened, root cause, fix and the gotcha.</li>
+        <li>On a Team or Enterprise plan, try Anthropic's <code>oncall-kit</code> on GitHub, which builds triage playbooks from your incident history.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>CI/CD</dt><dd>Continuous integration and delivery: automatic build, test and release on every change.</dd></div>
+        <div><dt>On-call</dt><dd>The engineer responsible for fixing problems at that time, even at night.</dd></div>
+        <div><dt>Claude Tag</dt><dd>Claude as a member of Slack channels, with its own identity and tools.</dd></div>
+        <div><dt>SITREP</dt><dd>Situation report: what is happening, the evidence, and next steps.</dd></div>
+        <div><dt>Orchestrator / executor</dt><dd>One agent splits the work; executor subagents each do a part and report back.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="how-cresta-turned-cx-expertise-into-an-agent-builder-on-the-claude-agent-sdk.html"><small>Previous: note 86</small><b>Cresta&#x27;s agent builder</b></a><a class="next" href="agentic-coding-is-straining-ci-heres-how-we-scaled-test-impact-analysis-at-anthropic.html"><small>Next: note 88</small><b>Scaling CI for agents</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

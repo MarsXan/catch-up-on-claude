@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Efficient Claude Code sessions</title>
+<meta name="description" content="Learn what drives Claude Code token cost and six habits, like /clear and @-mentions, that make sessions cheaper.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/maximizing-the-value-of-your-claude-code-sessions.html">
+<meta property="og:title" content="Efficient Claude Code sessions">
+<meta property="og:description" content="Learn what drives Claude Code token cost and six habits, like /clear and @-mentions, that make sessions cheaper.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/maximizing-the-value-of-your-claude-code-sessions.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="maximizing-the-value-of-your-claude-code-sessions">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 14 of 100, part 2: Claude Code every day</span>
+  <span class="tag">Claude Code</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Maximizing the value of your Claude Code sessions</h1>
+      <p class="lede">With Claude Code, every task has a price, and <b>the same fix can cost very different amounts</b> depending on how you run the session. This article explains what decides that price, and six small habits that make sure your tokens go to the thing you asked for. It applies on a subscription too: the same requests draw down your limits.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/maximizing-the-value-of-your-claude-code-sessions">Maximizing the value of your Claude Code sessions</a>, August 14, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>Set up first</b><span>Pick model and effort at the start, not in the middle.</span></li>
+        <li><b>Point, do not search</b><span>@-mention files so Claude skips the hunt.</span></li>
+        <li><b>Keep output quiet</b><span>Noisy command output stays in every later turn.</span></li>
+        <li class="hot"><b>/clear between tasks</b><span>Do not drag one task's context into the next.</span></li>
+        <li><b>Offload noise</b><span>Let a subagent read big logs and return only the answer.</span></li>
+      </ol>
+      <figcaption>Everything in the context is sent again on every turn, so keep it short and relevant.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>Your old editor cost the same whether you fixed one test or fifty. Claude Code is different: you pay per <b>token</b> (a small piece of text, often part of a word). In one session Claude reads the test and its file, makes the edit and is done in a few turns. In another it searches the repo first and reads a dozen files to find the same two. Every later turn carries all of that along, and the model must think around files it did not need.</p>
+    <p>Being efficient does not mean using fewer tokens overall. It means the tokens you use go to the work you asked for.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: one long, vague session</h3><ul><li>"The tests are failing": 6 turns of searching before the fix.</li><li>Three tasks in one session: about <b>1.9x the tokens</b>.</li><li>Switching <code>/model</code> mid-conversation: the whole chat is processed again at full price.</li></ul></div>
+      <div class="good"><h3>After: short, pointed sessions</h3><ul><li>"Fix <code>@utils.test.ts</code>": straight to the fix, 0 turns.</li><li><code>/clear</code> between the three tasks.</li><li>Model and effort chosen at the start, so the cache keeps working.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: what decides the cost of a session</h2>
+    <ol class="steps">
+      <li>
+        <h3>The same fix, two prices</h3>
+        <p>Each turn sends the whole conversation again. So a session that searches first piles up grep results and files, and pays for them on every request after.</p>
+        <figure class="draw"><div class="dw"><div class="bars"><div class="row hl"><span>Reads the two files that matter</span><div><i style="--w:27.8%"></i><b>5 requests</b></div></div><div class="row"><span>Searches first, then opens many files</span><div><i style="--w:100.0%"></i><b>18 requests</b></div></div></div></div><figcaption>The same fix in two sessions. The second one also fills its context with files it did not need, and pays for them again on every request.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/maximizing-the-value-of-your-claude-code-sessions">original article on claude.com</a></cite></figcaption></figure>
+      </li>
+      <li>
+        <h3>What decides the price of a token</h3>
+        <p><b>The model:</b> a bigger model costs more for every token, so everything else is multiplied by it. Use a larger model for hard or unclear problems, a smaller one for routine work.</p>
+        <figure class="draw"><div class="dw"><div class="pr c2"><div class="pa"><p class="ph">A simple task</p><div class="pl" role="img" aria-label="On a simple task both models rise fast and then stay flat at almost the same quality."><p class="py">Quality of the result</p><div class="pb"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline class="hot" points="0.00,100.00 4.00,67.56 8.00,48.28 12.00,36.81 16.00,29.99 20.00,25.94 24.00,23.53 28.00,22.10 32.00,21.25 36.00,20.74 40.00,20.44 44.00,20.26 48.00,20.16 52.00,20.09 56.00,20.06 60.00,20.03 64.00,20.02 68.00,20.01 72.00,20.01 76.00,20.00 80.00,20.00 84.00,20.00 88.00,20.00 92.00,20.00 96.00,20.00"/><polyline class="" points="0.00,100.00 4.00,73.30 8.00,56.11 12.00,45.04 16.00,37.90 20.00,33.31 24.00,30.35 28.00,28.45 32.00,27.22 36.00,26.43 40.00,25.92 44.00,25.59 48.00,25.38 52.00,25.25 56.00,25.16 60.00,25.10 64.00,25.07 68.00,25.04 72.00,25.03 76.00,25.02 80.00,25.01 84.00,25.01 88.00,25.00 92.00,25.00 96.00,25.00"/></svg><i class="pt hot" style="--x:60.0%;--y:80.0%"><em class="t">Larger model</em></i><i class="pt" style="--x:60.0%;--y:74.9%"><em class="b">Smaller model</em></i></div><p class="px">Tokens spent on the task</p></div></div><div class="pa good"><p class="ph">A hard task</p><div class="pl" role="img" aria-label="On a hard task the larger model is always higher. At medium effort it already reaches the quality that the smaller model reaches at max effort, with far fewer tokens."><p class="py">Quality of the result</p><div class="pb"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline class="hot" points="0.00,100.00 4.00,86.39 8.00,74.89 12.00,65.16 16.00,56.94 20.00,49.99 24.00,44.12 28.00,39.15 32.00,34.95 36.00,31.40 40.00,28.40 44.00,25.86 48.00,23.72 52.00,21.91 56.00,20.38 60.00,19.08 64.00,17.99 68.00,17.06 72.00,16.28 76.00,15.62 80.00,15.06 84.00,14.58 88.00,14.18 92.00,13.85 96.00,13.56"/><polyline class="" points="0.00,100.00 4.00,90.41 8.00,82.31 12.00,75.45 16.00,69.66 20.00,64.77 24.00,60.63 28.00,57.13 32.00,54.17 36.00,51.67 40.00,49.56 44.00,47.77 48.00,46.26 52.00,44.98 56.00,43.90 60.00,42.99 64.00,42.22 68.00,41.56 72.00,41.01 76.00,40.55 80.00,40.15 84.00,39.82 88.00,39.54 92.00,39.30 96.00,39.10"/><polyline class="ref" points="28.00,39.10 88.00,39.10"/></svg><i class="pt hot" style="--x:28.0%;--y:60.9%"><em class="l">medium</em></i><i class="pt hot" style="--x:88.0%;--y:85.8%"><em class="tl">Larger model</em></i><i class="pt" style="--x:88.0%;--y:60.5%"><em class="bl">Smaller model, max</em></i></div><p class="px">Tokens spent on the task</p></div></div></div></div><figcaption>Pay for the larger model when the task is hard. On a simple task you pay more for the same result. The curves are a sketch, not test data.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/maximizing-the-value-of-your-claude-code-sessions">original article on claude.com</a></cite></figcaption></figure>
+        <p><b>Input or output:</b> first the model reads your request (<b>prefill</b>, input tokens). Then it writes one token at a time (<b>decode</b>, output tokens), which keeps the GPU busy much longer. So output costs about 5x input. Much output is thinking, which the effort level controls.</p>
+        <p class="seen"><b>In the article's picture:</b> prefill handles the whole request in one pass. Decode runs the model once per output token: a 200-token answer is 200 runs. <a href="https://claude.com/resources/articles/maximizing-the-value-of-your-claude-code-sessions">See it in the article</a></p>
+      </li>
+      <li>
+        <h3>Prompt caching, and what breaks it</h3>
+        <p>If a request starts with the same tokens as the last one, the server reuses that work. Cache reads cost <b>0.1x</b> the input price; cache writes cost up to 2x, but only once. Claude Code does this for you. The cache must match from the start: tool definitions, system prompt, then the conversation. These throw it away:</p>
+        <ul>
+          <li><code>/model</code>, <code>/effort</code> or fast mode in mid-conversation: the cache is keyed on them.</li>
+          <li><code>/compact</code>: the conversation is replaced with a summary.</li>
+          <li><b>Time:</b> the cache expires after 1 hour on a subscription, 5 minutes on an API key.</li>
+        </ul>
+        <p>Cheap moments to switch: the start of a session or right after <code>/clear</code>. To drop a few bad turns, use <code>/rewind</code> instead of <code>/compact</code>: it keeps the cached part.</p>
+      </li>
+      <li>
+        <h3>Keep the context small</h3>
+        <p>Run <code>/context</code> in a fresh session to see what loads before you type: <code>CLAUDE.md</code>, MCP tool definitions. Move workflow-only instructions into skills and turn off unused MCP servers with <code>/mcp</code>.</p>
+        <figure class="draw"><div class="dw"><div class="bars"><h4>Turns spent on finding the file</h4><div class="row"><span>"The tests are failing"</span><div><i style="--w:100.0%"></i><b>6 turns</b></div></div><div class="row"><span>"Fix <code>utils.test.ts</code>"</span><div><i style="--w:16.7%"></i><b>1 turn</b></div></div><div class="row hl"><span>"Fix <code>@utils.test.ts</code>"</span><div><i style="--w:0.0%"></i><b>0 turns</b></div></div></div></div><figcaption>The more exact your prompt, the less Claude has to search. An @ puts the file straight into your message.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/maximizing-the-value-of-your-claude-code-sessions">original article on claude.com</a></cite></figcaption></figure>
+        <p>Command output also stays in the context. Output over 30,000 characters goes to a file automatically, but a test runner printing 400 passing lines does not. Use quiet flags.</p>
+      </li>
+      <li>
+        <h3>Keep sessions short</h3>
+        <p>Turn 40 re-reads the 39 turns before it, so one long session costs more than the same work in short ones. <code>/clear</code> when you start something new, <code>/compact</code> when an earlier part of the task is done. A <code>/loop</code> carries its whole session each time, so run it in a fresh terminal.</p>
+        <figure class="draw"><div class="dw"><div class="bars"><h4>Tokens sent for the same three tasks</h4><div class="row hl"><span><code>/clear</code> between the three tasks</span><div><i style="--w:52.6%"></i><b>1x</b></div></div><div class="row"><span>One long session for all three</span><div><i style="--w:100.0%"></i><b>1.9x</b></div></div></div></div><figcaption>Every turn sends the whole chat again. A long session carries task one through tasks two and three.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/maximizing-the-value-of-your-claude-code-sessions">original article on claude.com</a></cite></figcaption></figure>
+      </li>
+      <li>
+        <h3>Send noisy jobs to a subagent</h3>
+        <p>A <b>subagent</b> has its own context, with your <code>CLAUDE.md</code> but not your conversation. Only its answer comes back. It is overhead for small jobs, but pays off for big output like logs. Give a repeated noisy job its own subagent with <code>model: haiku</code>.</p>
+        <figure class="draw"><div class="dw"><div class="fan k3"><div class="n hot"><b>Main session</b><span>Keeps three short answers</span></div><div class="ks"><div class="k"><div class="bx"><div class="bt"><b>Subagent 1</b></div><div class="bi c1"><div class="n off"><b>Reads the build log</b></div></div></div></div><div class="k"><div class="bx"><div class="bt"><b>Subagent 2</b></div><div class="bi c1"><div class="n off"><b>Runs the test suite</b></div></div></div></div><div class="k"><div class="bx"><div class="bt"><b>Subagent 3</b></div><div class="bi c1"><div class="n off"><b>Digs through git history</b></div></div></div></div></div></div></div><figcaption>Each subagent fills its own window with big outputs and then throws it away (dashed). The main session stays small.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/maximizing-the-value-of-your-claude-code-sessions">original article on claude.com</a></cite></figcaption></figure>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>Everything is re-sent</h3><p>Each file or output stays in every later turn. Cached is cheap, not free.</p></li>
+      <li><h3>Output costs about 5x input</h3><p>Effort controls thinking, which is output. Match it to the task.</p></li>
+      <li><h3>Protect the cache</h3><p>Switch model or effort only at the start or after <code>/clear</code>.</p></li>
+      <li><h3>Short, focused sessions win</h3><p>One task per session; <code>/clear</code> before the next.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: a lean session</h2>
+    <p class="ex-intro">Commands and tips from the article, in the order you would use them.</p>
+    <div class="code"><span class="lbl">Start: check what you are on and what is loaded</span><pre><code>/model
+/effort
+/context
+/mcp</code></pre></div>
+    <div class="code"><span class="lbl">Work: point at the file instead of describing it</span><pre><code>Fix the failing test in @utils.test.ts</code></pre></div>
+    <div class="code"><span class="lbl">A CLAUDE.md line with a quiet command</span><pre><code>run a single test file with npx vitest run &lt;file&gt; --reporter=dot</code></pre></div>
+    <div class="code"><span class="lbl">Between tasks and before a break</span><pre><code>/clear      # new task: drop the old context
+/compact    # before you leave: cheap while still cached
+/rewind     # undo the last few turns, keep the cache</code></pre></div>
+    <div class="code"><span class="lbl">Grunt work: turn thinking off for one session (not on Fable 5)</span><pre><code>MAX_THINKING_TOKENS=0 claude</code></pre></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Where to look first</h2>
+    <p class="seen"><b>In the article's picture:</b> the four biggest costs, roughly in order: long sessions, too much in the context, more model or effort than the task needs, and cache breaks that re-process the whole chat at full price. <a href="https://claude.com/resources/articles/maximizing-the-value-of-your-claude-code-sessions">See it in the article</a></p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>Open a fresh session and run <code>/context</code>. Cut anything in <code>CLAUDE.md</code> or MCP you do not need.</li>
+        <li>Add your two or three daily commands, with quiet flags, to <code>CLAUDE.md</code>.</li>
+        <li>For one day, <code>/clear</code> between every task and @-mention files instead of naming them.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Token</dt><dd>A small piece of text. You pay (or use limits) per token.</dd></div>
+        <div><dt>Prefill / decode</dt><dd>Reading the request (input) vs writing the answer one token at a time (output).</dd></div>
+        <div><dt>Prompt cache</dt><dd>Saved work for the unchanged start of a request; reads cost 0.1x.</dd></div>
+        <div><dt>Context</dt><dd>Everything the model sees in a turn: prompt, files, outputs, chat history.</dd></div>
+        <div><dt>Subagent</dt><dd>A helper with its own context that returns only its answer.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="using-claude-code-session-management-and-1m-context.html"><small>Previous: note 13</small><b>Sessions and 1M context</b></a><a class="next" href="how-to-configure-hooks.html"><small>Next: note 15</small><b>Configure Claude Code hooks</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

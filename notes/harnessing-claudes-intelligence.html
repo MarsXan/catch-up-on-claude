@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent harness design</title>
+<meta name="description" content="Three patterns for keeping your agent harness lean as Claude improves, plus tips for prompt caching and tool boundaries.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/harnessing-claudes-intelligence.html">
+<meta property="og:title" content="Agent harness design">
+<meta property="og:description" content="Three patterns for keeping your agent harness lean as Claude improves, plus tips for prompt caching and tool boundaries.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/harnessing-claudes-intelligence.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="harnessing-claudes-intelligence">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 44 of 100, part 5: Building your own agents</span>
+  <span class="tag">Loops &amp; harnesses</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Agent harness design: 3 patterns for harnessing Claude's intelligence</h1>
+      <p class="lede">An <b>agent harness</b> is the software around the model: the loop, the tools, context management and guardrails. Every harness hides assumptions about what Claude cannot do. As Claude improves, <b>those assumptions go stale</b> and start holding it back. This article gives three patterns for a harness that keeps up, while <b>balancing speed and cost</b>.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/harnessing-claudes-intelligence">Agent Harness Design: 3 Patterns for Harnessing Claude's Intelligence</a>, April 2, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>Use what Claude knows</b><span>General tools like bash and a text editor.</span></li>
+        <li class="hot"><b>Ask what you can stop doing</b><span>Let Claude orchestrate, manage and save its own context.</span></li>
+        <li><b>Set boundaries carefully</b><span>Cache-friendly prompts and dedicated tools where safety or UX needs them.</span></li>
+      </ol>
+      <figcaption>A good harness gives Claude general tools and removes old workarounds as the model gets smarter.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>Models like Claude are "grown more than built": nobody can fully predict what a new version will do. So every harness contains guesses, like "Claude will forget, so I will build a retrieval system". A guess that was right for an older model can be wrong for the next one.</p>
+    <p>A real story from the article: Sonnet 4.5 used to stop work early when it sensed the context limit coming ("context anxiety"). The team added context resets to fix it. With Opus 4.5 the behavior was gone, and the resets became <b>dead weight</b>. Old workarounds like this can bottleneck a newer model. The key question: <b>what can I stop doing?</b></p>
+    <div class="vs">
+      <div class="bad"><h3>Before: the harness decides for Claude</h3><ul><li>Every tool result goes through Claude's context, even rows it does not need.</li><li>Huge hand-written system prompts with every instruction loaded up front.</li><li>Memory built as retrieval infrastructure around the model.</li></ul></div>
+      <div class="good"><h3>After: Claude decides, the harness sets limits</h3><ul><li>Claude writes code to filter and chain tool calls. BrowseComp: 45.3% to 61.6%.</li><li>Skills load only when needed; stale context gets removed.</li><li>Claude chooses what to save via compaction or a memory folder.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: the three patterns in practice</h2>
+    <ol class="steps">
+      <li>
+        <h3>Pattern 1: build on tools Claude knows well</h3>
+        <p>In late 2024, Claude 3.5 Sonnet reached 49% on SWE-bench Verified (then the best score) with just two tools: <b>bash</b> and a <b>text editor</b>. Claude Code is built on these same tools. Bash was not designed for agents, but Claude knows it, and gets better with it over time.</p>
+        <figure class="draw"><div class="dw"><div class="bars"><h4>SWE-bench Verified, a test with real coding tasks</h4><div class="row"><span>Sonnet 3.5</span><div><i style="--w:49.0%"></i><b>49.0%</b></div></div><div class="row"><span>Opus 4</span><div><i style="--w:72.5%"></i><b>72.5%</b></div></div><div class="row hl"><span>Opus 4.5</span><div><i style="--w:80.9%"></i><b>80.9%</b></div></div></div></div><figcaption>The tools stayed simple. The model got better at using them.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/harnessing-claudes-intelligence">original article on claude.com</a></cite></figcaption></figure>
+        <figure class="draw"><div class="dw"><div class="ly"><div class="n"><b>Programmatic tool calling</b><span>Claude writes a script that calls the tools</span></div><div class="n"><b>Skills</b><span>Claude reads a folder when it needs it</span></div><div class="n"><b>Memory</b><span>Claude keeps notes in files</span></div><div class="n hot"><b>Bash and a text editor</b><span>The only two basic tools</span></div><div class="n"><b>Claude</b></div></div></div><figcaption>Read it from the bottom. The three features on top need nothing more than a shell and a text editor.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/harnessing-claudes-intelligence">original article on claude.com</a></cite></figcaption></figure>
+      </li>
+      <li>
+        <h3>Pattern 2a: let Claude orchestrate its own actions</h3>
+        <p>Many harnesses send every tool result back through Claude's context. If Claude reads a large table to look at one column, it pays tokens for every row. Instead, give Claude a <b>code execution</b> tool (bash or a REPL). Claude writes code that calls tools, filters the results and passes them to the next call. <b>Only the final output</b> enters its context.</p>
+        <figure class="draw"><div class="dw"><div class="pr c2"><div class="pa"><p class="ph">Calling tools one by one</p><div class="fl"><div class="n"><b>Call 1, result into context</b></div><div class="ar"></div><div class="n"><b>Call 2, result into context</b></div><div class="ar"></div><div class="n"><b>Call 3, result into context</b></div><div class="ar"></div><div class="n"><b>Answer</b></div></div></div><div class="pa good"><p class="ph">Calling them from one script</p><div class="fl"><div class="n"><b>Claude writes one script</b></div><div class="ar"></div><div class="bx"><div class="bt"><b>The script runs</b></div><div class="bi c3"><div class="n off"><b>Call 1</b></div><div class="n off"><b>Call 2</b></div><div class="n off"><b>Call 3</b></div></div></div><div class="ar"></div><div class="n hot"><b>One short result into context</b></div><div class="ar"></div><div class="n"><b>Answer</b></div></div></div></div></div><figcaption>With one script, the raw results never reach the context. It filters them and gives back only what matters.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/harnessing-claudes-intelligence">original article on claude.com</a></cite></figcaption></figure>
+        <p>On BrowseComp (a web-browsing test), letting Opus 4.6 filter its own tool outputs raised accuracy from 45.3% to 61.6%.</p>
+      </li>
+      <li>
+        <h3>Pattern 2b: let Claude manage its own context</h3>
+        <p>Loading every instruction into the system prompt does not scale: each token uses up Claude's <b>attention budget</b>. With <b>skills</b>, only a short description of each skill (its YAML frontmatter) is loaded. Claude reads the full skill file only when a task needs it.</p>
+        <figure class="draw"><div class="dw"><div class="pr c2"><div class="pa"><p class="ph">A skill goes in</p><div class="fl"><div class="n"><b>Files</b><span>The skill waits in a folder</span></div><div class="ar"><em>when the task needs it</em></div><div class="n hot"><b>Claude</b></div></div></div><div class="pa"><p class="ph">A memory goes out</p><div class="fl"><div class="n hot"><b>Claude</b></div><div class="ar"><em>when something is worth keeping</em></div><div class="n"><b>Files</b><span>Notes Claude can read again later</span></div></div></div></div></div><figcaption>The same folder, two directions. Skills are know-how you give to Claude. Memory is what Claude saves for itself.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/harnessing-claudes-intelligence">original article on claude.com</a></cite></figcaption></figure>
+        <p><b>Context editing</b> does the opposite: it removes stale content like old tool results. And with <b>subagents</b>, Claude can move a task into a fresh context. For Opus 4.6, spawning subagents improved BrowseComp results by 2.8% over the best single-agent runs.</p>
+      </li>
+      <li>
+        <h3>Pattern 2c: let Claude save its own context</h3>
+        <p>Long tasks can outgrow one context window. Instead of building retrieval systems, let Claude choose what to keep. <b>Compaction</b> lets Claude summarize its past context. With the same setup, Sonnet 4.5 stayed flat at 43% on BrowseComp, while Opus 4.5 reached 68% and Opus 4.6 reached 84%.</p>
+        <p>A <b>memory folder</b> lets Claude write notes to files and read them later. On BrowseComp-Plus, it lifted Sonnet 4.5 from 60.4% to 67.2%.</p>
+        
+      </li>
+      <li>
+        <h3>Pattern 3a: design context for cache hits</h3>
+        <p>The Messages API is <b>stateless</b>: each turn, the harness resends everything. Prompt caching saves money, because cached tokens cost 10% of normal input tokens. To keep the cache working:</p>
+        <ul>
+          <li><b>Static first, dynamic last:</b> system prompt and tools at the start.</li>
+          <li><b>Send updates as messages:</b> append a <code>&lt;system-reminder&gt;</code> instead of editing the prompt.</li>
+          <li><b>Do not switch models mid-session:</b> caches are per model. Need a cheaper model? Use a subagent.</li>
+          <li><b>Be careful with tools:</b> adding or removing one breaks the cache. Use tool search, which appends.</li>
+          <li><b>Move the breakpoint</b> to the latest message in multi-turn agents (auto-caching does this).</li>
+        </ul>
+      </li>
+      <li>
+        <h3>Pattern 3b: use dedicated tools for boundaries</h3>
+        <p>Through bash, the harness sees only a command string. A <b>dedicated tool</b> with typed arguments lets the harness block, ask the user, show a UI, or log the action. Good candidates: hard-to-reverse actions like external API calls (ask for confirmation), an <code>edit</code> tool that checks the file has not changed since Claude read it, questions shown to the user as a modal.</p>
+        <figure class="draw"><div class="dw"><div class="pr c2"><div class="pa"><p class="ph">Claude calls the API from code</p><div class="fl"><div class="n"><b>Claude</b></div><div class="ar"></div><div class="n"><b>bash</b></div><div class="ar"></div><div class="n"><b>The API</b></div></div></div><div class="pa good"><p class="ph">The API is its own tool</p><div class="fl"><div class="n"><b>Claude</b></div><div class="ar"></div><div class="n hot"><b>Your harness</b><span>Can check, ask first, or log</span></div><div class="ar"></div><div class="n"><b>The API</b></div></div></div></div></div><figcaption>With bash, your harness sees only a command. Give an action its own tool when you want to control it, like sending mail or deleting data.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/harnessing-claudes-intelligence">original article on claude.com</a></cite></figcaption></figure>
+        <p>Re-check this choice over time. Claude Code's auto mode lets a second Claude judge whether a bash command is safe, which can reduce the need for dedicated tools. High-stakes actions may still deserve one.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>General tools grow with the model</h3><p>Bash and a text editor are the base for skills, memory and programmatic tool calling.</p></li>
+      <li><h3>Let Claude filter its own data</h3><p>Code execution keeps unneeded tool output out of context.</p></li>
+      <li><h3>Protect the cache</h3><p>Stable content first, no model switching, no tool churn.</p></li>
+      <li><h3>Prune dead weight</h3><p>After each new model, ask: what can I stop doing?</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: the same memory folder, two model generations</h2>
+    <p class="ex-intro">These are real memory files from Claude playing Pokémon, quoted in the article. Both are after about 14,000 steps.</p>
+    <div class="code"><span class="lbl">Before: Sonnet 3.5 (31 files, still in the second town)</span><pre><code>caterpie_weedle_info:
+- Caterpie and Weedle are both caterpillar Pokémon.
+- Caterpie is a caterpillar Pokémon that does not have poison.
+[...]</code></pre></div>
+    <div class="code"><span class="lbl">After: Opus 4.6 (10 files in folders, three gym badges)</span><pre><code>/gameplay/learnings.md:
+- Gen 1 Bag Limit: 20 items max. Toss unneeded TMs before dungeons.
+- B1F y=16 wall CONFIRMED SOLID at ALL x=9-28 (step 14557)
+[...]</code></pre></div>
+    <p>The older model wrote down what characters said. The newer one wrote short lessons from its own failures. Same tool, better use: let the model decide what to remember.</p>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>The numbers in the article</h2>
+    <div class="chart"><h3>Newer models get far more out of compaction (BrowseComp)</h3>
+      <div class="row"><span>Sonnet 4.5</span><i style="--w:51%"></i><b>43%</b></div>
+      <div class="row"><span>Opus 4.5</span><i style="--w:81%"></i><b>68%</b></div>
+      <div class="row hl"><span>Opus 4.6</span><i style="--w:100%"></i><b>84%</b></div>
+      <p class="cap">Redrawn from numbers in the article.</p></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>List the workarounds in your own agent code (filters, resets, long prompts). Test each one with the newest model and remove what is no longer needed.</li>
+        <li>Move rarely used instructions out of your system prompt and into skills.</li>
+        <li>Check your API calls: stable content first, and no model switching within a session.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Agent harness</dt><dd>The code around the model: loop, tools, context management, guardrails.</dd></div>
+        <div><dt>Code execution / REPL</dt><dd>A tool that lets Claude write and run code; a REPL runs code line by line.</dd></div>
+        <div><dt>Stateless API</dt><dd>The API remembers nothing between calls; you resend the history each turn.</dd></div>
+        <div><dt>Prompt caching</dt><dd>Reusing an unchanged start of a prompt so it costs 10% of normal input.</dd></div>
+        <div><dt>Context anxiety</dt><dd>A model wrapping up early because it senses the context limit coming.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="common-workflow-patterns-for-ai-agents-and-when-to-use-them.html"><small>Previous: note 43</small><b>Three agent workflow patterns</b></a><a class="next" href="unhobbling-agent-harnesses.html"><small>Next: note 45</small><b>Unhobbling agent harnesses</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

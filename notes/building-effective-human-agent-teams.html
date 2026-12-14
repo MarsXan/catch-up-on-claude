@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Human-agent teams</title>
+<meta name="description" content="Learn four team habits for working with Claude agents: work in public, set roles, set a north star, and build trust.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/building-effective-human-agent-teams.html">
+<meta property="og:title" content="Human-agent teams">
+<meta property="og:description" content="Learn four team habits for working with Claude agents: work in public, set roles, set a north star, and build trust.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/building-effective-human-agent-teams.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="building-effective-human-agent-teams">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 83 of 100, part 9: Lessons from real teams</span>
+  <span class="tag">Teams &amp; case studies</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Building effective human-agent teams</h1>
+      <p class="lede">Working with AI used to be "single-player": one person, one chat window, one task. With tools like Claude Tag, it becomes <b>multiplayer</b>: agents live in the team's workspace, work with many people, and share the team's goals. Anthropic has tested this for months, and the lessons are <b>four old team habits</b> that matter even more with agents.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/building-effective-human-agent-teams">Building effective human-agent teams</a>, June 24, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>Work in public</b><span>Agents only know what is written down and searchable.</span></li>
+        <li><b>Give everyone a role</b><span>One roster of humans and agents, each with the right tools.</span></li>
+        <li><b>Set a north star</b><span>A clear goal lets chosen agents suggest useful new work.</span></li>
+        <li class="hot"><b>Build trust over time</b><span>Give autonomy step by step, as agents prove they are reliable.</span></li>
+      </ol>
+      <figcaption>Good team habits are not new; agents just make it more costly to skip them.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>Until recently each person worked with their own agent, on their own tasks. A <b>multiplayer agent</b> is different: it works with many people at once, has its own memory and skills, its own credentials (not tied to one human), and lives where the work happens, for example in Slack.</p>
+    <p>The technology is only half of it. Teams also need ways of working and shared rules. Without them, people run private AIs on the side, repeat each other's work, and split the team's context into pieces.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: single-player AI</h3><ul><li>One human works with one agent in a private chat.</li><li>Everyone runs their own AI for the same job, like tracking metrics, and gets different numbers.</li><li>Sharing is decided one doc or channel at a time.</li><li>Agents miss decisions made in private messages and hallways.</li></ul></div>
+      <div class="good"><h3>After: multiplayer teams</h3><ul><li>Humans and agents share one roster, one set of documents and the same threads.</li><li>One metrics agent does the job once, and everyone sees the same numbers.</li><li>A few clear, workspace-level security boundaries decide what is shared.</li><li>Engineers have sent agents to handle 500 bug fixes on their own, after trust was built.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: four lessons for human-agent teams</h2>
+    <ol class="steps">
+      <li>
+        <h3>Know what a multiplayer agent needs</h3>
+        <p>To be a useful teammate, an agent needs three things: <b>persistent memory</b> to remember goals, <b>credentials not tied to a human</b> so it acts inside safe guardrails, and <b>broad access to information</b> so it learns how the organization works.</p>
+        <figure class="draw"><div class="dw"><div class="pr c2"><div class="pa"><p class="ph">Single player</p><div class="fl"><div class="n"><b>One person</b></div><div class="ar"></div><div class="n"><b>One agent</b></div><div class="ar"></div><div class="n"><b>One task</b></div></div></div><div class="pa good"><p class="ph">Multiplayer</p><div class="fan k3"><div class="n hot"><b>A manager, with agents</b></div><div class="ks"><div class="k"><div class="n"><b>Person, with agents</b></div></div><div class="k"><div class="n"><b>Person, with agents</b></div></div><div class="k"><div class="n"><b>Person, with agents</b></div></div></div></div></div></div></div><figcaption>With a team, the question is no longer how to prompt, but who does what and who reports to whom.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/building-effective-human-agent-teams">original article on claude.com</a></cite></figcaption></figure>
+      </li>
+      <li>
+        <h3>Lesson 1: work in public and give agents broad context</h3>
+        <p>Agents learn only from text the team makes searchable: Slack, code, docs and meeting notes. <b>If it is not written down and accessible, it does not exist</b> for an agent. So Anthropic makes new channels public inside the company by default, writes decisions into channels and notes every time, and sets a few clear security boundaries for whole workspaces.</p>
+        <p class="seen"><b>In the article's picture:</b> a team analyzing data together in Slack. Because the export was shared in public, Claude can answer one teammate, dig deeper for another, and share its analysis with everyone. <a href="https://claude.com/resources/articles/building-effective-human-agent-teams">See it in the article</a></p>
+        <p>Private work still has a place: you can send Claude a direct message, or use Claude.ai and Claude Cowork with your personal connectors.</p>
+      </li>
+      <li>
+        <h3>Lesson 2: give every human and agent a role and the right tools</h3>
+        <p>The team keeps one roster. Different agents hold different roles: one owns data analysis, another enforces the design standard, another runs research. Each needs the tools for its job, for example BigQuery for analysis or the Playwright MCP for QA. Humans keep the roles only humans should hold.</p>
+        <p class="seen"><b>In the article's picture:</b> roles are agreed in the chat. Claude suggests three jobs, and the human divides them: Claude owns the tracker, a person leads feedback with Claude drafting, and Claude posts the digest every morning. <a href="https://claude.com/resources/articles/building-effective-human-agent-teams">See it in the article</a></p>
+        <figure class="draw"><div class="dw"><div class="tb c3"><table><thead><tr><th>Agent</th><th>Its one job</th><th>How often</th></tr></thead><tbody><tr><th>Manager</th><td>Keeps goals and notes up to date</td><td>All the time</td></tr><tr><th>Tech lead</th><td>Looks at plans and the health of the code</td><td>Daily</td></tr><tr><th>Reviewer</th><td>Studies open issues and suggests a way</td><td>A few days a week</td></tr><tr><th>Coder</th><td>Takes issues and opens pull requests</td><td>Many times a day</td></tr><tr><th>PM</th><td>Turns feedback into issues</td><td>Every few hours</td></tr><tr><th>Comms</th><td>Keeps one status post fresh</td><td>Every half hour</td></tr></tbody></table></div></div><figcaption>One engineering team's agents. Each has a single job and its own rhythm. People set the goals and check the output.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/building-effective-human-agent-teams">original article on claude.com</a></cite></figcaption></figure>
+        <p>The team writes <b>skill files</b> to define each agent role, so others can quickly create agents of the same type, and adds new agents (like a release manager) as projects grow.</p>
+      </li>
+      <li>
+        <h3>Lesson 3: set a north star to make agents proactive</h3>
+        <p>A <b>north star</b> is an ambitious, long-term goal that helps decide which work matters. Humans always set it, write it down and share it with the agents, then name which agents may suggest new work. An internal tools team with the north star "make product onboarding more helpful" got an agent suggestion to rewrite onboarding error messages. Onboarding success went up the next week.</p>
+      </li>
+      <li>
+        <h3>Lesson 4: build trust over time</h3>
+        <p>Give agents autonomy in proportion to proven reliability. At first, review all agent work by hand and build checklists. Give agents ways to verify their own work: tests for code, rubrics and style guides for docs. Use a <b>Doer-Verifier</b> setup, where one agent does the task and another checks it. Track which task types each agent has earned, and retest when models change.</p>
+        <figure class="draw"><div class="dw"><div class="fl"><div class="n"><b>New issues</b></div><div class="ar"></div><div class="lp"><div class="fl"><div class="n hot"><b>Evaluator agents</b><span>Score importance and difficulty</span></div><div class="ar"></div><div class="n"><b>Ready to work on?</b></div></div><div class="bk"><em>Not ready yet</em></div></div><div class="ar"><em>important and easy first</em></div><div class="n"><b>Executor agents</b><span>Fix and open pull requests</span></div></div></div><figcaption>How one leader cleared a big backlog. At first people checked every decision. Later the agents learned which hard ones to bring to a person.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/building-effective-human-agent-teams">original article on claude.com</a></cite></figcaption></figure>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>Written down or it does not exist</h3><p>Agents learn only from searchable text. Put decisions where they can read them.</p></li>
+      <li><h3>One roster, clear owners</h3><p>Every human and agent knows what they own, and has the tools to do it.</p></li>
+      <li><h3>Humans set the north star</h3><p>A written goal gives chosen agents a direction for suggesting new work.</p></li>
+      <li><h3>Trust grows with proof</h3><p>Start with full review, add verifier agents, and widen autonomy per task type.</p></li>
+      <li><h3>Protect human attention</h3><p>Coach agents to batch questions, repeat key context and limit how much each person must review.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: starting a small human-agent team</h2>
+    <p class="ex-intro">The first prompt is from the article's Slack screenshot. The other two follow the article's advice on verification and weekly lessons.</p>
+    <div class="code"><span class="lbl">Ask Claude to propose the roster (from the article)</span><pre><code>Let's get a team roster set up. @Claude, read the channel,
+prioritize, and suggest the jobs that need to get done.</code></pre></div>
+    <div class="code"><span class="lbl">Example prompt: doer and verifier</span><pre><code>Fix the open bug reports tagged "low complexity".
+For each fix, use a separate verifier agent to check the change
+against the tests before you report it as done.
+If a fix needs a hard trade-off, stop and ask me instead.</code></pre></div>
+    <div class="code"><span class="lbl">Example prompt: weekly lessons</span><pre><code>Write this week's report. Include a "lessons &amp; missteps"
+section listing every mistake you made and how you will avoid
+it next time. Batch all your open questions for me into one list.</code></pre></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Questions to ask about your team</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Question from the article</th><th>Lesson</th></tr></thead>
+      <tbody>
+        <tr><td>Is all the information and access that agents and humans need public and broadly searchable?</td><td>Work in public</td></tr>
+        <tr><td>Can you write down your team's roster (humans and agents) and say what each member owns?</td><td>Defined roles</td></tr>
+        <tr><td>Does every human and agent have access to the right tools for their job?</td><td>Defined roles</td></tr>
+        <tr><td>Do you have rubrics or tests to verify key work products?</td><td>Build trust</td></tr>
+        <tr><td>Does your team have a clear north star everyone can reference?</td><td>North star</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>Write your app's north star in one sentence and put it in your project notes where your agents can read it.</li>
+        <li>Write down your decisions (in docs or CLAUDE.md), not just in your head, so agents work from the same context.</li>
+        <li>Pick one recurring job, define it as an agent role in a skill file, and review all its work by hand until it earns more freedom.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Multiplayer agent</dt><dd>An agent that works with many people at once, with its own memory, skills and credentials.</dd></div>
+        <div><dt>Claude Tag</dt><dd>A tool that puts Claude into team workspaces like Slack as a shared teammate.</dd></div>
+        <div><dt>Roster</dt><dd>The list of every human and agent on a team and what each one owns.</dd></div>
+        <div><dt>North star</dt><dd>An ambitious, long-term goal, set by humans, that guides which work to do.</dd></div>
+        <div><dt>Doer-Verifier</dt><dd>One agent does the task; a second agent checks the first one's work.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="running-an-ai-native-engineering-org.html"><small>Previous: note 82</small><b>AI-native engineering teams</b></a><a class="next" href="agents-you-can-coach-how-asana-builds-human-agent-teams-with-claude.html"><small>Next: note 84</small><b>Coaching agents at Asana</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

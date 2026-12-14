@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LLMs for code security</title>
+<meta name="description" content="A six-step loop for using Claude to find, verify, triage and patch vulnerabilities in your own code.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/using-llms-to-secure-source-code.html">
+<meta property="og:title" content="LLMs for code security">
+<meta property="og:description" content="A six-step loop for using Claude to find, verify, triage and patch vulnerabilities in your own code.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/using-llms-to-secure-source-code.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="using-llms-to-secure-source-code">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 73 of 100, part 8: Security</span>
+  <span class="tag">Security &amp; safety</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Using LLMs to secure source code</h1>
+      <p class="lede">Anthropic worked with security teams to find and fix vulnerabilities (security bugs) with Claude Opus. The main lesson: <b>finding bugs is now easy to run in parallel</b>. The hard part is everything after: proving a bug is real, ranking it and fixing it. This guide gives a <b>six-step loop</b> and free skills to run it on your own code.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/using-llms-to-secure-source-code">Using LLMs to secure source code</a>, May 27, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>Set up once</b><span>A threat model says what counts; a sandbox lets agents run safely.</span></li>
+        <li><b>Discover</b><span>Parallel agents search the code for candidate bugs.</span></li>
+        <li class="hot"><b>Verify</b><span>A separate agent tries to prove each finding wrong.</span></li>
+        <li><b>Triage</b><span>Remove duplicates and rank by real-world impact.</span></li>
+        <li><b>Patch</b><span>Test first, fix the root cause, attack the fix again.</span></li>
+      </ol>
+      <figcaption>Finding is cheap now; budget your time for what comes after the scan.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>Models can now find many security bugs quickly. In Anthropic's own scanning of open-source software, it had disclosed <b>1,596 vulnerabilities</b> by May 22, 2026. As far as it knows, only <b>97</b> had been patched. Finding has outrun fixing.</p>
+    <p>Before, finding a bug took real effort, and the engineer who found it also judged it. Now a model can find "a hundred candidates before lunch". If you send engineers a pile of findings where most are not real, they stop trusting the reports, and real bugs get ignored too.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: scan and dump</h3><ul><li>One agent finds bugs and judges them itself, and drops real ones.</li><li>Long checklist prompts, many duplicates.</li><li>No threat model: one team had a 40% false positive rate.</li><li>Engineers get a raw pile and lose trust.</li></ul></div>
+      <div class="good"><h3>After: the defender's loop</h3><ul><li>A separate adversarial verifier roughly <b>halved</b> non-exploitable findings.</li><li>Requiring it to build a working exploit brought false positives <b>near zero</b>.</li><li>With a clear threat model, one team's findings were exploitable 90% of the time.</li><li>Engineers get a short, ranked, owned list.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: the six steps of the find-and-fix loop</h2>
+    <ol class="steps">
+      <li>
+        <h3>Threat model: decide what counts as a vulnerability</h3>
+        <p>Most false positives (reports that are not real bugs) happen because the model misreads your <b>trust boundaries</b>: which inputs are trusted and which come from attackers. Build the threat model in two moves. First, <b>bootstrap</b>: give Claude what a new security engineer would get (architecture docs, entry points, git history, past vulnerabilities) and ask for a draft. Second, have Claude <b>interview</b> someone who knows the system, using Shostack's four questions: What are we building? What can go wrong? What are we doing about it? Did we do a good job?</p>
+        <figure class="draw"><div class="dw"><div class="fl"><div class="bx"><div class="bt"><b>Set up once</b></div><div class="bi c1"><div class="n"><b>Threat model</b><span>What can go wrong here</span></div><div class="n"><b>Sandbox</b><span>Where attacks are tried</span></div></div></div><div class="ar"></div><div class="lp"><div class="fl"><div class="n hot"><b>Find</b></div><div class="ar"></div><div class="n"><b>Verify</b></div><div class="ar"></div><div class="n"><b>Sort by risk</b></div><div class="ar"></div><div class="n"><b>Patch</b></div></div><div class="bk"><em>Again for new code</em></div></div></div></div><figcaption>The two boxes on top make the loop useful. Without a threat model you get a long list, and without a sandbox you cannot prove a bug is real.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/using-llms-to-secure-source-code">original article on claude.com</a></cite></figcaption></figure>
+        <p>Write down what you trust, read your dependencies' security policies, and keep a <code>THREAT_MODEL.md</code> in the repo.</p>
+      </li>
+      <li>
+        <h3>Sandbox: run agents safely and prove exploits</h3>
+        <p>One team told the model it had no network; it found it could fetch from GitHub anyway. So enforce limits with code, not words. Containers are fine for reading code, but run the target and its exploits in a microVM or full VM with outgoing traffic (egress) locked. <b>Never give the agent credentials</b> like <code>~/.aws</code>, <code>~/.ssh</code> or <code>.env</code>.</p>
+        <p>Allow network only during setup, then snapshot and cut it, allowing only the model API. Pin versions to match production. If a faithful sandbox is too hard, start with discovery from source code and budget more time to verify.</p>
+      </li>
+      <li>
+        <h3>Discovery: rich context, short prompts, good tools</h3>
+        <p>Give the goal and context (why you scan, what a finding that matters looks like) and let the model choose how. Long checklists make discovery <b>worse</b>. Ask for a structured report with an escape hatch for weak findings. Give tools: grep, glob, SAST scanners, fuzzers.</p>
+        <p>Do not just add more agents; that gave "tons of issues", mostly duplicates. Instead, split the code by attack surface or component, give each part its own agent, then run one system-level pass.</p>
+      </li>
+      <li>
+        <h3>Verification: a separate agent tries to disprove each finding</h3>
+        <p>Discovery aims to find everything (recall); verification aims to keep only real bugs (precision). Doing both in one agent made it drop true bugs. Run the verifier in a <b>fresh container</b> with no shared history, give it only the finding (or exploit) and the code, and tell it to assume the finding is false. If it can build a working <b>proof of concept (PoC)</b>, the bug is real.</p>
+      </li>
+      <li>
+        <h3>Triage: remove duplicates, rank by real impact</h3>
+        <p>Group findings by root cause: first a cheap pass (same file, same category, lines within ten of each other), then model rules. Then rate severity on six questions: reachability, attacker control, preconditions, authentication, read vs. write, and blast radius. Have the model <b>answer each question before choosing a severity</b>, so it does not jump from "SQL injection" to "critical". Give triage the same threat model.</p>
+      </li>
+      <li>
+        <h3>Patching: test first, fix the root cause, attack again</h3>
+        <p>Write a test that fails on the current code, then fix until it passes. Ask for the root cause and the smallest change. Search for variants: the same pattern elsewhere, and the same bug class. Check each patch on a ladder: it builds, the old PoC stops working, the old tests pass, and a fresh agent attacks the patch. <b>A human still owns every patch.</b></p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>Context beats cleverness</h3><p>The model knows your code but not your environment. A threat model fixes that.</p></li>
+      <li><h3>Find and judge separately</h3><p>An independent, skeptical verifier is the biggest quality lever.</p></li>
+      <li><h3>Proof, not opinion</h3><p>A working PoC in a sandbox is the best evidence a bug is real.</p></li>
+      <li><h3>Plan for after the scan</h3><p>Budget for verification, triage and patching before you budget for more scanning.</p></li>
+      <li><h3>Expect a long tail</h3><p>Later runs find fewer but harder bugs. Re-scan periodically or when code changes.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: run the loop with the companion repo</h2>
+    <p class="ex-intro">The repo and skill names come from the article. The severity rule is its suggested starting point; adjust it to your system.</p>
+    <div class="code"><span class="lbl">Start: clone the repo, then in Claude Code</span><pre><code>git clone https://github.com/anthropics/defending-code-reference-harness
+/quickstart</code></pre></div>
+    <div class="code"><span class="lbl">The skills for each step</span><pre><code>threat-model   bootstrap a draft, then interview a system owner
+vuln-scan      read THREAT_MODEL.md, split the code, scan in parallel
+triage         multi-vote verification, dedupe, rank by exploitability
+patch          one candidate diff per finding, checked by a reviewer agent</code></pre></div>
+    <div class="code"><span class="lbl">Starting severity rule (from the article)</span><pre><code>No preconditions + unauthenticated remote access  -&gt; critical or high
+One or two preconditions, or an authenticated path -&gt; medium
+Three or more preconditions, or local-only         -&gt; low</code></pre></div>
+    <div class="code"><span class="lbl">Example prompt for the verifier</span><pre><code>Assume this finding is a false positive. Search the code for
+reasons it is wrong: upstream validation, auth gates, type
+constraints, unreachable code. Call it real only if you can
+build a proof of concept that runs in the sandbox.</code></pre></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Finding is faster than fixing</h2>
+    <div class="chart"><h3>Open-source vulnerabilities from Anthropic's scanning, as of May 22, 2026</h3>
+      <div class="row"><span>Disclosed</span><i style="--w:100%"></i><b>1,596</b></div>
+      <div class="row hl"><span>Known to be patched</span><i style="--w:6%"></i><b>97</b></div>
+      <p class="cap">Redrawn from numbers in the article.</p></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>Write a one-page <code>THREAT_MODEL.md</code> for your app: what is trusted, where attackers can enter, what you care about.</li>
+        <li>Clone the reference repo and run <code>/quickstart</code> on its demo target to learn the loop.</li>
+        <li>For your next security fix, write a failing test first, then check that the fix makes it pass.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Threat model</dt><dd>A document of what you protect, who might attack, and which bugs matter.</dd></div>
+        <div><dt>Trust boundary</dt><dd>The line between inputs you trust and inputs an attacker could control.</dd></div>
+        <div><dt>Proof of concept (PoC)</dt><dd>A small script or input that shows the bug can really be exploited.</dd></div>
+        <div><dt>False positive</dt><dd>A reported bug that is not actually exploitable.</dd></div>
+        <div><dt>Triage</dt><dd>Sorting findings: removing duplicates and deciding what to fix first.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="zero-trust-for-ai-agents.html"><small>Previous: note 72</small><b>Zero Trust for agents</b></a><a class="next" href="how-anthropic-secures-its-ai-native-software-development-lifecycle.html"><small>Next: note 74</small><b>Securing an AI-native SDLC</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

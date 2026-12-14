@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Building skills guide</title>
+<meta name="description" content="See what the skills guide covers, who it is for, and how to build a first skill in 15-30 minutes.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/complete-guide-to-building-skills-for-claude.html">
+<meta property="og:title" content="Building skills guide">
+<meta property="og:description" content="See what the skills guide covers, who it is for, and how to build a first skill in 15-30 minutes.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/complete-guide-to-building-skills-for-claude.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="complete-guide-to-building-skills-for-claude">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 23 of 100, part 3: Skills, plugins and MCP</span>
+  <span class="tag">Skills, plugins &amp; MCP</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>A complete guide to building skills for Claude</h1>
+      <p class="lede">A skill lets you <b>teach Claude a workflow once</b> and have it follow that workflow the same way every time. This short article introduces a free, downloadable PDF guide that covers the whole path: planning, structure, testing and sharing. If you know your top 2-3 workflows, your first working skill takes about <b>15-30 minutes</b>.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/complete-guide-to-building-skills-for-claude">A complete guide to building skills for Claude</a>, January 29, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li class="hot"><b>Pick workflows</b><span>Choose the top 2-3 workflows you want Claude to repeat.</span></li>
+        <li><b>Structure</b><span>Follow the technical requirements for how a skill is built.</span></li>
+        <li><b>Test and iterate</b><span>Build with skill-creator, test, then improve.</span></li>
+        <li><b>Distribute</b><span>Share the skill so your team gets the same behavior.</span></li>
+      </ol>
+      <figcaption>Start small: two or three workflows you already repeat are enough for a first skill.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>Skills launched in October. Since then, Anthropic saw four groups ask for them: developers who want Claude to follow a specific workflow consistently, power users who automate repeated tasks like document creation or research, teams who want Claude to work the same way across the company, and builders of MCP connectors who want to pair their integration with a reliable workflow.</p>
+    <p>All four groups asked for the same thing: <b>more detailed guidance</b>. How should a skill be planned and structured? How do you test it? How do you share it? This guide was written to fill that gap. The article itself is short; the real content is in the PDF.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: explain the workflow every time</h3><p>You describe the same steps to Claude in each new chat, or you guess how to package them as a skill. There was no single place that explained structure, testing and sharing, so each person worked it out alone.</p></div>
+      <div class="good"><h3>After: teach it once, with a guide</h3><p>You write the workflow once as a skill, and Claude applies it consistently. The guide gives the technical requirements, patterns that worked in many use cases, ways to test, and fixes for common problems. With skill-creator, a first skill takes about 15-30 minutes.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: the path the guide walks you through</h2>
+    <ol class="steps">
+      <li>
+        <h3>Know the 2-3 workflows you want to automate</h3>
+        <p>The time estimate depends on this. If you can already name the top 2-3 workflows you repeat, building and testing a first skill takes about 15-30 minutes. If you cannot name them yet, start there: a skill is only as good as the workflow it describes.</p>
+      </li>
+      <li>
+        <h3>Decide: standalone or MCP-enhanced</h3>
+        <p>The guide covers two kinds of skills.</p>
+        <ul>
+          <li><b>Standalone skills</b> work with Claude's built-in abilities. Example: a fixed way to write documents or run a research process.</li>
+          <li><b>MCP-enhanced skills</b> sit on top of an MCP integration. MCP (Model Context Protocol) connects Claude to an outside tool or service. The skill adds the workflow knowledge: how to use that tool well.</li>
+        </ul>
+        <p>There is a dedicated section on MCP + Skills for connector builders.</p>
+      </li>
+      <li>
+        <h3>Follow the structure and the proven patterns</h3>
+        <p>The guide explains the technical requirements and best practices for how a skill is structured. It also collects patterns that have worked across different use cases, for both standalone and MCP-enhanced skills. Use these instead of inventing your own format.</p>
+      </li>
+      <li>
+        <h3>Build and test with skill-creator</h3>
+        <p>The 15-30 minute estimate assumes you use <b>skill-creator</b>, a skill that helps you create other skills. The guide covers how to test a skill and how to iterate on it, meaning improve it in small rounds based on what the tests show.</p>
+      </li>
+      <li>
+        <h3>Distribute, and troubleshoot</h3>
+        <p>Once a skill works, the guide shows how to distribute it, so a whole team can use it. It ends with common troubleshooting patterns for when a skill does not behave as expected.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>Teach once, same result every time</h3><p>The point of a skill is consistency: Claude follows your workflow without you repeating it.</p></li>
+      <li><h3>Two kinds of skills</h3><p>Standalone skills use Claude's built-in abilities. MCP-enhanced skills add workflow knowledge to a tool connection.</p></li>
+      <li><h3>Fast first win</h3><p>Know your top 2-3 workflows, use skill-creator, and expect 15-30 minutes to a first tested skill.</p></li>
+      <li><h3>The guide covers the full life</h3><p>Planning, structure, patterns, testing, iteration, distribution and troubleshooting.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: from a repeated chore to a skill</h2>
+    <p class="ex-intro">The article has no code, so here is a realistic way to start, following its advice: name your workflows, then build with skill-creator.</p>
+    <div class="code"><span class="lbl">Example scenario: pick your workflows first</span><pre><code>Workflows I explain to Claude again and again:
+1. Release checklist: bump version, update changelog, run tests, tag
+2. Code review for my app: what to check before I merge
+3. Writing the weekly update for my testers</code></pre></div>
+    <div class="code"><span class="lbl">Example prompt</span><pre><code>Use the skill-creator to help me build a skill for my release
+checklist. Ask me what the steps are, then help me test it
+on a real release.</code></pre></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Who the guide is for</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>You are</th><th>What you want from skills</th></tr></thead>
+      <tbody>
+        <tr><td>A developer</td><td>Claude follows specific workflows consistently</td></tr>
+        <tr><td>An MCP connector builder</td><td>Add workflow knowledge to your integration</td></tr>
+        <tr><td>A power user</td><td>Automate repeatable tasks like document creation or research</td></tr>
+        <tr><td>A team</td><td>Standardize how Claude works across the organization</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>Write down the 2-3 workflows you explain to Claude most often while building your app.</li>
+        <li>Download the PDF guide from the article and read the structure and testing parts first.</li>
+        <li>Block 30 minutes and build one skill with skill-creator. Test it on a real task the same day.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Skill</dt><dd>A packaged workflow that teaches Claude how to do a task your way.</dd></div>
+        <div><dt>Skill-creator</dt><dd>A skill that helps you build and test other skills.</dd></div>
+        <div><dt>MCP connector</dt><dd>An integration, built on the Model Context Protocol, that links Claude to an outside tool or service.</dd></div>
+        <div><dt>Iterate</dt><dd>Improve something in small rounds: test, change, test again.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="skills-explained.html"><small>Previous: note 22</small><b>Skills, MCP, subagents compared</b></a><a class="next" href="building-agents-with-skills-equipping-agents-for-specialized-work.html"><small>Next: note 24</small><b>Equipping agents with Skills</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

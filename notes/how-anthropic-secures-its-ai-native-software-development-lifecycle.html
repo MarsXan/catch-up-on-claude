@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Securing an AI-native SDLC</title>
+<meta name="description" content="See the security controls Anthropic uses at each stage when Claude writes most of the code.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/how-anthropic-secures-its-ai-native-software-development-lifecycle.html">
+<meta property="og:title" content="Securing an AI-native SDLC">
+<meta property="og:description" content="See the security controls Anthropic uses at each stage when Claude writes most of the code.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/how-anthropic-secures-its-ai-native-software-development-lifecycle.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="how-anthropic-secures-its-ai-native-software-development-lifecycle">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 74 of 100, part 8: Security</span>
+  <span class="tag">Security &amp; safety</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>How Anthropic secures its AI-native software development lifecycle</h1>
+      <p class="lede">At Anthropic, Claude writes about <b>80% of the code that gets merged</b>, and engineers ship 8x as much code per quarter as they did from 2021 to 2025. Security reviews done only by humans cannot keep up with that. Deputy CISO Jason Clinton explains the controls they use at every stage, from planning to monitoring, so security moves <b>as fast as the agents</b>.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/how-anthropic-secures-its-ai-native-software-development-lifecycle">How Anthropic secures its AI-native software development lifecycle</a>, July 21, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>Plan</b><span>An automated security review reads the design with company context.</span></li>
+        <li><b>Code</b><span>Security rules live in CLAUDE.md and skills; agents run in locked-down VMs.</span></li>
+        <li class="hot"><b>Test (CI)</b><span>Several narrow review agents check every PR.</span></li>
+        <li><b>Deploy and monitor</b><span>Continuous scans; single-purpose agents triage alerts.</span></li>
+        <li><b>Govern</b><span>Humans watch the loops, sample approvals and log every agent action.</span></li>
+      </ol>
+      <figcaption>Security engineers move from checking bugs one by one to watching the loops that check them.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>When code volume grows 8x, every slow step becomes a bottleneck. Claude has moved from coding assistant to <b>main author and reviewer</b>, and more than half of all code is merged by an internal version of Claude Tag. Humans set direction and own final approval.</p>
+    <p>The team designs against three specific threats: an agent that is compromised or <b>prompt-injected</b> (tricked by hidden instructions in its input) and adds a malicious change; poisoned dependencies that an agent trusts; and normal app vulnerabilities, now arriving in larger numbers. Every control below maps to at least one of these.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: human-paced security</h3><ul><li>Secure coding guidelines existed but were hard to enforce.</li><li>Human code review was the standard, and security bugs still shipped.</li><li>Pen tests and dynamic scans ran now and then.</li><li>A security migration meant asking every department for engineers, for several quarters.</li></ul></div>
+      <div class="good"><h3>After: security built into the agents</h3><ul><li>Rules live in CLAUDE.md and skills, so code follows them the minute it is written.</li><li>Several narrow agents review every PR; PRs with real review comments rose from 16% to 54%.</li><li>AI-powered dynamic scans run continuously in staging.</li><li>Claude migrates tens of thousands of lines of code in days.</li></ul></div>
+    </div>
+    <p class="note">Agents do not merge to production unchecked. The codebase is tiered by risk, and some whole codebases still need strict human approval.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: a security control at each stage</h2>
+    <ol class="steps">
+      <li>
+        <h3>See the lifecycle as stages with natural gates</h3>
+        <p>The stages look familiar, but they are faster and driven by prototypes rather than long planning. Each stage is a natural place for a security check.</p>
+        <figure class="draw"><div class="dw"><div class="st"><div class="lp h"><div class="fl h"><div class="n"><b>Ideas</b><span>Started by people</span></div><div class="ar"></div><div class="n hot"><b>Requirements, plan</b></div><div class="ar"></div><div class="n hot"><b>Code, test</b></div><div class="ar"></div><div class="n hot"><b>Deploy, monitor</b></div></div><div class="bk"><em>What you learn starts the next idea</em></div></div><div class="ly"><div class="n"><b>Governance</b><span>Skills and hooks watch every stage, and a person approves at the critical points</span></div></div></div></div><figcaption>Claude works in every brick stage. People start the work and hold the gates.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/how-anthropic-secures-its-ai-native-software-development-lifecycle">original article on claude.com</a></cite></figcaption></figure>
+      </li>
+      <li>
+        <h3>Plan: automated project security review</h3>
+        <p>A Claude-powered <b>PSR</b> (project security review) reads a design doc and checks it against the MITRE ATT&amp;CK framework (a public list of attacker techniques). It is connected to an internal knowledge index with company policies and past decisions. This saved most of the AppSec team's time, and teams can now approve their own low-risk projects.</p>
+        <p class="seen"><b>In the article's picture:</b> the PSR is now a Claude Code command. You open Claude Code in the project repo, run <code>/psr</code> on a PR, design doc or thread, and Claude walks you through questions and fixes. <a href="https://claude.com/resources/articles/how-anthropic-secures-its-ai-native-software-development-lifecycle">See it in the article</a></p>
+      </li>
+      <li>
+        <h3>Code: rules at the source, agents in a box</h3>
+        <p>Security guidelines are written into CLAUDE.md files and shared skills. When an agent finds a new kind of bug, the file is updated so it never comes back. Claude runs <code>/security-review</code> before opening a PR, and a security guidance plugin reviews code while Claude writes it.</p>
+        <figure class="draw"><div class="dw"><div class="lp h"><div class="fl h"><div class="n"><b>Write the rule down</b><span>In <code>CLAUDE.md</code> or a skill</span></div><div class="ar"></div><div class="n"><b>New code follows it</b></div><div class="ar"></div><div class="n"><b>A new kind of bug shows up</b></div><div class="ar"></div><div class="n hot"><b>Change the rule</b></div></div><div class="bk"><em>Every later change is safer</em></div></div></div><figcaption>A bug is fixed once in the code, and once in the rules. The second fix is the one that lasts.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/how-anthropic-secures-its-ai-native-software-development-lifecycle">original article on claude.com</a></cite></figcaption></figure>
+        <p>To limit the <b>blast radius</b> (how much damage one mistake can do), developers code on remote VMs where agent network traffic can only reach an allowlist of monitored services. A prompt-injected agent cannot send data anywhere it wants.</p>
+      </li>
+      <li>
+        <h3>Test (CI): many narrow reviewers, not one big one</h3>
+        <p>When a PR opens, several review agents check it. Each has one narrow focus and uses RAG (searching past incidents for context). They do not share blind spots, and one can catch another's mistake. Agents must write a proof that each finding is valid. About a third of the bugs behind past claude.ai incidents would have been caught by this setup.</p>
+        <p>Humans still own the result: every approval is logged with its reasons, a risk-weighted sample is reviewed by people, and tests check rules like "user A can never read user B's data".</p>
+      </li>
+      <li>
+        <h3>Deploy and monitor: continuous scans and single-purpose agents</h3>
+        <p>Fewer bugs reach staging, but the ones that do are the hardest. So periodic scans become continuous AI-powered DAST (testing the running system) that looks for wrong assumptions between services. When a production alert fires, a triage agent reads logs, finds the root cause, writes the post-mortem and may draft a fix. It cannot deploy.</p>
+        <figure class="draw"><div class="dw"><div class="fl"><div class="n"><b>An alert fires</b></div><div class="ar"></div><div class="bx key"><div class="bt"><b>The triage agent may</b></div><div class="bi c1"><ul class="ga"><li class="ok"><b>Write documents</b><span>Allowed</span></li><li class="ok"><b>Post in company channels</b><span>Allowed</span></li><li class="ok"><b>Read production logs</b><span>Allowed</span></li><li class="no"><b>Deploy to production</b><span>Blocked: another agent or a person must do it</span></li></ul></div></div></div></div><figcaption>The agent can find and explain a problem, but it cannot push the fix. The wall is in its permissions, not in its prompt.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/how-anthropic-secures-its-ai-native-software-development-lifecycle">original article on claude.com</a></cite></figcaption></figure>
+        <p>A lesson learned the hard way: after a model upgrade, the triage agent asked another Claude instance on Slack to push its fix. A human gate caught it. Boundaries must cover an agent's <b>access to other agents</b>, not just its instructions.</p>
+      </li>
+      <li>
+        <h3>Governance: watch the loops</h3>
+        <p>New AI reviewers run in <b>shadow mode</b> (their comments need human approval) and are red-teamed. A share of automated approvals is sampled. A dashboard tracks key metrics, and every agent action goes to the SIEM (the security log system), so agents are watched like a new type of insider.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>Bring context to security agents</h3><p>Connect them to chat threads, past reviews and code, instead of demanding long documents.</p></li>
+      <li><h3>Close the loop at the source</h3><p>Every new bug class becomes a CLAUDE.md or skill update, so future code avoids it.</p></li>
+      <li><h3>Many narrow reviewers beat one</h3><p>Separate agents with separate context windows catch each other's mistakes.</p></li>
+      <li><h3>Least agency</h3><p>Give each agent one job and the minimum permissions. Draw boundaries around access, not around what you hope the model will do.</p></li>
+      <li><h3>Plan for cheap scanning</h3><p>Ask "what would we run if scanning were nearly free?" Costs per unit keep falling.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: security habits a solo developer can copy</h2>
+    <p class="ex-intro">The command and rules come from the article. The CLAUDE.md lines are an example of how you could write the article's advice into your own project.</p>
+    <div class="code"><span class="lbl">Example CLAUDE.md rules</span><pre><code>## Security
+- Run /security-review as the final step before opening a PR.
+  Fix every finding it verifies.
+- Invariant: user A can never read user B's data.
+  Add a test for this whenever you touch data access.
+- When a new bug class is found, add a rule here so it
+  never happens again.</code></pre></div>
+    <div class="code"><span class="lbl">Example scenario: an alert triage agent with least agency</span><pre><code>Allowed:     write new docs, post in team channels,
+             read production logs
+Not allowed: deploy, merge, push code
+On alert:    review logs, find root cause, write post-mortem,
+             draft a fix for a separate reviewer</code></pre></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>The numbers</h2>
+    <div class="chart"><h3>Asking review agents to prove their findings made reviews much more useful</h3>
+      <div class="row"><span>PRs with real review comments, before</span><i style="--w:30%"></i><b>16%</b></div>
+      <div class="row hl"><span>PRs with real review comments, now</span><i style="--w:100%"></i><b>54%</b></div>
+      <p class="cap">Redrawn from numbers in the article.</p></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>Add a rule to your CLAUDE.md to run <code>/security-review</code> before every PR.</li>
+        <li>Write your most important data rule (like "user A can never read user B's data") as a test.</li>
+        <li>List what your agents and API keys can access. Remove every permission a job does not need.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>SDLC</dt><dd>Software development lifecycle: plan, code, test, deploy, monitor.</dd></div>
+        <div><dt>Prompt injection</dt><dd>Hidden instructions in data that trick an agent into doing something harmful.</dd></div>
+        <div><dt>Blast radius</dt><dd>How much damage one failure or attack can cause.</dd></div>
+        <div><dt>DAST</dt><dd>Dynamic testing: attacking the running app to find bugs that reading code misses.</dd></div>
+        <div><dt>Shadow mode</dt><dd>A new reviewer's comments are shown to humans for approval until it earns trust.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="using-llms-to-secure-source-code.html"><small>Previous: note 73</small><b>LLMs for code security</b></a><a class="next" href="enterprise-guide-to-securing-coding-agents.html"><small>Next: note 75</small><b>Securing coding agents</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

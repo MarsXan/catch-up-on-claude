@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The advisor strategy</title>
+<meta name="description" content="How a cheaper executor model can ask Opus for advice through the advisor tool to get better results at lower cost.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/the-advisor-strategy.html">
+<meta property="og:title" content="The advisor strategy">
+<meta property="og:description" content="How a cheaper executor model can ask Opus for advice through the advisor tool to get better results at lower cost.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/the-advisor-strategy.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="the-advisor-strategy">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 46 of 100, part 5: Building your own agents</span>
+  <span class="tag">Claude Platform &amp; API</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>The advisor strategy: give agents an intelligence boost</h1>
+      <p class="lede">The advisor strategy pairs a cheaper model that does the work (<b>Sonnet or Haiku, the executor</b>) with Opus as an <b>advisor</b> it can ask when stuck. You get close to Opus-level results at close to Sonnet-level cost. The new <b>advisor tool</b> makes this a one-line change in your API call.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/the-advisor-strategy">The advisor strategy: Give agents an intelligence boost</a>, April 9, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>Executor runs the task</b><span>Sonnet or Haiku calls tools and works every turn.</span></li>
+        <li class="hot"><b>Stuck? Ask the advisor</b><span>A tool call sends the shared context to Opus.</span></li>
+        <li><b>Advisor answers briefly</b><span>A plan, a correction, or a stop signal.</span></li>
+        <li><b>Executor continues</b><span>All inside the same API request.</span></li>
+      </ol>
+      <figcaption>The expensive model thinks only at the hard moments; the cheap model does everything else.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>When you build an agent, you usually trade intelligence against cost. Opus is the smartest model but the most expensive to run on every step. Sonnet and Haiku are cheaper, but they make more mistakes on hard decisions. A common fix is the sub-agent pattern: a big model splits the work and hands parts to smaller worker models. That needs orchestration logic and a pool of workers.</p>
+    <p>The advisor strategy <b>flips this</b>. The small model drives the whole task and only "calls up" to Opus when it hits a decision it cannot solve. There is no task splitting and no worker pool. Frontier-level reasoning is used only when needed, so most of the run costs what the small model costs.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: Sonnet alone</h3><ul><li>SWE-bench Multilingual score: 72.1%.</li><li>Cost per agentic task: $1.09.</li><li>Or pay Opus prices for every step.</li></ul></div>
+      <div class="good"><h3>After: Sonnet + Opus advisor</h3><ul><li>Score: 74.8% (+2.7 points).</li><li>Cost per task: $0.96 (11.9% less).</li><li>Enabled by adding one tool to your request.</li></ul></div>
+    </div>
+    <p class="note">With Sonnet, the advisor made tasks both better and cheaper in these tests. With Haiku, scores went way up but cost also went up compared with Haiku alone. Run your own evals before you switch.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: an executor that asks for help</h2>
+    <ol class="steps">
+      <li>
+        <h3>The executor does all the work</h3>
+        <p>Sonnet or Haiku runs the task from start to end: it calls tools, reads the results and keeps trying toward a solution. When it reaches a decision it cannot reasonably make, it calls the advisor like any other tool.</p>
+        <figure class="draw"><div class="dw"><div class="fl h"><div class="bx"><div class="bt"><b>The executor, every turn</b><span>Does all the work</span></div><div class="bi c1"><div class="lp"><div class="fl"><div class="n"><b>Sonnet works</b></div><div class="ar"></div><div class="n"><b>Uses tools</b></div></div><div class="bk"><em>Next turn</em></div></div></div></div><div class="ar"><em>asks when stuck</em></div><div class="n hot"><b>The advisor</b><span>Opus reads the same context and gives short advice. It uses no tools.</span></div></div></div><figcaption>The cheaper model drives. The stronger one sits beside it and speaks only when asked, so you pay for it only then.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/the-advisor-strategy">original article on claude.com</a></cite></figcaption></figure>
+      </li>
+      <li>
+        <h3>The advisor only gives guidance</h3>
+        <p>Opus reads the shared context and returns <b>a plan, a correction, or a stop signal</b>. Then the executor resumes. The advisor <b>never calls tools</b> and never writes the answer the user sees. Its reply is short, typically 400 to 700 text tokens.</p>
+      </li>
+      <li>
+        <h3>Results with Sonnet as executor</h3>
+        <p>On SWE-bench Multilingual (a coding test across nine languages), Sonnet with an Opus advisor scored higher and cost less per task than Sonnet alone.</p>
+        <p class="seen"><b>In the article's picture:</b> up means a better score, left means cheaper. The advisor run (orange, top left) is both better (74.8% vs 72.1%) and cheaper ($0.96 vs $1.09 per task). <a href="https://claude.com/resources/articles/the-advisor-strategy">See it in the article</a></p>
+        <p>The same held on two more tests, BrowseComp (agentic web search) and Terminal-Bench 2.0 (coding in a terminal).</p>
+        <figure class="draw"><div class="dw"><div class="tb c3"><table><thead><tr><th></th><th>Sonnet 4.6 alone</th><th class="hl">With an Opus advisor</th></tr></thead><tbody><tr><th>Web research score</th><td>58.1%</td><td class="hl">60.4%</td></tr><tr><th>Cost per task</th><td>$7.00</td><td class="hl">$6.13</td></tr><tr><th>Terminal coding score</th><td>59.6%</td><td class="hl">63.4%</td></tr><tr><th>Cost per task</th><td>$0.94</td><td class="hl">$0.88</td></tr></tbody></table></div></div><figcaption>Better and cheaper in both tests. Good advice early saves many wrong steps.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/the-advisor-strategy">original article on claude.com</a></cite></figcaption></figure>
+      </li>
+      <li>
+        <h3>Results with Haiku as executor</h3>
+        <p>On BrowseComp, Haiku with an Opus advisor scored 41.2%, more than double its solo 19.7%. It still trails Sonnet alone by 29% in score, but <b>costs 85% less per task</b>. That makes it a good choice for high-volume work.</p>
+        <figure class="draw"><div class="dw"><div class="tb c3"><table><thead><tr><th></th><th>Haiku 4.5 alone</th><th class="hl">With an Opus advisor</th></tr></thead><tbody><tr><th>Web research score</th><td>19.7%</td><td class="hl">41.2%</td></tr><tr><th>Cost per task</th><td>$0.20</td><td class="hl">$1.07</td></tr><tr><th>Terminal coding score</th><td>35.7%</td><td class="hl">49.0%</td></tr><tr><th>Cost per task</th><td>$0.35</td><td class="hl">$0.55</td></tr></tbody></table></div></div><figcaption>For the small model the advisor is not cheaper, but the scores jump. On web research it still costs far less than Sonnet.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/the-advisor-strategy">original article on claude.com</a></cite></figcaption></figure>
+      </li>
+      <li>
+        <h3>Turn it on with the advisor tool</h3>
+        <p>Add the beta header <code>anthropic-beta: advisor-tool-2026-03-01</code>, add the <code>advisor_20260301</code> tool to your Messages API request, and adjust your system prompt for your use case. The handoff happens <b>inside one <code>/v1/messages</code> request</b>: no extra round-trips and no context management on your side. The executor decides when to call it.</p>
+        <ul><li><b>Pricing:</b> advisor tokens are billed at the advisor's rates, executor tokens at the executor's rates.</li><li><b>Cost control:</b> <code>max_uses</code> caps advisor calls per request. Advisor tokens are reported separately in the usage block.</li><li><b>Works with other tools:</b> web search, code execution and the advisor can all run in the same loop.</li></ul>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>Small model drives, big model advises</h3><p>The opposite of a big orchestrator with small workers.</p></li>
+      <li><h3>The advisor never acts</h3><p>No tool calls, no user-facing output. Only a short plan, correction or stop.</p></li>
+      <li><h3>Sonnet + advisor: better and cheaper</h3><p>+2.7 points on SWE-bench Multilingual with 11.9% lower cost per task.</p></li>
+      <li><h3>Cap it with max_uses</h3><p>Limit advisor calls per request and track advisor tokens in the usage block.</p></li>
+      <li><h3>Test on your own evals</h3><p>Compare Sonnet solo, Sonnet + Opus advisor, and Opus solo.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: adding the advisor to an API call</h2>
+    <p class="ex-intro">This code is from the article. Sonnet is the executor; Opus is the advisor, allowed at most 3 times per request.</p>
+    <div class="code"><span class="lbl">Python: Messages API with the advisor tool</span><pre><code>response = client.messages.create(
+    model="claude-sonnet-4-6",  # executor
+    tools=[
+        {
+            "type": "advisor_20260301",
+            "name": "advisor",
+            "model": "claude-opus-4-6",
+            "max_uses": 3,
+        },
+        # ... your other tools
+    ],
+    messages=[...]
+)
+
+# Advisor tokens reported separately
+# in the usage block.</code></pre></div>
+    <div class="code"><span class="lbl">Beta header to add</span><pre><code>anthropic-beta: advisor-tool-2026-03-01</code></pre></div>
+    <p>What customers said: Bolt saw better architectural decisions on complex tasks with no overhead on simple ones. Genspark saw better agent turns, tool calls and scores than a planning tool it built itself. Eve Legal used Haiku 4.5 with an Opus 4.6 advisor for document extraction and matched frontier-model quality at 5× lower cost.</p>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>If your app calls Sonnet in an agent loop, add the advisor tool with <code>max_uses</code> set low, like 3.</li>
+        <li>Run the same test set three ways: Sonnet solo, Sonnet + Opus advisor, Opus solo. Compare score and cost.</li>
+        <li>For high-volume, simple jobs, try Haiku + Opus advisor and check whether the quality is enough.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Executor</dt><dd>The model that runs the task and calls tools every turn.</dd></div>
+        <div><dt>Advisor</dt><dd>A stronger model the executor consults on hard decisions. It never acts itself.</dd></div>
+        <div><dt>Benchmark</dt><dd>A fixed test set used to compare models, like SWE-bench or BrowseComp.</dd></div>
+        <div><dt>Percentage point</dt><dd>The plain difference between two percents: 72.1% to 74.8% is +2.7 points.</dd></div>
+        <div><dt>Beta header</dt><dd>An extra line in the API request that turns on a feature still in beta.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="unhobbling-agent-harnesses.html"><small>Previous: note 45</small><b>Unhobbling agent harnesses</b></a><a class="next" href="building-agents-when-to-fold-subagents-into-your-main-agent-loop.html"><small>Next: note 47</small><b>When to fold subagents</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

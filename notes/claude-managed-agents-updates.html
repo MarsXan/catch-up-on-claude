@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sandboxes and MCP tunnels</title>
+<meta name="description" content="Learn how self-hosted sandboxes and MCP tunnels keep agent tools, files, and private servers inside your own network.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/claude-managed-agents-updates.html">
+<meta property="og:title" content="Sandboxes and MCP tunnels">
+<meta property="og:description" content="Learn how self-hosted sandboxes and MCP tunnels keep agent tools, files, and private servers inside your own network.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/claude-managed-agents-updates.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="claude-managed-agents-updates">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 64 of 100, part 7: Running agents in production</span>
+  <span class="tag">Claude Platform &amp; API</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>New in Claude Managed Agents: self-hosted sandboxes and MCP tunnels</h1>
+      <p class="lede">Claude Managed Agents can now <b>run their tools in a sandbox you control</b> and <b>reach private MCP servers in your network</b>. Anthropic still runs the agent's "thinking" loop, but code, files and data stay inside your own security boundary. This matters whenever your agent must touch private code, customer data or internal services that are not allowed to leave your systems.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/claude-managed-agents-updates">New in Claude Managed Agents: self-hosted sandboxes and MCP tunnels</a>, May 19, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>Agent loop</b><span>Runs at Anthropic: orchestration, context management, error recovery.</span></li>
+        <li class="hot"><b>Your sandbox</b><span>Runs the tool calls on your infrastructure or a provider you pick.</span></li>
+        <li><b>Gateway</b><span>A small program you deploy. It makes one outbound connection.</span></li>
+        <li><b>Private MCP servers</b><span>Databases, private APIs and ticket systems become agent tools.</span></li>
+      </ol>
+      <figcaption>The planning happens at Anthropic. The doing and the data stay with you.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>An agent has two parts. The <b>agent loop</b> decides what to do next, keeps track of context and recovers from errors. The <b>tools</b> do the real work: run code, read files, install packages, call services. Managed Agents runs the loop for you, which saves a lot of engineering.</p>
+    <p>But many companies cannot send their code or data to someone else's machines, and their internal services are never open to the internet. So they had a hard choice: build and maintain their own agent harness (the loop plus everything around it), or accept that tools run outside their security boundary. One CTO quoted in the article put it this way: Managed Agents gives "a powerful harness without hand-rolling extra complexity", and the sandbox gives "the security boundary our enterprise customers need".</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: pick one</h3><ul><li>Use a managed agent, but tools and files leave your perimeter and your security tools do not see them.</li><li>Or build your own loop, versioning and background running by hand.</li><li>Private databases and APIs need a public way in before an agent can use them.</li></ul></div>
+      <div class="good"><h3>After: get both</h3><ul><li>Anthropic runs the loop; tool calls run in your sandbox under your network policies and audit logs.</li><li>Teams quoted in the article had a first useful agent in two days, or a working version in under a week.</li><li>A gateway makes one outbound connection. No inbound firewall rules, no public endpoints.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: moving the tools, then opening a private line</h2>
+    <ol class="steps">
+      <li>
+        <h3>Split the loop from the tools</h3>
+        <p>With a <b>self-hosted sandbox</b> (public beta), the agent loop stays on Anthropic's infrastructure, and tool execution moves to an environment you configure. That can be your own infrastructure or a managed sandbox provider.</p>
+        <figure class="draw"><div class="dw"><div class="fl h"><div class="bx"><div class="bt"><b>At Anthropic</b></div><div class="bi c1"><div class="n"><b>The agent loop</b><span>Plans, and streams events</span></div></div></div><div class="ar"><em>tool calls</em></div><div class="bx key"><div class="bt"><b>In your environment</b></div><div class="bi c1"><div class="n"><b>Control plane</b><span>Starts sandboxes</span></div><div class="n hot"><b>Sandboxes</b><span>Run the calls</span></div></div></div></div></div><figcaption>The thinking stays at Anthropic. Files and commands stay with you, in your own cloud or at a provider you pick.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/claude-managed-agents-updates">original article on claude.com</a></cite></figcaption></figure>
+      </li>
+      <li>
+        <h3>Your rules apply inside your perimeter</h3>
+        <p>Your network policies, audit logging and security tooling are already in place on your side, so they cover every tool call. Code, sensitive files, packages, services and repositories do not leave.</p>
+        <p>You also control the compute. You set the resource size and the <b>runtime image</b> (the prepared system with your languages and libraries). So heavy work like long builds or image generation gets the CPU, memory and capacity it needs.</p>
+      </li>
+      <li>
+        <h3>Choose a sandbox client</h3>
+        <p>Bring any sandbox client, or start with a supported provider: Cloudflare, Daytona, Modal or Vercel. Each has different strengths, like long-running machines, fast startup, GPUs, or keeping credentials out of the sandbox. The table below compares them.</p>
+      </li>
+      <li>
+        <h3>MCP tunnels: reach private services (research preview)</h3>
+        <p>MCP (Model Context Protocol) servers give agents tools and data. With an <b>MCP tunnel</b>, Managed Agents can call MCP servers inside your private network, so internal databases, private APIs, knowledge bases and ticketing systems become tools. You deploy a lightweight gateway that makes <b>a single outbound connection</b>. Traffic is encrypted end to end.</p>
+        <figure class="draw"><div class="dw"><div class="fl h"><div class="n"><b>Claude</b></div><div class="ar"><em>connects in</em></div><div class="n hot"><b>Secure tunnel</b></div><div class="ar rev"><em>connects out</em></div><div class="bx"><div class="bt"><b>Your network</b></div><div class="bi c1"><div class="n"><b><code>mcp-proxy</code></b><span>Opens the connection from inside</span></div><div class="n"><b>Your MCP server</b></div></div></div></div></div><figcaption>Nobody from outside has to get in. The proxy inside your network opens the line, so you need no open port.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/claude-managed-agents-updates">original article on claude.com</a></cite></figcaption></figure>
+        <p>Tunnels work in Managed Agents and the Messages API. Organization admins manage them in the workspace settings of the Claude Console.</p>
+      </li>
+      <li>
+        <h3>Get started</h3>
+        <p>Both features use the same core building blocks as the rest of Managed Agents. Read the self-hosted sandboxes docs, follow the cookbooks to set up a provider, and deploy an agent in the Claude Console. For MCP tunnels, request access with the form.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>Brain at Anthropic, hands with you</h3><p>The loop stays managed. Only tool execution moves into your sandbox.</p></li>
+      <li><h3>Your security tools keep working</h3><p>Network policies, audit logs and security tooling cover the agent's work, and files never leave.</p></li>
+      <li><h3>You size the machine</h3><p>Pick the CPU, memory and runtime image for heavy jobs like long builds or image generation.</p></li>
+      <li><h3>Outbound only</h3><p>An MCP tunnel's gateway connects out once. Your private servers never get a public address.</p></li>
+      <li><h3>Two maturity levels</h3><p>Self-hosted sandboxes are public beta. MCP tunnels are a research preview behind an access request.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: who runs what</h2>
+    <p class="ex-intro">A map of where each part lives once both features are set up, simplified from the article. Below it, how Clay used the setup.</p>
+    <div class="code"><span class="lbl">Example scenario: where each part runs (a map, not code)</span><pre><code>Anthropic infrastructure
+  agent loop: orchestration, context management, error recovery
+        | push work
+        v
+Your environment (or Cloudflare / Daytona / Modal / Vercel)
+  sandbox control plane: starts sandboxes, waits for tool calls
+  sandboxes: code, files, packages, services, data
+
+Your private network
+  mcp-proxy (gateway): one outbound connection to the tunnel
+  MCP servers: databases, private APIs, knowledge bases, tickets</code></pre></div>
+    <p><b>Clay's Sculptor</b> is an agent that builds, tests and monitors go-to-market (GTM) workflows by itself. Clay runs it on Managed Agents with Daytona sandboxes. In their words, they get "the power of a local agent with the reliability, versioning, and background execution of a cloud agent". Because they control the sandbox, they can mount external file stores and install packages on the fly.</p>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Which sandbox provider?</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Provider</th><th>What the article highlights</th><th>Example user</th></tr></thead>
+      <tbody>
+        <tr><td>Cloudflare</td><td>Small virtual machines (microVMs) and lighter isolates, at scale. You control outbound traffic: secrets are injected from outside, and proxies can audit, reroute or change it. Can reach internal services over Cloudflare's network.</td><td>Amplitude: Design Agent, for on-brand UI and marketing design</td></tr>
+        <tr><td>Daytona</td><td>Full, stateful computers that can run for hours. Reach them over SSH or a preview URL while a session runs. Pause and restore with all state kept.</td><td>Clay: Sculptor, a GTM engineering agent</td></tr>
+        <tr><td>Modal</td><td>Built for AI workloads. Sub-second startup on any image, hundreds of thousands of sandboxes at once, CPU and GPU on demand.</td><td>A CTO quoted in the article: working version in under a week</td></tr>
+        <tr><td>Vercel</td><td>VM security, private links to your cloud (VPC peering), bring your own cloud, millisecond startup. Its firewall adds credentials at the network edge, so they never enter the sandbox.</td><td>Rogo: an analyst agent for institutional finance</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>Write down what your agent's tools would touch: repos, files, a database, an internal API. Mark what must not leave your servers.</li>
+        <li>Pick one provider from the table and follow its cookbook to run a first agent in the Claude Console.</li>
+        <li>If your app has a private service you want an agent to use, request MCP tunnel access for that one first.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Sandbox</dt><dd>An isolated computer environment where an agent's tools run.</dd></div>
+        <div><dt>Perimeter</dt><dd>The edge of your own network and security controls.</dd></div>
+        <div><dt>Control plane</dt><dd>The part that starts sandboxes and hands them tool calls to run.</dd></div>
+        <div><dt>Runtime image</dt><dd>A prepared system with your languages and libraries installed, used to start each sandbox.</dd></div>
+        <div><dt>MCP tunnel</dt><dd>A private, encrypted link from Claude to an MCP server in your network, opened from the inside.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="new-in-claude-managed-agents.html"><small>Previous: note 63</small><b>Managed Agents: dreaming, outcomes</b></a><a class="next" href="building-always-on-agents.html"><small>Next: note 65</small><b>Building always-on agents</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

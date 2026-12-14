@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agents and MCP in production</title>
+<meta name="description" content="Why cloud agents use MCP instead of direct API calls or CLIs, and how to build good MCP servers and clients.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/building-agents-that-reach-production-systems-with-mcp.html">
+<meta property="og:title" content="Agents and MCP in production">
+<meta property="og:description" content="Why cloud agents use MCP instead of direct API calls or CLIs, and how to build good MCP servers and clients.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/building-agents-that-reach-production-systems-with-mcp.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="building-agents-that-reach-production-systems-with-mcp">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 29 of 100, part 3: Skills, plugins and MCP</span>
+  <span class="tag">Skills, plugins &amp; MCP</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Building agents that reach production systems with MCP</h1>
+      <p class="lede">An agent is only as useful as the systems it can reach: your database, your issue tracker, your cloud. Teams connect agents in three ways: <b>direct API calls, CLIs, or MCP</b>. This article explains when each fits, why agents that run in the cloud end up on MCP, and <b>patterns for building MCP servers and clients well</b>.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/building-agents-that-reach-production-systems-with-mcp">Building agents that reach production systems with MCP</a>, April 22, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>Direct API calls</b><span>Fine for one agent and one service. Breaks down when you have many.</span></li>
+        <li><b>CLI</b><span>Fast and light where there is a shell. Cannot reach web, mobile or cloud apps.</span></li>
+        <li class="hot"><b>Remote MCP server</b><span>One server reaches every compatible client, with standard auth.</span></li>
+        <li><b>Skills on top</b><span>Skills teach the agent how to use those tools for real work.</span></li>
+      </ol>
+      <figcaption>For agents in the cloud, MCP is the shared layer, and skills add the playbook.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>Most teams start by letting the agent call an API directly. That works for one agent and one service. But with no common layer in between, <b>every agent and service pair becomes its own custom integration</b>, with its own auth, tool descriptions and edge cases. With M agents and N services you build M×N integrations. A CLI gives a common layer, but a thin one: it needs a shell and a filesystem, and auth is usually a credential file on disk.</p>
+    <p>Production agents now run in the cloud so they can scale and run all the time. The systems they need are also in the cloud and behind auth. <b>MCP</b> (Model Context Protocol) is a standard protocol for this: your system runs an MCP server, and any compatible agent connects to it. Auth, discovery and meaning are standardized. Adoption shows it: the MCP SDKs passed <b>300 million downloads a month</b>, up from 100 million at the start of the year.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: one custom integration per pair</h3><ul><li>Each agent gets its own code for each service.</li><li>Auth and edge cases are solved again and again.</li><li>A CLI only works where there is a shell, not on web, mobile or cloud platforms.</li></ul></div>
+      <div class="good"><h3>After: one remote MCP server</h3><ul><li>It reaches Claude, ChatGPT, Cursor, VS Code and more, in any environment.</li><li>Auth and discovery come from the protocol.</li><li>As clients add spec features, your server gets more capable without new code.</li></ul></div>
+    </div>
+    <p class="note">MCP needs a bit more work up front than a direct API call. The article's advice: mature integrations ship all three. The API is the base, a CLI serves local work, and MCP serves cloud agents.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: patterns for good MCP servers and clients</h2>
+    <ol class="steps">
+      <li>
+        <h3>Build a remote server, with tools grouped by intent</h3>
+        <p>A <b>remote</b> server (reached over the network) is the only setup that works across web, mobile and cloud agents. Every major client is built to use it.</p>
+        <p>Do not copy your API one endpoint per tool. <b>Fewer, well-described tools work better.</b> Group tools around what the user wants to do, so the agent finishes a task in one or two calls. One <code>create_issue_from_thread</code> tool beats four separate tools for get, parse, create and link.</p>
+      </li>
+      <li>
+        <h3>For huge APIs, let the agent send code</h3>
+        <p>Some services have hundreds of operations (Cloudflare, AWS, Kubernetes). Grouped tools cannot cover them all. Instead, expose a thin tool that accepts code: the agent writes a short script, your server runs it in a <b>sandbox</b> (a safe, closed place to run code) against your API, and only the result comes back.</p>
+        <p>Cloudflare's MCP server is the reference: two tools, <b>search</b> and <b>execute</b>, cover about 2,500 endpoints in roughly 1K tokens.</p>
+      </li>
+      <li>
+        <h3>Add rich features where they help</h3>
+        <p><b>MCP Apps</b> let a tool return an interactive interface (a chart, form or dashboard) shown inside the chat. Servers that ship them see higher adoption and retention than text-only servers.</p>
+        <p><b>Elicitation</b> lets your server pause mid-tool-call to ask the user something. <b>Form mode</b> (widely supported) shows a native form: a missing value, a confirmation, a choice. <b>URL mode</b> (in Claude Code today) opens a browser for OAuth, a payment, or a credential that should never pass through the MCP client.</p>
+      </li>
+      <li>
+        <h3>Use standard auth</h3>
+        <p>If your server needs OAuth, the latest MCP spec supports <b>CIMD</b> (Client ID Metadata Documents) for client registration. Users get a fast first login and far fewer surprise re-login prompts. This is the recommended approach.</p>
+        <p>For cloud agents, <b>vaults</b> in Claude Managed Agents store the user's OAuth tokens. You register the tokens once, pass the vault ID when you create a session, and the platform adds and refreshes the credentials for each MCP connection. No secret store to build.</p>
+      </li>
+      <li>
+        <h3>Keep the client lean</h3>
+        <p>If you build the agent side (the MCP client), do not load every tool into context. <b>Tool search</b> lets the agent search the tool catalog and load only what it needs. In testing it cut tool-definition tokens by 85% or more, with high accuracy.</p>
+        <figure class="draw"><div class="dw"><div class="bars"><h4>Tokens used before any work starts, out of 200K</h4><div class="row"><span>All tools loaded at the start</span><div><i style="--w:100.0%"></i><b>77.2K</b></div></div><div class="row hl"><span>Tools found when needed</span><div><i style="--w:11.3%"></i><b>8.7K</b></div></div></div></div><figcaption>Of the 77.2K tokens, 72K are only descriptions of tools. With tool search, about 96% of the window stays free.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/building-agents-that-reach-production-systems-with-mcp">original article on claude.com</a></cite></figcaption></figure>
+        <p><b>Programmatic tool calling</b> processes tool results in code inside a sandbox, so the agent can loop, filter and add up results, and only the final output reaches the model. It cut token use by about 37% on complex multi-step work.</p>
+      </li>
+      <li>
+        <h3>Pair the server with skills</h3>
+        <p>MCP gives the agent <b>access</b> to tools and data. A skill gives it the <b>know-how</b>: the steps to use those tools for real work. Two ways to combine them:</p>
+        <ul><li><b>Plugins</b> bundle skills, MCP servers, hooks, LSP servers and subagents in one package. The Cowork data plugin has 10 skills and 8 MCP servers (Snowflake, Databricks, BigQuery, Hex and more).</li><li><b>Skills next to a server:</b> Canva, Notion and Sentry list a skill beside their connector. An MCP extension to deliver skills from the server itself is in progress.</li></ul>
+        <figure class="draw"><div class="dw"><div class="fan k3"><div class="n hot"><b>One skill</b><span>Knows when to use which server, and in what order</span></div><div class="ks"><div class="k"><div class="n"><b>Notion server</b></div></div><div class="k"><div class="n"><b>Slack server</b></div></div><div class="k"><div class="n"><b>GitHub server</b></div></div></div></div></div><figcaption>The servers give access. The skill holds the know-how, and its detail loads only when it is needed.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/building-agents-that-reach-production-systems-with-mcp">original article on claude.com</a></cite></figcaption></figure>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>Cloud agents need a common layer</h3><p>Direct calls create M×N custom integrations. A remote MCP server is built once and reaches every client.</p></li>
+      <li><h3>Tools by intent, not by endpoint</h3><p>A few well-described tools beat a full copy of your API.</p></li>
+      <li><h3>Context is precious</h3><p>Tool search (85%+ fewer definition tokens) and programmatic tool calling (about 37% fewer tokens) keep the agent sharp.</p></li>
+      <li><h3>Access plus know-how</h3><p>MCP gives tools; skills teach how to use them. Ship both.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: designing tools for your own app</h2>
+    <p class="ex-intro">The tool names below come from the article. They show the same job designed two ways.</p>
+    <div class="code"><span class="lbl">Endpoint-style: the agent must chain four calls</span><pre><code>get_thread
+parse_messages
+create_issue
+link_attachment</code></pre></div>
+    <div class="code"><span class="lbl">Intent-style: one call does the job</span><pre><code>create_issue_from_thread</code></pre></div>
+    <p>If your own app has an API, the lesson is simple: think about the three or four tasks a user would ask an agent to do, and make one clear tool for each.</p>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>The three paths, compared</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Path</th><th>Works well for</th><th>Where it struggles</th></tr></thead>
+      <tbody>
+        <tr><td>Direct API calls</td><td>One agent and one service, or a few integrations you do not reuse</td><td>At scale: every agent and service pair is custom (M×N)</td></tr>
+        <tr><td>CLI</td><td>Local machines and sandboxed containers with a shell</td><td>Mobile, web and cloud platforms with no container; auth is a file on disk</td></tr>
+        <tr><td>MCP</td><td>Cloud agents reaching remote systems behind auth, across many clients</td><td>Needs a bit more work up front</td></tr>
+      </tbody>
+    </table></div>
+    <div class="chart"><h3>MCP SDK downloads tripled this year</h3>
+      <div class="row"><span>Start of the year</span><i style="--w:33%"></i><b>100M / month</b></div>
+      <div class="row hl"><span>Now</span><i style="--w:100%"></i><b>300M+ / month</b></div>
+      <p class="cap">Redrawn from numbers in the article.</p></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>List the 3 to 5 tasks users would want an agent to do in your app. Sketch one intent-style MCP tool per task.</li>
+        <li>If your agent loads many MCP servers, turn on tool search and check how much context it frees.</li>
+        <li>Write a short skill that explains how to use your tools together, and ship it next to the server.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>MCP</dt><dd>Model Context Protocol: a standard way for agents (clients) to connect to tools and data (servers).</dd></div>
+        <div><dt>M×N problem</dt><dd>M agents times N services means M×N custom integrations to build and maintain.</dd></div>
+        <div><dt>Elicitation</dt><dd>An MCP feature that lets a server pause to ask the user a question, by form or by browser link.</dd></div>
+        <div><dt>CIMD</dt><dd>Client ID Metadata Documents: the recommended way to register clients for OAuth in MCP.</dd></div>
+        <div><dt>Tool search</dt><dd>Loading tool definitions only when needed, instead of all at the start.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="claude-code-mods.html"><small>Previous: note 28</small><b>Claude Code mods</b></a><a class="next" href="bringing-mcp-2026-07-28-to-claude.html"><small>Next: note 30</small><b>MCP 2026-07-28 update</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

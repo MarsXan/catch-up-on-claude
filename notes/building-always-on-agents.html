@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Building always-on agents</title>
+<meta name="description" content="Learn the five building blocks of an always-on agent: event inbox, timers, memory, permissions and outbox.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/building-always-on-agents.html">
+<meta property="og:title" content="Building always-on agents">
+<meta property="og:description" content="Learn the five building blocks of an always-on agent: event inbox, timers, memory, permissions and outbox.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/building-always-on-agents.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="building-always-on-agents">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 65 of 100, part 7: Running agents in production</span>
+  <span class="tag">Building agents</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Building always-on agents</h1>
+      <p class="lede">An always-on agent runs for weeks or months, wakes up when something happens, and acts <b>without you watching</b>. It is not really "on" all the time: it <b>sleeps, wakes for a short run, saves what it learned</b>, and sleeps again. The guide breaks the system around the agent into five building blocks you can build yourself with a database and two background services.</p>
+      <p class="src">Based on <a href="https://claude.com/resources/articles/building-always-on-agents">Building always-on agents</a>, November 13, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>Event inbox and timers</b><span>A message, webhook or due timer wakes the agent.</span></li>
+        <li><b>A run in a session</b><span>The normal agent loop works on the event.</span></li>
+        <li class="hot"><b>Memory and permissions</b><span>It reads what it knows, acts within its rights, writes back what it learned.</span></li>
+        <li><b>Outbox</b><span>It sends a short result to the user, or nothing.</span></li>
+        <li><b>Back to sleep</b><span>The user's reply or a timer starts the next run.</span></li>
+      </ol>
+      <figcaption>Each run is short, but the cycle never ends. That is what makes the agent feel always on.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>Always-on agents are <b>stateful</b> (they keep context across sessions) and <b>proactive</b> (they act without being asked). Inside, they use the same agent loop as any agent. What is different is the architecture around it: what wakes them up, what carries over between runs, and how their work reaches the user.</p>
+    <p>They are coming back because models got better. Newer models judge user intent better and know when to check in. And intelligence got cheaper, most of all for long tasks: on one long-horizon coding benchmark, Opus 5.5 cost 78% less per solved task than Opus 5. Many companies now want to add this kind of agent to their own products.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: a chat agent</h3><ul><li>It only runs when the user sends a message.</li><li>It streams every step to the user as it works.</li><li>If each event source calls the agent directly, two events can start competing runs, and a crash can lose an event.</li></ul></div>
+      <div class="good"><h3>After: an always-on agent</h3><ul><li>Webhooks, schedules and background jobs can wake it.</li><li>It works in the background and sends only the outcome.</li><li>Every event lands in an inbox first, so nothing is lost or run twice.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: the five building blocks</h2>
+    <ol class="steps">
+      <li>
+        <h3>The cycle: asleep, then a short run</h3>
+        <p>A <b>run</b> is one stretch of work: an event arrives, the agent does the task, and it saves what happened. A run works inside a <b>session</b>, the transcript of messages and tool calls. Between runs, the agent sleeps and spends no tokens.</p>
+        <figure class="draw"><div class="dw"><div class="ln"><div class="la"><div><b>The agent</b><span>Asleep most of the time, for no tokens</span></div><div class="tr"><i class="hot" style="--x:0%;--w:9%"></i><i class="off" style="--x:9%;--w:38%"></i><i class="hot" style="--x:47%;--w:9%"></i><i class="off" style="--x:56%;--w:44%"></i></div></div><div class="la"><div><b>Saved state</b><span>Read at the start, written at the end</span></div><div class="tr"><i class="" style="--x:0%;--w:100%"></i></div></div><div class="la ax"><div></div><p><span>An event wakes it up</span><span>Later</span></p></div></div></div><figcaption>Always on does not mean always running. The short brick runs cost money, the dashed sleep does not. The saved state is what joins the runs.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/building-always-on-agents">original article on claude.com</a></cite></figcaption></figure>
+      </li>
+      <li>
+        <h3>Event inbox: one safe place for every trigger</h3>
+        <p>Every source writes to an inbox instead of calling the agent. The simplest version: a <b>database table</b> of events, a <b>handler</b> (an HTTP endpoint) that writes to it, and a <b>worker</b> (a background service) that reads from it. Start with one inbox per user.</p>
+        <figure class="draw"><div class="dw"><div class="fl"><div class="n"><b>An event arrives</b></div><div class="ar"></div><div class="n hot"><b>Inbox</b><span>Stores it once. The same ID again is dropped.</span></div><div class="ar"></div><div class="n"><b>A worker wakes up</b></div><div class="ar"></div><div class="n"><b>One run</b><span>For all waiting events of a chat</span></div><div class="ar"></div><div class="n"><b>Marked as done</b><span>Only after the run has ended</span></div></div></div><figcaption>If something breaks in the middle, the event is still in the inbox and nothing is lost.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/building-always-on-agents">original article on claude.com</a></cite></figcaption></figure>
+        <ul><li>The handler answers fast; deeper checks, like prompt injection, happen in the run.</li><li>The inbox is the source of truth, so a new worker can retry if one dies.</li><li>Only one active worker per inbox, so runs do not overwrite each other.</li><li>Batch pending events: several user messages become one run and one reply.</li></ul>
+      </li>
+      <li>
+        <h3>Timers: how the agent acts on its own</h3>
+        <p>A <b>follow-up</b> is a deadline the agent sets for itself, like checking whether a reply came. A <b>schedule</b> is a repeating task, like a daily newsletter. Timers live in their own table. A <b>scheduler</b> checks it at a fixed interval, marks due follow-ups done, moves schedules to their next time, and adds an event to the inbox.</p>
+        <figure class="draw"><div class="dw"><div class="fl h"><div class="n"><b>A run sets a timer</b></div><div class="ar"></div><div class="n"><b>The scheduler finds what is due</b></div><div class="ar"></div><div class="n hot"><b>The inbox</b></div><div class="ar"></div><div class="n"><b>The next run</b></div></div></div><figcaption>A timer never starts a run by itself. Everything goes through the inbox, so there is only one way in.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/building-always-on-agents">original article on claude.com</a></cite></figcaption></figure>
+      </li>
+      <li>
+        <h3>Memory: what carries over between runs</h3>
+        <p>Memory is a folder of files kept in durable storage (a database or object store), so it outlives the worker. Rule of thumb: <b>only store what the agent cannot look up again</b>; for the rest, save a pointer. Keep four kinds: user instructions, notes about the user, what it already told the user, and progress on each task.</p>
+        <figure class="draw"><div class="dw"><div class="pr c2"><div class="pa good"><p class="ph">Read on every run</p><div class="ly"><div class="n"><b><code>instructions.md</code></b><span>The rules</span></div><div class="n"><b><code>index.md</code></b><span>What is where</span></div><div class="n"><b><code>reported.md</code></b><span>What was already said</span></div></div></div><div class="pa"><p class="ph">Read when needed</p><div class="ly"><div class="n off"><b><code>notes/</code></b></div><div class="n off"><b><code>progress/</code></b></div></div></div></div></div><figcaption>Three small files are always there. The index tells the agent which of the bigger ones to open.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/building-always-on-agents">original article on claude.com</a></cite></figcaption></figure>
+        <p>Every run pays a fixed "overhead": system prompt, tools and memory files. Keep it lean and use prompt caching. When a session grows too long, compact it or start a new one; both lose detail, so save what matters to memory first.</p>
+        <figure class="draw"><div class="dw"><div class="pl" role="img" aria-label="Context grows with every run until old messages are turned into a summary. Then it drops and grows again. A fixed part at the bottom is always there."><p class="py">Context used</p><div class="pb"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline class="hot" points="0.00,83.02 24.00,56.60 44.00,32.08 56.00,16.98 57.00,67.92 76.00,47.17 96.00,26.42"/><polyline class="" points="0.00,83.02 96.00,83.02"/></svg><i class="pt hot" style="--x:56.0%;--y:83.0%"><em class="t">Chat becomes a summary</em></i><i class="pt" style="--x:96.0%;--y:17.0%"><em class="bl">System prompt, tools, memory</em></i></div><p class="px">Time in one session</p></div></div><figcaption>The fixed part at the bottom is paid on every run. The chat grows on top of it until it is squeezed into a summary. A sketch, not real data.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/building-always-on-agents">original article on claude.com</a></cite></figcaption></figure>
+      </li>
+      <li>
+        <h3>Permissions: the riskiest part</h3>
+        <p>A run holds the user's access and works unattended. For each tool call, the agent must proceed, block, or wait for approval. Three parts help. A <b>credential proxy</b> outside the agent adds real passwords or tokens to outgoing requests, so the agent never holds them. <b>Auto mode</b> classifiers block dangerous actions. A <b>deferred tool call</b> ends the run, saves the session mid-call, and shows the request to the user; their answer comes back as a new inbox event that resumes the session.</p>
+      </li>
+      <li>
+        <h3>Outbox, and the full loop</h3>
+        <p>A run ends in one of three ways: it sends a message, decides nothing needs saying, or asks the user through a deferred call. A simple "send" tool is often enough. Add an <b>outbox</b> table and a <b>dispatcher</b> service when you want to pace messages or recover from errors. Start quiet and earn the user's attention; evals help find the right amount.</p>
+        <figure class="draw"><div class="dw"><div class="fan k3"><div class="n"><b>A run ends</b></div><div class="ks"><div class="k"><div class="n"><b>Nothing to say</b><span>The run just stops</span></div></div><div class="k"><div class="n hot"><b>A message</b><span>Waits in the outbox until it is sent</span></div></div><div class="k"><div class="n"><b>A question</b><span>Like: approve this refund?</span></div></div></div></div></div><figcaption>Three ways a run can end. Saying nothing is a good one: start quiet and earn the user's attention.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/building-always-on-agents">original article on claude.com</a></cite></figcaption></figure>
+        <figure class="draw"><div class="dw"><div class="lp h"><div class="fl h"><div class="n"><b>Inbox</b><span>Events and timers</span></div><div class="ar"></div><div class="n hot"><b>A run</b><span>Reads and writes memory, and every tool call is checked</span></div><div class="ar"></div><div class="n"><b>Outbox</b><span>Delivers to the user</span></div></div><div class="bk"><em>The answer is a new event</em></div></div></div><figcaption>All five parts together: triggers, memory, permissions, the run and the messages.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/building-always-on-agents">original article on claude.com</a></cite></figcaption></figure>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>"Always on" is a user experience</h3><p>Under the hood, the agent mostly sleeps and wakes for short runs.</p></li>
+      <li><h3>Everything goes through the inbox</h3><p>User messages, webhooks and timers all become rows in one table, so nothing is lost or run twice.</p></li>
+      <li><h3>Memory holds what cannot be looked up</h3><p>Instructions, user notes, what was already said, and task progress. Pointers for everything else.</p></li>
+      <li><h3>Ask, do not guess, on big actions</h3><p>Deferred tool calls pause for the user without blocking other work.</p></li>
+      <li><h3>Start quiet</h3><p>A noisy agent gets ignored. Earn attention over time.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: an agent that chases late invoices</h2>
+    <p class="ex-intro">A worked scenario built from the article's diagrams. The memory folder is the article's example setup.</p>
+    <div class="code"><span class="lbl">Example memory folder (from the article)</span><pre><code>instructions.md   instructions from the user        read every run
+index.md          index of notes/ and progress/     read every run
+reported.md       what it already told the user     read every run
+notes/            what it learned about the user    read when needed
+progress/         one file per ongoing task         read when needed</code></pre></div>
+    <div class="code"><span class="lbl">Example scenario: three runs, days apart</span><pre><code>Run 1  A webhook says an invoice is late -&gt; inbox -&gt; worker starts a run.
+       The agent sends "The invoice is late" to the outbox and sets a
+       follow-up: "Thu 18:00, check whether the reply came."
+       It writes the task to progress/ and the message to reported.md.
+       ... asleep, no tokens spent ...
+Run 2  The follow-up is due -&gt; scheduler adds an event -&gt; new run.
+       No reply yet. The agent wants to approve a refund, so it uses a
+       deferred tool call: "Approve a refund?" The run ends.
+       ... asleep ...
+Run 3  The user answers -&gt; the answer is an inbox event -&gt; the saved
+       session resumes with the user's input.</code></pre></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Why now, and who builds what</h2>
+    <div class="chart"><h3>Long tasks got much cheaper: Opus 5.5's cost per solved task, compared with Opus 5</h3>
+      <div class="row hl"><span>Long-horizon coding benchmark</span><i style="--w:100%"></i><b>78% less</b></div>
+      <div class="row"><span>Typical workloads</span><i style="--w:51%"></i><b>40% less</b></div>
+      <p class="cap">Redrawn from numbers in the article.</p></div>
+    <div class="scroll"><table>
+      <thead><tr><th>Building block</th><th>Custom build (Messages API or Agent SDK)</th><th>Claude Managed Agents (beta)</th></tr></thead>
+      <tbody>
+        <tr><td>Event inbox</td><td>You build</td><td>You build</td></tr>
+        <tr><td>Timers</td><td>You build</td><td>Schedules built in (scheduled deployments); you build follow-ups</td></tr>
+        <tr><td>Memory</td><td>You build</td><td>Hosted memory store, versioned, can be read-only; dreaming in research preview</td></tr>
+        <tr><td>Permissions</td><td>You build</td><td>Vault for credentials, permission policies, deferred tool calls</td></tr>
+        <tr><td>Outbox</td><td>You build</td><td>You build, if you need one</td></tr>
+      </tbody>
+    </table></div>
+    <figure class="draw"><div class="dw"><div class="tb c2"><table><thead><tr><th>Part</th><th>Who brings it</th></tr></thead><tbody><tr><th>Session and run</th><td>Managed Agents</td></tr><tr><th>Memory store</th><td>Managed Agents</td></tr><tr><th>Permissions</th><td>Managed Agents</td></tr><tr><th>Runs at set times</th><td>Managed Agents</td></tr><tr><th>Event inbox</th><td>You</td></tr><tr><th>Follow-up timers</th><td>You</td></tr><tr><th>Outbox</th><td>You</td></tr></tbody></table></div></div><figcaption>With Managed Agents you build three of the parts. A run at a set time needs no inbox: it starts a session directly.<cite>Our own drawing. Idea from the <a href="https://claude.com/resources/articles/building-always-on-agents">original article on claude.com</a></cite></figcaption></figure>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>Pick one proactive job for your app, like a daily summary or a follow-up reminder, and write down its events and timers.</li>
+        <li>Create the inbox table first: event, source ID for deduplication, session, status. Let one worker read it.</li>
+        <li>Set up the memory folder above, and keep the always-loaded files short.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Run / session</dt><dd>A run is one short stretch of work; a session is the transcript it works in, which later runs can resume.</dd></div>
+        <div><dt>Webhook</dt><dd>A message another service sends to your server when something happens.</dd></div>
+        <div><dt>Worker / dispatcher</dt><dd>Background services: the worker reads the inbox and starts runs; the dispatcher delivers outbox messages.</dd></div>
+        <div><dt>Deferred tool call</dt><dd>A tool call paused until the user answers; the session is saved and resumed later.</dd></div>
+        <div><dt>Compaction</dt><dd>Turning older messages in a long session into a short summary to save context.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="claude-managed-agents-updates.html"><small>Previous: note 64</small><b>Sandboxes and MCP tunnels</b></a><a class="next" href="message-threads.html"><small>Next: note 66</small><b>Message threads explained</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>

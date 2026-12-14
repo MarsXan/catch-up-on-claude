@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unhobbling agent harnesses</title>
+<meta name="description" content="Learn which old harness rules now add cost without gain, and how to audit and simplify your prompts and agent code.">
+<link rel="canonical" href="https://marsxan.github.io/catch-up-on-claude/notes/unhobbling-agent-harnesses.html">
+<meta property="og:title" content="Unhobbling agent harnesses">
+<meta property="og:description" content="Learn which old harness rules now add cost without gain, and how to audit and simplify your prompts and agent code.">
+<meta property="og:url" content="https://marsxan.github.io/catch-up-on-claude/notes/unhobbling-agent-harnesses.html">
+<!--ICONS--><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="icon" href="../icon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><!--/ICONS-->
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-slug="unhobbling-agent-harnesses">
+<header class="top">
+  <a href="../index.html">← All notes</a><span class="step">Note 45 of 100, part 5: Building your own agents</span>
+  <span class="tag">Loops &amp; harnesses</span>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Unhobbling agent harnesses</h1>
+      <p class="lede">A harness is everything around the model: the prompts, rules, tools and code that run your agent. Over time we added structure to fix the weaknesses of older models. Newer Claude models no longer have many of those weaknesses, so <b>the old fixes now cost money and give nothing back</b>. This article names the anti-patterns and shares <b>two audit commands</b> that find them for you.</p>
+      <p class="src">Based on <a href="https://claude.dev/blog/unhobbling-agent-harnesses/">Unhobbling agent harnesses</a>, December 8, 2026.</p>
+    </div>
+    <figure class="route">
+      <ol>
+        <li><b>Old patches</b><span>"Double-check your work", reviewers on every step, think-out-loud tags.</span></li>
+        <li><b>Prescribed methods</b><span>Fixed steps, narrow tools, forced sub-agent roles.</span></li>
+        <li><b>Distorted signals</b><span>Hidden limits, tiny budgets, IMPORTANT and MUST.</span></li>
+        <li class="hot"><b>Audit and remove</b><span>Run prompt-audit and harness-audit, then measure.</span></li>
+      </ol>
+      <figcaption>Good structure for one model can over-constrain the next; check your harness every time the model gets better.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap read">
+    <h2>Why this matters</h2>
+    <p>Harness engineering usually means <b>adding</b> things: an instruction here to fix a failure, a review step there. Each addition once made sense. But Claude has become much better at checking its own work and at long tasks. Yesterday's best practices are today's anti-patterns (common habits that hurt). The article tested each one on a small support-desk benchmark with Claude Opus 5.5, and most only raised the cost per ticket.</p>
+    <p>For you, this means your <code>CLAUDE.md</code>, your skills and your agent code may be slowing Claude down. Removing structure is now as important as adding it.</p>
+    <div class="vs">
+      <div class="bad"><h3>Before: a harness built for older models</h3><ul><li>"Double-check your work" and a reviewer on every tool call.</li><li>Fixed steps in a fixed order.</li><li>Mandatory delegation to specialist sub-agents.</li><li>Hidden or too-small time and token limits.</li><li>IMPORTANT, MUST, CRITICAL everywhere.</li></ul></div>
+      <div class="good"><h3>After: an unhobbled harness</h3><ul><li>One check of the finished work against clear criteria.</li><li>The goal, the reasons and what "done" means.</li><li>General tools; sub-agents offered, not required.</li><li>Real limits shown, sized to the work.</li><li>The effort setting controls how hard Claude works.</li></ul></div>
+    </div>
+    <p class="note">With Opus 5.5, instructions that ask Claude to write out its reasoning may even cause a request to be declined. Old "think out loud" scaffolds are not just wasteful; they can break things.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap read">
+    <h2>How it works: the anti-patterns and their fixes</h2>
+    <ol class="steps">
+      <li>
+        <h3>Find the "just right" amount of structure</h3>
+        <p>Too little structure and an agent gets lost. Too much and it is boxed in. The best point is different for each model.</p>
+        <figure class="draw"><div class="dw"><div class="pl" role="img" aria-label="Two hills. The newer model peaks higher and with less structure than the earlier model."><p class="py">Performance</p><div class="pb"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline class="hot" points="2.00,65.00 6.00,55.90 10.00,46.37 14.00,37.07 18.00,28.73 22.00,22.10 26.00,17.84 30.00,16.36 34.00,17.84 38.00,22.10 42.00,28.73 46.00,37.07 50.00,46.37 54.00,55.90 58.00,65.00 62.00,73.19 66.00,80.18 70.00,85.86 74.00,90.27 78.00,93.53 82.00,95.85 86.00,97.43 90.00,98.47 94.00,99.12 98.00,99.51"/><polyline class="" points="2.00,99.73 6.00,99.46 10.00,98.97 14.00,98.13 18.00,96.78 22.00,94.71 26.00,91.71 30.00,87.61 34.00,82.33 38.00,75.96 42.00,68.81 46.00,61.40 50.00,54.45 54.00,48.73 58.00,44.95 62.00,43.64 66.00,44.95 70.00,48.73 74.00,54.45 78.00,61.40 82.00,68.81 86.00,75.96 90.00,82.33 94.00,87.61 98.00,91.71"/></svg><i class="pt hot" style="--x:30.0%;--y:83.6%"><em class="t">Newer model</em></i><i class="pt" style="--x:62.0%;--y:56.4%"><em class="t">Earlier model</em></i></div><p class="px">How much structure the harness adds</p></div></div><figcaption>Each model has a best amount of structure. The newer model needs less and reaches more. Keep the old harness, and you stand on the far side of the new hill. This is a sketch, not test data.<cite>Our own drawing. Idea from the <a href="https://claude.dev/blog/unhobbling-agent-harnesses/">original article on claude.dev</a></cite></figcaption></figure>
+      </li>
+      <li>
+        <h3>Remove patches for gaps Claude no longer has</h3>
+        <p><b>Verification rituals.</b> Older models said "done" without checking, so prompts added "double-check your work". Since Opus 5, Claude checks its own work without being asked.</p>
+        <figure class="draw"><div class="dw"><div class="fl h"><div class="n"><b>A ticket comes in</b></div><div class="ar"></div><div class="lp h"><div class="fl h"><div class="n"><b>Claude looks up the order</b></div><div class="ar"></div><div class="n"><b>Claude gives the refund</b></div><div class="ar"></div><div class="n off"><b>"Double-check your work"</b></div></div><div class="bk"><em>Looks up the same order again</em></div></div><div class="ar"></div><div class="n"><b>Done</b></div></div></div><figcaption>One old line in the prompt sends Claude round once more on every refund. Cost per ticket rose from 1.59 to 1.95 cents, 23% more, and the answers were not better.<cite>Our own drawing. Idea from the <a href="https://claude.dev/blog/unhobbling-agent-harnesses/">original article on claude.dev</a></cite></figcaption></figure>
+        <p><b>Redundant review steps.</b> For Opus 4.5, an evaluator agent tested the app after each build stage. With Opus 4.6 it moved to one final check. Today, <code>/goal</code> in Claude Code and dynamic workflows in Claude Managed Agents do that final check.</p>
+        <p class="seen"><b>In the article's picture:</b> a reviewer model sits between Claude and its tools and checks every call. Cost per ticket rises 89% (1.81¢ to 3.42¢), and accuracy does not improve. <a href="https://claude.dev/blog/unhobbling-agent-harnesses/">See it in the article</a></p>
+        <p><b>Reasoning scaffolds.</b> Before built-in thinking, prompts asked Claude to think in <code>&lt;brainstorm&gt;</code> tags or use a "think" tool. Since Claude 4, interleaved thinking lets Claude reason between tool calls by itself.</p>
+      </li>
+      <li>
+        <h3>Stop telling Claude how to solve problems</h3>
+        <p>Fixed workflows and rules helped older models. For Opus 5 and Fable 5, Claude Code removed <b>over 80% of its system prompt</b>, including many fixed rules, with no measurable loss on coding evaluations. Example: the old rule "avoid comments by default" was wrong for codebases with detailed docstrings. The new prompt says to match the surrounding code's "comment density, naming, and idiom", so Claude decides from context.</p>
+        <figure class="draw"><div class="dw"><div class="pr c2"><div class="pa"><p class="ph">Five fixed steps</p><div class="fl"><div class="n off"><b>Step 1</b></div><div class="ar"></div><div class="n off"><b>Step 2</b></div><div class="ar"></div><div class="n off"><b>Step 3</b></div><div class="ar"></div><div class="n off"><b>Step 4</b></div><div class="ar"></div><div class="n off"><b>Step 5</b></div><div class="ar"></div><div class="n"><b>Done</b></div></div></div><div class="pa good"><p class="ph">Claude picks the way</p><div class="fl"><div class="n hot"><b>What this ticket needs</b></div><div class="ar"></div><div class="n hot"><b>The answer</b></div><div class="ar"></div><div class="n"><b>Done</b></div></div></div></div></div><figcaption>Fixed steps make the easy ticket as long as the hard one. Give the goal and the reasons, and let Claude choose the steps.<cite>Our own drawing. Idea from the <a href="https://claude.dev/blog/unhobbling-agent-harnesses/">original article on claude.dev</a></cite></figcaption></figure>
+        <p>The proof of Fermat's Last Theorem showed the same. The first run needed a special platform (Prove2Me) to organize the agents. A later run used only general tools, git and a SQL database, and let an early Fable 5.2 decide how to coordinate. Starting from parts of the earlier proof, the team finished faster with one-third of the output tokens.</p>
+        <figure class="draw"><div class="dw"><div class="bars"><h4>What 1,000 agents did with one database in 30 hours</h4><div class="row"><span>Reads</span><div><i style="--w:100.0%"></i><b>311,734</b></div></div><div class="row hl"><span>Writes</span><div><i style="--w:11.7%"></i><b>36,612</b></div></div></div></div><figcaption>Nobody told them how to use it. The lead agent made its own tables for orders, tasks, notes and finished work. The open notes board was the busiest one.<cite>Our own drawing. Idea from the <a href="https://claude.dev/blog/unhobbling-agent-harnesses/">original article on claude.dev</a></cite></figcaption></figure>
+      </li>
+      <li>
+        <h3>Prefer general tools, and let Claude delegate</h3>
+        <p><b>Narrow tools</b> (one tool for one action) help weaker models, but become a ceiling: their author decided in advance what they can do. General tools like a shell or SQL have a simple interface and many uses.</p>
+        <p><b>Mis-calibrated sub-agents.</b> Claude now delegates to sub-agents on its own. In several enterprise deployments, one agent using skills often beat a fixed team of specialist sub-agents.</p>
+        <p class="seen"><b>In the article's picture:</b> "must delegate" sends fact-finding to a specialist, which runs its own lookups, while Claude often looks up the same order anyway. Cost rises 55% (1.63¢ to 2.52¢) compared with offering the specialist without requiring it. <a href="https://claude.dev/blog/unhobbling-agent-harnesses/">See it in the article</a></p>
+      </li>
+      <li>
+        <h3>Show Claude the real limits</h3>
+        <p>Claude plans better when it knows how much time and how many tokens it has. A hidden or too-small limit stops the work early.</p>
+        <figure class="draw"><div class="dw"><div class="ln"><div class="la"><div><b>The limit is hidden</b><span>The work is cut off</span></div><div class="tr"><i class="" style="--x:0%;--w:55%"></i></div></div><div class="la"><div><b>The limit is shown, but too small</b><span>Claude rushes and stops early</span></div><div class="tr"><i class="" style="--x:0%;--w:38%"></i></div></div><div class="la"><div><b>The limit is shown and fits</b><span>The work gets finished</span></div><div class="tr"><i class="hot" style="--x:0%;--w:100%"></i></div></div><div class="la ax"><div></div><p><span>Start</span><span>Done</span></p></div></div></div><figcaption>Only the last one reaches the end. Tell Claude the real limit, and make it big enough for the job.<cite>Our own drawing. Idea from the <a href="https://claude.dev/blog/unhobbling-agent-harnesses/">original article on claude.dev</a></cite></figcaption></figure>
+        <p><b>Undersized token budgets.</b> Token use differs by model; thinking is always on with Opus 5.5. With a 6,000-token budget for 12 tickets and a visible countdown, Claude stopped early and wrote hand-off notes that nothing read.</p>
+        <figure class="draw"><div class="dw"><div class="bars"><h4>Tickets solved at the end of a shift, by token budget</h4><div class="row hl"><span>40,000 tokens</span><div><i style="--w:100.0%"></i><b>100%</b></div></div><div class="row"><span>6,000 tokens</span><div><i style="--w:41.0%"></i><b>41%</b></div></div></div></div><figcaption>Nothing enforced the small budget. Seeing the countdown was enough to make Claude stop early and write a hand-over note that nobody read.<cite>Our own drawing. Idea from the <a href="https://claude.dev/blog/unhobbling-agent-harnesses/">original article on claude.dev</a></cite></figcaption></figure>
+        <p><b>No sense of time.</b> Without a clock, Claude may start work it cannot finish, or stop while it still has time. Opus 5.5 responds well to elapsed time and can pace its sub-agents.</p>
+        <p><b>Boosters.</b> IMPORTANT, MUST and CRITICAL were for older models that followed instructions less. Now use the <b>effort</b> parameter instead.</p>
+        <p class="seen"><b>In the article's picture:</b> "be extra careful on every ticket" adds a refund-history check to refund tickets. Cost rises 11% (1.59¢ to 1.77¢). <a href="https://claude.dev/blog/unhobbling-agent-harnesses/">See it in the article</a></p>
+      </li>
+      <li>
+        <h3>Audit, then measure</h3>
+        <p>The claude-api skill has two commands: <code>prompt-audit</code> checks prompts, tool descriptions and skills; <code>harness-audit</code> checks the harness code. The team planted eight anti-patterns one at a time and ran the matching audit on each.</p>
+        <figure class="draw"><div class="dw"><div class="tb c3"><table><thead><tr><th></th><th>Before the audits</th><th class="hl">After</th></tr></thead><tbody><tr><th>Cost per ticket</th><td>2.23 cents</td><td class="hl">1.72 cents</td></tr><tr><th>Accuracy</th><td>99.1%</td><td class="hl">99.9%</td></tr></tbody></table></div></div><figcaption>Cheaper and a little better after removing things. The bad habits were added on purpose for this test, so take it as an example.<cite>Our own drawing. Idea from the <a href="https://claude.dev/blog/unhobbling-agent-harnesses/">original article on claude.dev</a></cite></figcaption></figure>
+        <p>Also, in unattended runs, give Claude a tool to report problems (a missing file, a broken credential, a tool that fails silently). <code>harness-audit</code> suggests adding one.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Remember these</h2>
+    <ul class="ideas">
+      <li><h3>The sweet spot moves</h3><p>Each new model needs less structure. Re-check your harness when you upgrade.</p></li>
+      <li><h3>Check once, at the end</h3><p>Verify finished work against clear criteria; send specific failures back and limit retries.</p></li>
+      <li><h3>Goal, reasons, done</h3><p>Describe these instead of steps. Keep fixed steps only when order or completeness truly matters.</p></li>
+      <li><h3>Honest limits</h3><p>Show real time and token limits, sized to the task. Keep hard limits only as a backstop.</p></li>
+      <li><h3>Measure, do not guess</h3><p>Run evals before and after changes and compare score and cost.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Example: the audit commands, and a cleaned-up prompt</h2>
+    <p class="ex-intro">The commands come from the article. The before and after prompt is an example scenario written for this note, applying the article's guidance.</p>
+    <div class="code"><span class="lbl">Audit your Claude Code instructions (CLAUDE.md and skills)</span><pre><code>$ claude update
+$ claude
+&gt; /doctor prompt-audit</code></pre></div>
+    <div class="code"><span class="lbl">Audit a custom harness on Claude Platform (run in the agent's working directory)</span><pre><code>$ claude update
+$ claude
+&gt; /claude-api prompt-audit</code></pre></div>
+    <div class="code"><span class="lbl">Check the harness code itself</span><pre><code>&gt; /claude-api harness-audit</code></pre></div>
+    <div class="code"><span class="lbl">Example scenario: old CLAUDE.md lines (anti-patterns)</span><pre><code>IMPORTANT: You MUST double-check your work before finishing.
+Always send database questions to the db-specialist sub-agent.
+Think step by step inside &lt;brainstorm&gt; tags.
+Never add comments.</code></pre></div>
+    <div class="code"><span class="lbl">Example scenario: rewritten with the article's guidance</span><pre><code>Goal: add CSV export to the reports page, because users ask for it.
+Done means: the export test passes and the file opens in a spreadsheet.
+A db-specialist sub-agent is available if a change touches the schema.
+Match the surrounding code's comment density, naming, and idiom.</code></pre></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Which anti-pattern cost the most?</h2>
+    <div class="chart"><h3>A reviewer on every tool call nearly doubled the cost per ticket</h3>
+      <div class="row hl"><span>Reviewer on every tool call</span><i style="--w:100%"></i><b>+89%</b></div>
+      <div class="row"><span>Mandatory delegation</span><i style="--w:62%"></i><b>+55%</b></div>
+      <div class="row"><span>Verification ritual</span><i style="--w:26%"></i><b>+23%</b></div>
+      <div class="row"><span>"Be extra careful" booster</span><i style="--w:12%"></i><b>+11%</b></div>
+      <p class="cap">Extra cost per ticket on the support-desk benchmark, none with a gain in accuracy. Redrawn from numbers in the article.</p></div>
+    <div class="scroll"><table>
+      <thead><tr><th>Area</th><th>Do</th><th>Avoid</th></tr></thead>
+      <tbody>
+        <tr><td>Verification</td><td>Check finished work against clear completion criteria</td><td>Repeated "double-check" lines, review of every step</td></tr>
+        <tr><td>Effort</td><td>Use the effort setting; try higher effort before adding rules</td><td>IMPORTANT, MUST, CRITICAL and scripted reasoning</td></tr>
+        <tr><td>Process</td><td>Goal, reasons and completion criteria; say when kept rules apply and why</td><td>Prescribed steps when order does not matter; outdated rules</td></tr>
+        <tr><td>Tools</td><td>General tools with simple interfaces, like shell or SQL</td><td>Overlapping single-purpose tools</td></tr>
+        <tr><td>Multi-agent</td><td>Say when delegation is worth it; split work by needed context</td><td>Mandatory delegation; roles that copy your org chart</td></tr>
+        <tr><td>Resources</td><td>Show real time and token limits, sized to the task</td><td>Hidden limits and budgets that are too small</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Try it today</h2>
+      <ul class="try">
+        <li>Run <code>/doctor prompt-audit</code> on your project and read what it flags in your <code>CLAUDE.md</code> and skills.</li>
+        <li>Search your prompts for "double-check", IMPORTANT, MUST and CRITICAL. Replace them with a clear definition of done.</li>
+        <li>If your app has its own agent, run <code>/claude-api harness-audit</code> and compare cost and score before and after.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Words to know</h2>
+      <dl class="terms">
+        <div><dt>Harness</dt><dd>The prompts, tools, rules and code around a model that run it as an agent.</dd></div>
+        <div><dt>Anti-pattern</dt><dd>A common habit that looks helpful but makes results worse or more expensive.</dd></div>
+        <div><dt>Booster</dt><dd>Words like IMPORTANT, MUST or CRITICAL used to push a model to try harder.</dd></div>
+        <div><dt>Effort parameter</dt><dd>An API setting that controls how much work Claude puts into a request.</dd></div>
+        <div><dt>Token budget</dt><dd>A limit on how many tokens an agent may use for a task.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <nav class="wrap pn" aria-label="More notes"><!--PN--><a class="prev" href="harnessing-claudes-intelligence.html"><small>Previous: note 44</small><b>Agent harness design</b></a><a class="next" href="the-advisor-strategy.html"><small>Next: note 46</small><b>The advisor strategy</b></a><!--/PN--></nav>
+</section>
+</main>
+<footer>A simplified study note. Facts come from the original article linked above; read it for full detail. Unofficial: made by a reader, not by Anthropic. Claude and Claude Code are products of Anthropic.</footer>
+<script src="../app.js"></script>
+</body>
+</html>
